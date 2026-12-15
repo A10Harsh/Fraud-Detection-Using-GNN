@@ -5,3 +5,11 @@ ingestion:
   compression_level: 3
   expected_train_rows: 590540
   expected_test_rows: 506691
+temporal_split:
+  source: data/interim/train_merged.parquet
+  output_dir: data/splits
+  train_proportion: 0.70
+  validation_proportion: 0.15
+  test_proportion: 0.15
+  compression: zstd
+  compression_level: 3

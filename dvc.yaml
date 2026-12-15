@@ -14,3 +14,19 @@ stages:
     metrics:
       - data/interim/ingestion_metrics.json:
           cache: false
+  temporal_split:
+    cmd: uv run --group ingestion python -m fraud_detection.splitting.pipeline
+    deps:
+      - data/interim/train_merged.parquet
+      - src/fraud_detection/splitting
+      - src/fraud_detection/errors.py
+      - src/fraud_detection/logging.py
+    params:
+      - temporal_split
+    outs:
+      - data/splits/train.parquet
+      - data/splits/validation.parquet
+      - data/splits/test.parquet
+    metrics:
+      - data/splits/split_metrics.json:
+          cache: false

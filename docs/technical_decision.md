@@ -81,10 +81,10 @@ Administrative and routine engineering decisions may be approved directly after 
 ### TD-04 — Temporal Splitting and Graph Availability
 
 - Phases: 3, 4, 6, 7, 8, 11.
-- Resolve temporal windows, label maturity, feature cutoffs and graph availability.
-- Verify TransactionDT units and origin.
-- Evidence: Split manifests and point-in-time leakage tests.
-- Status: OPEN.
+- Phase 3 decision: Use relative `TransactionDT` ordering and timestamp-group cuts nearest to the configured cumulative row proportions. Break equal-distance ties toward the earlier timestamp. Exclude labels from boundary selection.
+- Evidence: Split manifest, synthetic integrity tests and full-data DVC reproduction. Phase 3 preserves all labelled rows and blocks duplicate IDs, time overlap, schema drift and class loss.
+- Remaining: Verify the external origin and units of `TransactionDT`; define label maturity, feature cutoffs and graph availability before historical features or graph training.
+- Status: Phase 3 split method implemented; later point-in-time decisions remain OPEN.
 
 ### TD-05 — HGNN Architecture
 

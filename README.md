@@ -180,6 +180,10 @@ The stage writes Zstandard Parquet to `data/interim/` and records row counts, mi
 
 DVC uses `reflink,hardlink,copy` cache types. Reflinks or hardlinks may reduce physical duplication, depending on the filesystem; check actual disk use locally. The pipeline scans only the columns required by each check and streams Parquet writes, but full-width quality summaries and joins still use memory. For a small ingestion-only environment, use `uv sync --no-default-groups --group ingestion`; DVC and test tools are in the development group.
 
+## Phase 3 temporal splits
+
+`dvc repro` also produces `data/splits/{train,validation,test}.parquet` and `data/splits/split_metrics.json` from the labelled merged train artifact. See [temporal split method and leakage policy](docs/phase_3_temporal_splitting.md). The unlabelled Kaggle test file is outside this stage.
+
 ## Development Roadmap
 
 | Phase | Component |
