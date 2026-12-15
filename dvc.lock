@@ -1,0 +1,46 @@
+schema: '2.0'
+stages:
+  ingest:
+    cmd: uv run --group ingestion python -m fraud_detection.ingestion.pipeline 
+      --params params.yaml
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 26a595de8c32cce09174f0d91250f56b.dir
+      size: 1354953156
+      nfiles: 5
+    - path: src/fraud_detection/errors.py
+      hash: md5
+      md5: d8f59e36c24d0c0cdfe165ead4986df6
+      size: 400
+    - path: src/fraud_detection/ingestion
+      hash: md5
+      md5: 12cc68b8489ccae7b8ad9f0b3a3e6b79.dir
+      size: 42575
+      nfiles: 8
+    - path: src/fraud_detection/logging.py
+      hash: md5
+      md5: e2b7c97c5e1d9a6c6896a747e869a58e
+      size: 1352
+    params:
+      params.yaml:
+        ingestion:
+          raw_dir: data/raw
+          interim_dir: data/interim
+          compression: zstd
+          compression_level: 3
+          expected_train_rows: 590540
+          expected_test_rows: 506691
+    outs:
+    - path: data/interim/ingestion_metrics.json
+      hash: md5
+      md5: db9205ab4260e4ad0b020ef5eed42f33
+      size: 49566
+    - path: data/interim/test_merged.parquet
+      hash: md5
+      md5: da06a1a092ca5d83e01486d073b98a24
+      size: 69422592
+    - path: data/interim/train_merged.parquet
+      hash: md5
+      md5: 78d58a7e5483bb3144d13711dacb6eee
+      size: 77482509
