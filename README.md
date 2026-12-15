@@ -1,23 +1,206 @@
 # Graph-Based Financial Fraud Detection
 
-Phase 1 foundation for a financial fraud detection system comparing **XGBoost**, **HGNN**, and **AGAEP-HGNN** with model risk management and MLOps. No data pipeline, graph construction, training, or inference service is implemented yet.
+A production-oriented financial fraud detection project combining machine learning, heterogeneous graph neural networks, adversarial robustness, Model Risk Management and MLOps.
 
-## Architecture
+## Overview
 
-`src/fraud_detection/` separates `ingestion`, `preprocessing`, `features`, `graph`, `training`, `evaluation`, `model_risk`, `governance`, `inference`, and `monitoring`. Shared `config.py`, `logging.py`, and `errors.py` provide configuration, JSON logs, and typed application failures. Model contracts and provenance are in [docs/models.md](docs/models.md).
+Traditional tabular fraud detection models primarily evaluate individual transaction features. Graph-based models can additionally learn relationships between transactions, cards, devices, addresses and email domains.
 
-The intended path is event-time data → validated preprocessing → point-in-time features → graph snapshot → candidate training → independent evaluation and MRM review → approved inference → monitoring. Every stage must retain dataset, code, and configuration lineage. Temporal separation, feature availability, and graph-edge cutoffs are required to avoid leakage.
+This project extends a previous academic fraud detection system into a reproducible and scalable machine learning application.
 
-## Local setup (macOS)
+The objective is to evaluate whether graph learning and adversarial training provide meaningful improvements over a strong tabular benchmark.
 
-1. Install Python 3.11 and [uv](https://docs.astral.sh/uv/).
-2. Run `uv sync --group dev` (once `uv.lock` is generated, use `uv sync --frozen --group dev`).
-3. Copy `.env.example` to `.env` and set local values. The file is ignored by Git; no code auto-loads it.
-4. Run `uv run --group dev pytest`, `uv run --group dev ruff check .`, and `uv run --group dev ruff format --check .`.
-5. Run `uv run --group dev pre-commit install` for local hooks.
+## Key Objectives
 
-For training, use `uv sync --group training` on the target machine. GPU builds of PyTorch and graph libraries must follow the matching CUDA driver and wheel instructions for that machine; the base package and inference group do not import training libraries. DVC is in the development group. Configure an authenticated DVC remote before tracking datasets or artifacts. Do not commit raw data or credentials.
+- Financial fraud detection under severe class imbalance.
+- Heterogeneous graph representation learning.
+- Controlled adversarial robustness training.
+- Leakage-controlled temporal evaluation.
+- Model explainability and risk assessment.
+- Reproducible MLOps pipelines.
+- Transaction scoring and investigation.
+- Monitoring and optimized containerized deployment.
 
-## Current status
+## Dataset
 
-This phase establishes package boundaries, configuration, logging, error types, tooling, a resolved `uv.lock`, and smoke tests. The model architecture source for AGAEP-HGNN has not been supplied; exact layers and hyperparameters are intentionally unspecified pending a research reference.
+The project uses the IEEE-CIS Fraud Detection dataset.
+
+| Parameter | Details |
+|---|---|
+| Transactions | Approximately 590,540 |
+| Fraud prevalence | Approximately 3.5% |
+| Target | isFraud |
+| Data sources | Transaction and identity datasets |
+| Problem | Imbalanced binary classification |
+
+Dataset: https://www.kaggle.com/competitions/ieee-fraud-detection/data
+
+Dataset files are not distributed through this repository.
+
+## Models
+
+| Model | Purpose |
+|---|---|
+| XGBoost | Tabular benchmark |
+| HGNN | Heterogeneous graph benchmark |
+| AGAEP-HGNN | Adversarially trained graph model |
+
+AGAEP stands for Attention-Guided Adaptive Edge Perturbation.
+
+Model selection will consider predictive performance, robustness, calibration, explainability and computational efficiency.
+
+## Planned System Architecture
+
+```text
+Transaction and Identity Data
+             |
+     Validation and Processing
+             |
+    Temporal Feature Engineering
+             |
+      +------+------+
+      |             |
+   XGBoost     Heterogeneous Graph
+                    |
+                  HGNN
+                    |
+               AGAEP-HGNN
+      |             |
+      +------+------+
+             |
+     Evaluation and Validation
+             |
+        Model Registry
+             |
+       Prediction API
+             |
+   Investigation Dashboard
+             |
+          Monitoring
+```
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Data processing | Polars, NumPy, PyArrow |
+| Data validation | Pandera |
+| Machine learning | XGBoost, Scikit-learn |
+| Graph learning | PyTorch, PyTorch Geometric |
+| Optimization | Optuna |
+| Explainability | SHAP, graph explainers |
+| MLOps | DVC, MLflow |
+| Databases | PostgreSQL, Neo4j |
+| API | FastAPI |
+| Dashboard | Streamlit, Plotly, Pyvis |
+| Monitoring | Evidently, custom metrics |
+| Deployment | Docker, GitHub Actions |
+| Development | uv, Pytest, Ruff |
+
+## Project Documentation
+
+| Document | Description |
+|---|---|
+| [Project Overview](docs/project_overview.md) | Objectives and development roadmap |
+| [Technical Specification](docs/technical_specification.md) | Models and technical architecture |
+| [Technical Decisions](docs/technical_decisions.md) | Implementation decisions |
+| [Model Validation Policy](docs/model_validation_policy.md) | Risk management and validation controls |
+
+## Model Evaluation
+
+The planned evaluation framework includes:
+
+- Average Precision and ROC-AUC.
+- Precision, recall, F1-score and false-positive rate.
+- Probability calibration.
+- Temporal backtesting.
+- Controlled robustness experiments.
+- Feature and graph explainability.
+- Computational efficiency.
+- Population and segment-level performance.
+
+Accuracy is not the primary evaluation metric because the dataset is highly imbalanced.
+
+## Model Risk Management
+
+The project incorporates:
+
+- Conceptual soundness assessment.
+- Data and graph leakage prevention.
+- Training stability and reproducibility.
+- Model validation and stress testing.
+- Explainability and segment analysis.
+- Champion/challenger evaluation.
+- Controlled model promotion.
+- Drift detection and revalidation.
+
+These are project-level technical controls and do not constitute regulatory certification.
+
+## Development Setup
+
+Prerequisites:
+
+- Git.
+- Python version compatible with pyproject.toml.
+- uv package manager.
+
+Install development dependencies:
+
+```bash
+uv sync --group dev
+```
+
+Run tests and code quality checks:
+
+```bash
+uv run pytest
+uv run ruff check .
+uv run ruff format --check .
+```
+
+Additional setup instructions will be added as data processing, training and serving components are implemented.
+
+## Development Roadmap
+
+| Phase | Component |
+|---|---|
+| 1 | Project initialization |
+| 2 | Data ingestion and validation |
+| 3 | Temporal splitting, EDA and statistics |
+| 4 | Feature engineering |
+| 5 | XGBoost benchmark |
+| 6 | Heterogeneous graph construction |
+| 7 | HGNN development |
+| 8 | AGAEP-HGNN development |
+| 9 | Hyperparameter optimization |
+| 10 | Model risk assessment |
+| 11 | Model validation and stress testing |
+| 12 | Explainability and fairness |
+| 13 | Model governance |
+| 14 | End-to-end MLOps |
+| 15 | Database and API |
+| 16 | Investigation dashboard |
+| 17 | Model monitoring |
+| 18 | Docker and CI/CD |
+
+## Computational Strategy
+
+Local development uses lightweight environments and small-scale model tests.
+
+Computationally intensive graph training can run on compatible remote GPUs.
+
+Training and inference dependencies are maintained separately to minimize deployment overhead and container image size.
+
+## Current Status
+
+This project is under active development.
+
+Implementation status, actual evaluation results and deployment instructions will be updated as each phase is completed.
+
+No performance targets should be interpreted as achieved experimental results.
+
+## Intended Use
+
+This project is intended for educational, portfolio and experimental model development purposes.
+
+It is not an independently validated financial institution fraud decisioning system.
