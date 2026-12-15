@@ -184,6 +184,10 @@ DVC uses `reflink,hardlink,copy` cache types. Reflinks or hardlinks may reduce p
 
 `dvc repro` also produces `data/splits/{train,validation,test}.parquet` and `data/splits/split_metrics.json` from the labelled merged train artifact. See [temporal split method and leakage policy](docs/phase_3_temporal_splitting.md). The unlabelled Kaggle test file is outside this stage.
 
+## Phase 3B notebook analysis
+
+The first train-only EDA notebook is [01_data_profiling.ipynb](notebooks/eda/01_data_profiling.ipynb). Its verified findings, execution instructions and model risk notes are in [Phase 3B EDA](docs/phase_3b_eda.md). Notebook dependencies are isolated in the `eda` uv group; interactive EDA is outside mandatory DVC reproduction.
+
 ## Development Roadmap
 
 | Phase | Component |

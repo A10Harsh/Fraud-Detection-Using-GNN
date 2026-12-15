@@ -85,6 +85,8 @@ Administrative and routine engineering decisions may be approved directly after 
 - Evidence: Split manifest, synthetic integrity tests and full-data DVC reproduction. Phase 3 preserves all labelled rows and blocks duplicate IDs, time overlap, schema drift and class loss.
 - Remaining: Verify the external origin and units of `TransactionDT`; define label maturity, feature cutoffs and graph availability before historical features or graph training.
 - Status: Phase 3 split method implemented; later point-in-time decisions remain OPEN.
+- Phase 3B decision: Run comprehensive profiling on the training split only, with visible notebook calculations and no mandatory DVC EDA stage. Validation is reserved for later controlled drift comparisons; internal and Kaggle test data remain excluded.
+- Phase 3B evidence: Executed notebook 01, saved full-column and numerical profiles, and synthetic access tests. Statistical tests and later notebooks remain pending review.
 
 ### TD-05 — HGNN Architecture
 
