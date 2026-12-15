@@ -23,6 +23,7 @@ eda = [
     "nbclient>=0.10,<1",
     "ipykernel>=6,<8",
     "scikit-learn>=1.5,<2",
+    "networkx>=3,<4",
 ]
 training = ["xgboost>=2,<4", "torch>=2.4,<3", "torch-geometric>=2.6,<3"]
 inference = []
