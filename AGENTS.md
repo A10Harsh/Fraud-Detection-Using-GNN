@@ -58,6 +58,15 @@ After implementation:
 - Commit completed work when requested.
 - Do not merge branches without user authorization.
 
+## Hybrid Development Approach
+
+- Use notebooks for exploration, experiments, mathematical explanations, visualizations and interpretation.
+- Use Python modules for reusable analysis, transformations, models, training, evaluation and production pipelines.
+- Import reusable functions into notebooks; explain their logic and mathematical intuition in notebook Markdown.
+- Test reusable functions with Pytest.
+- Use DVC for production data lineage and pipelines, and MLflow for model experiments when development begins.
+- Avoid unnecessary abstractions and premature automation.
+
 ## 4. Coding Standards
 
 - Use Python and uv for dependency management.

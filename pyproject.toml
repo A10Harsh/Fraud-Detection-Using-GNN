@@ -13,7 +13,7 @@ dependencies = ["PyYAML>=6.0.2,<7"]
 [dependency-groups]
 dev = ["pytest>=8,<10", "ruff>=0.11,<1", "pre-commit>=4,<5", "dvc>=3,<4"]
 ingestion = ["polars>=1.35,<2", "pandera[polars]>=0.27,<1"]
-eda = ["numpy>=2,<3", "matplotlib>=3.10,<4", "seaborn>=0.13,<1", "nbformat>=5,<6", "nbclient>=0.10,<1", "ipykernel>=6,<8"]
+eda = ["numpy>=2,<3", "scipy>=1.14,<2", "statsmodels>=0.14,<1", "matplotlib>=3.10,<4", "seaborn>=0.13,<1", "nbformat>=5,<6", "nbclient>=0.10,<1", "ipykernel>=6,<8"]
 training = ["xgboost>=2,<4", "torch>=2.4,<3", "torch-geometric>=2.6,<3"]
 inference = []
 

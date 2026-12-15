@@ -86,7 +86,7 @@ Administrative and routine engineering decisions may be approved directly after 
 - Remaining: Verify the external origin and units of `TransactionDT`; define label maturity, feature cutoffs and graph availability before historical features or graph training.
 - Status: Phase 3 split method implemented; later point-in-time decisions remain OPEN.
 - Phase 3B decision: Run comprehensive profiling on the training split only, with visible notebook calculations and no mandatory DVC EDA stage. Validation is reserved for later controlled drift comparisons; internal and Kaggle test data remain excluded.
-- Phase 3B evidence: Executed notebook 01, saved full-column and numerical profiles, and synthetic access tests. Statistical tests and later notebooks remain pending review.
+- Phase 3B evidence: Executed notebooks 01–02 and synthetic tests. Notebook 02 defines a 12-flag missingness hypothesis family, checks chi-square expected counts, reports Cramér's V and applies Benjamini–Hochberg correction to testable flags. Inference remains exploratory because temporal and shared-entity dependence is unresolved. Later notebooks remain pending review.
 
 ### TD-05 — HGNN Architecture
 

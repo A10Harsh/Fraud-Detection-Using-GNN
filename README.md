@@ -186,7 +186,7 @@ DVC uses `reflink,hardlink,copy` cache types. Reflinks or hardlinks may reduce p
 
 ## Phase 3B notebook analysis
 
-The first train-only EDA notebook is [01_data_profiling.ipynb](notebooks/eda/01_data_profiling.ipynb). Its verified findings, execution instructions and model risk notes are in [Phase 3B EDA](docs/phase_3b_eda.md). Notebook dependencies are isolated in the `eda` uv group; interactive EDA is outside mandatory DVC reproduction.
+The train-only EDA notebooks are [01_data_profiling.ipynb](notebooks/eda/01_data_profiling.ipynb) and [02_missingness_analysis.ipynb](notebooks/eda/02_missingness_analysis.ipynb). Verified findings, execution instructions and model risk notes are in [Phase 3B EDA](docs/phase_3b_eda.md). Notebook dependencies are isolated in the `eda` uv group; interactive EDA is outside mandatory DVC reproduction.
 
 ## Development Roadmap
 

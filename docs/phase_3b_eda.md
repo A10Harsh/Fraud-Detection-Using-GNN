@@ -1,4 +1,4 @@
-# Phase 3B: notebook 01 data profiling
+# Phase 3B: notebooks 01–02
 
 `notebooks/eda/01_data_profiling.ipynb` is the first notebook in the Phase 3B series. It executes independently on `data/splits/train.parquet` and does not open validation, internal test, or Kaggle test data. The notebook contains the analytical calculations, saved outputs, visualizations, concepts and interpretations. Shared code only locates the repository and checks permitted training-artifact access.
 
@@ -37,4 +37,24 @@ The highest missing rate is `id_24` at 99.13%. `TransactionAmt` has a 95th perce
 - Near-constant modal share was checked only for fields with at most 20 distinct values; 82 high-cardinality flags include identifier-like fields. These rules are screening aids, not final feature decisions.
 - This notebook contains no hypothesis tests or causal claims. Shared-entity and temporal dependence will limit transaction-level inference in later notebooks.
 
-The final verified execution took 4.52 seconds with 554,713,088 bytes peak process RSS on this machine. Runtime and memory can vary. Notebook 02 is intentionally deferred until notebook 01 is reviewed.
+The verified notebook 01 execution took 4.52 seconds with 554,713,088 bytes peak process RSS on this machine. Runtime and memory can vary.
+
+## Notebook 02: missingness analysis
+
+`notebooks/eda/02_missingness_analysis.ipynb` uses the same training artifact and reusable functions in `src/fraud_detection/eda/missingness.py` and `statistics.py`. Its six compact CSV reports in `artifacts/eda/` include feature missingness, transaction group summaries, a predeclared 12-flag association family, selected indicator correlations and identity-field missingness. No DVC stage or permanent transformation was added.
+
+| Training-only observation | Result |
+|---|---:|
+| Analyzed features | 433 |
+| Complete / low / moderate missingness | 62 / 49 / 70 |
+| High / very-high / all-missing | 178 / 74 / 0 |
+| Features above 95% missing | 9 |
+| Mean missing fields, legitimate / fraud | 195.69 / 161.59 |
+| Identity unavailable / available transactions | 303,467 / 109,911 |
+| Fraud rate, identity unavailable / available | 2.14% / 7.31% |
+
+The strongest selected missingness-fraud effects were `D7` (Cramér's V 0.161), `addr1` (0.151), and `R_emaildomain` (0.131). `D7`-observed transactions had 14.78% fraud prevalence versus 2.74% when missing. All 11 testable flags passed Benjamini–Hochberg correction at 0.05, but `P_emaildomain` had V only 0.012 despite an adjusted p-value near 9.96×10⁻¹⁵. `TransactionAmt` had no missing group and was skipped. P-values stored as zero are numerical underflow, not exact zero.
+
+`DeviceType` and `id_31` missingness indicators correlated at 0.9986; `V1` and `M1` at 0.9829. Co-missingness, product mix and identity availability are plausible capture-process signals, not proven causes. Transaction-level p-values assume more independence than temporal and shared-entity data may support. No MCAR, MAR or MNAR mechanism was conclusively identified, and no missing field was dropped or imputed.
+
+Notebook 02 executed in 2.58 seconds with 1,907,195,904 bytes peak process RSS. The training artifact SHA-256 was unchanged. Notebook 03 is deferred pending review.
