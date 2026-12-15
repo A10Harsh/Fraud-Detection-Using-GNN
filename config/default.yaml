@@ -1,0 +1,19 @@
+project:
+  name: graph-fraud-detection
+  environment: local
+logging:
+  level: INFO
+  service: fraud-detection
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  artifacts_dir: artifacts
+split:
+  strategy: temporal
+  embargo_days: 0
+  seed: 42
+models:
+  candidates:
+    - xgboost
+    - hgnn
+    - agaep_hgnn

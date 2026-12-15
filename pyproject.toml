@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "graph-fraud-detection"
+version = "0.1.0"
+description = "Graph-based financial fraud detection with model risk governance"
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+dependencies = ["PyYAML>=6.0.2,<7"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.11,<1", "pre-commit>=4,<5", "dvc>=3,<4"]
+training = ["xgboost>=2,<4", "torch>=2.4,<3", "torch-geometric>=2.6,<3"]
+inference = []
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fraud_detection"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ANN"]
+
