@@ -5,7 +5,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from fraud_detection.eda.access import repository_root, scan_train
+from fraud_detection.eda.access import repository_root, scan_train, scan_validation
 from fraud_detection.errors import DataValidationError
 
 
@@ -48,3 +48,16 @@ def test_missing_schema_rejected(tmp_path: Path) -> None:
     pl.DataFrame({"TransactionID": [1]}).write_parquet(path)
     with pytest.raises(DataValidationError, match="missing columns"):
         scan_train(path)
+
+
+def test_validation_access_is_narrow(tmp_path: Path) -> None:
+    validation = tmp_path / "data/splits/validation.parquet"
+    fixture_artifact(validation)
+    assert scan_validation(validation).collect().height == 1
+    fixture_artifact(tmp_path / "data/splits/train.parquet")
+    with pytest.raises(DataValidationError, match="only data/splits/validation"):
+        scan_validation(tmp_path / "data/splits/train.parquet")
+    internal = tmp_path / "data/splits/test.parquet"
+    fixture_artifact(internal)
+    with pytest.raises(DataValidationError, match="only data/splits/validation"):
+        scan_validation(internal)

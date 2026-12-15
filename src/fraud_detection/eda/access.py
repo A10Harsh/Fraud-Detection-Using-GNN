@@ -1,4 +1,4 @@
-"""Resolve the repository and restrict notebook 01 to the training artifact."""
+"""Resolve the repository and restrict notebook access to approved split artifacts."""
 
 from __future__ import annotations
 
@@ -29,5 +29,21 @@ def scan_train(path: Path) -> pl.LazyFrame:
     if missing := required - set(frame.collect_schema().names()):
         raise DataValidationError(
             f"Training artifact missing columns: {sorted(missing)}"
+        )
+    return frame
+
+
+def scan_validation(path: Path) -> pl.LazyFrame:
+    """Open only the labelled validation split for predefined population checks."""
+    resolved = path.resolve(strict=True)
+    if resolved.name != "validation.parquet" or resolved.parent.name != "splits":
+        raise DataValidationError(
+            "Notebook 09 may read only data/splits/validation.parquet"
+        )
+    frame = pl.scan_parquet(resolved)
+    required = {"TransactionID", "TransactionDT", "isFraud", "identity_available"}
+    if missing := required - set(frame.collect_schema().names()):
+        raise DataValidationError(
+            f"Validation artifact missing columns: {sorted(missing)}"
         )
     return frame
