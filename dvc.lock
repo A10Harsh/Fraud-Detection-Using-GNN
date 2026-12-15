@@ -1,0 +1,93 @@
+schema: '2.0'
+stages:
+  ingest:
+    cmd: uv run --group ingestion python -m fraud_detection.ingestion.pipeline 
+      --params params.yaml
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 26a595de8c32cce09174f0d91250f56b.dir
+      size: 1354953156
+      nfiles: 5
+    - path: src/fraud_detection/errors.py
+      hash: md5
+      md5: d8f59e36c24d0c0cdfe165ead4986df6
+      size: 400
+    - path: src/fraud_detection/ingestion
+      hash: md5
+      md5: 572cbc335093fc56ccf5651b680acf5a.dir
+      size: 15248
+      nfiles: 4
+    - path: src/fraud_detection/logging.py
+      hash: md5
+      md5: e2b7c97c5e1d9a6c6896a747e869a58e
+      size: 1352
+    params:
+      params.yaml:
+        ingestion:
+          raw_dir: data/raw
+          interim_dir: data/interim
+          compression: zstd
+          compression_level: 3
+          expected_train_rows: 590540
+          expected_test_rows: 506691
+    outs:
+    - path: data/interim/ingestion_metrics.json
+      hash: md5
+      md5: 68aafad80d6e82633ac730496f49c3d9
+      size: 49566
+    - path: data/interim/test_merged.parquet
+      hash: md5
+      md5: da06a1a092ca5d83e01486d073b98a24
+      size: 69422592
+    - path: data/interim/train_merged.parquet
+      hash: md5
+      md5: 78d58a7e5483bb3144d13711dacb6eee
+      size: 77482509
+  temporal_split:
+    cmd: uv run --group ingestion python -m fraud_detection.splitting.pipeline
+    deps:
+    - path: data/interim/train_merged.parquet
+      hash: md5
+      md5: 78d58a7e5483bb3144d13711dacb6eee
+      size: 77482509
+    - path: src/fraud_detection/errors.py
+      hash: md5
+      md5: d8f59e36c24d0c0cdfe165ead4986df6
+      size: 400
+    - path: src/fraud_detection/logging.py
+      hash: md5
+      md5: e2b7c97c5e1d9a6c6896a747e869a58e
+      size: 1352
+    - path: src/fraud_detection/splitting
+      hash: md5
+      md5: ed1e9af7f91bdf6f168f078034a93eb1.dir
+      size: 13979
+      nfiles: 4
+    params:
+      params.yaml:
+        temporal_split:
+          source: data/interim/train_merged.parquet
+          output_dir: data/splits
+          train_proportion: 0.7
+          validation_proportion: 0.15
+          test_proportion: 0.15
+          compression: zstd
+          compression_level: 3
+    outs:
+    - path: data/splits/split_metrics.json
+      hash: md5
+      md5: 562ac768ae247546255f404c1d14ed5a
+      size: 2136
+    - path: data/splits/test.parquet
+      hash: md5
+      md5: ce263a77020d74ab287fdddbcb0d499d
+      size: 12080868
+    - path: data/splits/train.parquet
+      hash: md5
+      md5: 8df69488454344bb7d51795ae523d2e0
+      size: 53949445
+    - path: data/splits/validation.parquet
+      hash: md5
+      md5: 46a18e78b5a32f1a9bab84559870c23b
+      size: 11249115
