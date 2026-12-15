@@ -1,0 +1,7 @@
+ingestion:
+  raw_dir: data/raw
+  interim_dir: data/interim
+  compression: zstd
+  compression_level: 3
+  expected_train_rows: 590540
+  expected_test_rows: 506691

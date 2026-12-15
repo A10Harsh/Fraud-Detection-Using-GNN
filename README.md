@@ -160,6 +160,26 @@ uv run ruff format --check .
 
 Additional setup instructions will be added as data processing, training and serving components are implemented.
 
+## Phase 2 data ingestion
+
+Place the five original IEEE-CIS CSV files in `data/raw/` without editing them. `data/raw.dvc` tracks their checksums; neither raw files nor generated artifacts belong in Git. No DVC remote is configured.
+
+```bash
+uv sync --group dev --group ingestion
+dvc repro
+dvc repro  # skips the stage when inputs and code are unchanged
+dvc status
+uv run pytest
+uv run ruff check .
+uv run ruff format --check .
+```
+
+The ingestion stage scans CSVs lazily with complete typed schemas, checks the official headers with Pandera, and aggregates row-level quality checks with Polars. The submission template is checked against test IDs. Duplicate IDs, missing mandatory values, invalid target/amount/time values, orphan identity rows and changed join cardinality stop the stage. Optional-column missingness is recorded as warnings; no rows are dropped or imputed. An empty identity file is permitted and produces a warning.
+
+The stage writes Zstandard Parquet to `data/interim/` and records row counts, missingness, fraud count, source SHA-256 values, runtime, peak process RSS and artifact sizes in `ingestion_metrics.json`. The left join retains every transaction in source order and adds `identity_available`. Test identity names are normalized from `id-XX` to `id_XX`; test data remains unlabelled.
+
+DVC uses `reflink,hardlink,copy` cache types. Reflinks or hardlinks may reduce physical duplication, depending on the filesystem; check actual disk use locally. The pipeline scans only the columns required by each check and streams Parquet writes, but full-width quality summaries and joins still use memory. For a small ingestion-only environment, use `uv sync --no-default-groups --group ingestion`; DVC and test tools are in the development group.
+
 ## Development Roadmap
 
 | Phase | Component |
