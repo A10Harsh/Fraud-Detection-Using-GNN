@@ -1,4 +1,4 @@
-# Phase 3B: notebooks 01–02
+# Phase 3B: notebooks 01–03
 
 `notebooks/eda/01_data_profiling.ipynb` is the first notebook in the Phase 3B series. It executes independently on `data/splits/train.parquet` and does not open validation, internal test, or Kaggle test data. The notebook contains the analytical calculations, saved outputs, visualizations, concepts and interpretations. Shared code only locates the repository and checks permitted training-artifact access.
 
@@ -57,4 +57,12 @@ The strongest selected missingness-fraud effects were `D7` (Cramér's V 0.161), 
 
 `DeviceType` and `id_31` missingness indicators correlated at 0.9986; `V1` and `M1` at 0.9829. Co-missingness, product mix and identity availability are plausible capture-process signals, not proven causes. Transaction-level p-values assume more independence than temporal and shared-entity data may support. No MCAR, MAR or MNAR mechanism was conclusively identified, and no missing field was dropped or imputed.
 
-Notebook 02 executed in 2.58 seconds with 1,907,195,904 bytes peak process RSS. The training artifact SHA-256 was unchanged. Notebook 03 is deferred pending review.
+Notebook 02 executed in 2.58 seconds with 1,907,195,904 bytes peak process RSS. The training artifact SHA-256 was unchanged.
+
+## Notebook 03: univariate distributions
+
+`notebooks/eda/03_univariate_analysis.ipynb` uses reusable functions in `src/fraud_detection/eda/distributions.py`. It profiles representative amount, C, D and V fields plus eleven semantic categorical roles. Six compact CSV reports under `artifacts/eda/` contain numerical statistics, temporary log-amount comparisons, outlier thresholds and counts, and categorical support. Detailed plots use a deterministic 20,000-row hash sample; categorical frequency plots use all training rows.
+
+`TransactionAmt` has mean 134.60, median 68.95, p99 1,104 and skewness 17.64. Temporary `log1p` lowers skewness to 0.50. The 4,141 rows at or above the p99 threshold account for 13.62% of recorded transaction amount, which is not realized loss. The IQR upper fence is 248.075 and flags 47,264 rows (11.43%); modified Z flags 41,984 (10.16%), all within the IQR set. `C1`, `D1` and `V1` have zero MAD, so modified Z is reported as undefined rather than forced to a decision.
+
+`ProductCD=W` contributes 72.07% of training rows. `DeviceInfo` has 1,547 categories, 1,510 below the declared support threshold of 100 rows. Address codes are grouped categorically despite numeric storage. None of these observations justifies automatic removal, capping, encoding or feature selection. The notebook executed in 0.95 seconds with 414,908,416 bytes peak process RSS; the source hash was unchanged.
