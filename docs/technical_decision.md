@@ -88,6 +88,7 @@ Administrative and routine engineering decisions may be approved directly after 
 - Phase 3B decision: Run comprehensive profiling on the training split only, with visible notebook calculations and no mandatory DVC EDA stage. Validation is reserved for later controlled drift comparisons; internal and Kaggle test data remain excluded.
 - Phase 3B evidence: Executed notebooks 01–02 and synthetic tests. Notebook 02 defines a 12-flag missingness hypothesis family, checks chi-square expected counts, reports Cramér's V and applies Benjamini–Hochberg correction to testable flags. Inference remains exploratory because temporal and shared-entity dependence is unresolved. Later notebooks remain pending review.
 - Phase 3B univariate decision: Use full-training numerical and categorical summaries, deterministic visualization samples, and IQR/MAD outlier rules as descriptive screens. Zero MAD is reported as undefined. No outlier treatment or feature selection is performed.
+- Phase 3B bivariate decision: Use full-training class summaries, fixed descriptive amount bands, fraud prevalence and lift with a 200-row category support flag, and the existing outlier and missingness reports. Keep numerical comparisons and supported category lifts exploratory; temporal dependence, shared attributes and capture availability limit interpretation. Defer correlation and further hypothesis testing to notebooks 05–06.
 
 ### TD-05 — HGNN Architecture
 

@@ -1,4 +1,4 @@
-# Phase 3B: notebooks 01–03
+# Phase 3B: notebooks 01–04
 
 `notebooks/eda/01_data_profiling.ipynb` is the first notebook in the Phase 3B series. It executes independently on `data/splits/train.parquet` and does not open validation, internal test, or Kaggle test data. The notebook contains the analytical calculations, saved outputs, visualizations, concepts and interpretations. Shared code only locates the repository and checks permitted training-artifact access.
 
@@ -66,3 +66,13 @@ Notebook 02 executed in 2.58 seconds with 1,907,195,904 bytes peak process RSS. 
 `TransactionAmt` has mean 134.60, median 68.95, p99 1,104 and skewness 17.64. Temporary `log1p` lowers skewness to 0.50. The 4,141 rows at or above the p99 threshold account for 13.62% of recorded transaction amount, which is not realized loss. The IQR upper fence is 248.075 and flags 47,264 rows (11.43%); modified Z flags 41,984 (10.16%), all within the IQR set. `C1`, `D1` and `V1` have zero MAD, so modified Z is reported as undefined rather than forced to a decision.
 
 `ProductCD=W` contributes 72.07% of training rows. `DeviceInfo` has 1,547 categories, 1,510 below the declared support threshold of 100 rows. Address codes are grouped categorically despite numeric storage. None of these observations justifies automatic removal, capping, encoding or feature selection. The notebook executed in 0.95 seconds with 414,908,416 bytes peak process RSS; the source hash was unchanged.
+
+## Notebook 04: bivariate associations
+
+`notebooks/eda/04_bivariate_analysis.ipynb` uses the training split and `src/fraud_detection/eda/associations.py` to compare numerical distributions by label, fixed amount bands, categorical prevalence and lift, and Notebook 03 outlier flags. It reuses Notebook 02's missingness report without repeating hypothesis tests. Five machine-readable reports are written to `artifacts/eda/`. Full-population tables are separate from deterministic 5,000-per-class visualization samples; category support is flagged below 200 rows.
+
+The baseline fraud prevalence is 3.5169% (14,538/413,378). Fraud-labelled `TransactionAmt` has median 75.00 and IQR 136.253, versus 68.95 and 81.05 for legitimate rows. `C1` median is 2 versus 1 and p95 is 85 versus 18; `D1` median is 0 versus 1 and upper quartile is 11 versus 115. Differences are descriptive and may overlap substantially. The `[0,25)` amount band has 30,349 rows and 6.97% fraud prevalence (1.98× lift); `[250,500)` has 30,235 rows and 5.59% (1.59×). The `[1000,∞)` band has 5,131 rows and 2.16%, showing that observed band risk is not monotonic. Fraud-labelled amount is 3.805% of recorded total transaction value, not realized loss.
+
+`ProductCD=C` has 50,006 rows, 11.17% prevalence (3.18× lift) and 5,588 fraud labels. `card6=credit` has 109,361 rows and 6.59% (1.87×); `DeviceType=mobile` has 41,434 and 9.86% (2.80×). Only 217 of 2,186 category groups meet the 200-row support floor. The `TransactionAmt` IQR outlier flag has 5.08% fraud prevalence and captures 16.52% of fraud labels; the modified-Z flag has 5.12% and captures 14.78%. `C1` IQR outliers have 8.62% prevalence, while `D1` IQR outliers have 1.25%. Zero-MAD modified-Z rules remain undefined. Notebook 02's `D7` observation association (14.78% versus 2.74% when missing) is a capture-process warning, not a causal claim.
+
+Candidate Phase 4 work includes training-fitted amount transforms, guarded categorical encoding, and missingness or outlier indicators, all subject to chronological validation. Shared card attributes, addresses and domains are not confirmed identities. Category mix, selective identity availability, temporal dependence and low support can destabilize relationships. No final feature selection or production rule follows from this notebook. It executed in 1.00 second with 413,007,872 bytes peak process RSS on this machine; the training artifact matched the split manifest SHA-256 and remained unchanged.
