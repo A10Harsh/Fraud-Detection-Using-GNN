@@ -1,0 +1,219 @@
+# Technical Decision Register
+
+## 1. Purpose
+
+Track important architectural, methodological and operational decisions throughout project development.
+
+The register supports technical consistency, reproducibility and Model Risk Management without unnecessarily delaying implementation.
+
+The previous academic project is a reference, not a restriction on technical improvements.
+
+## 2. Decision Rules
+
+- Preserve the finalized three-model scope.
+- Prefer simple and maintainable solutions.
+- Prevent data leakage and invalid evaluation.
+- Support important model decisions with controlled experiments.
+- Document assumptions, alternatives and limitations.
+- Do not claim unsupported model performance.
+- Avoid unnecessary dependencies and infrastructure.
+- Never tune models using final test results.
+
+## 3. Approval Requirements
+
+| Decision category | Requirement |
+|---|---|
+| Routine engineering | Technical reasoning and tests |
+| Library configuration | Compatibility and documented settings |
+| Feature engineering | Leakage checks and comparative experiments |
+| Model architecture | Technical justification and experimental evidence |
+| Training configuration | Validation-based experiments |
+| Material scope change | Project-owner approval |
+| Validation thresholds | Justification and owner approval before final evaluation |
+| Model promotion | Validation evidence and owner approval |
+
+Routine implementation decisions do not require separate manual approval.
+
+Changes affecting model families, evaluation integrity, major architecture or operational risk require explicit approval.
+
+## 4. Decision Lifecycle
+
+OPEN → PROPOSED → EVALUATED → APPROVED → IMPLEMENTED
+
+Use REJECTED for unsuitable alternatives.
+
+Administrative and routine engineering decisions may be approved directly after the required checks. Model-related decisions require evidence appropriate to their impact.
+
+## 5. Decision Register
+
+### TD-00 — Project Roadmap
+
+- Phase: 1.
+- Decision: Adopt the 18-phase roadmap in project_overview.md.
+- Requirement: Maintain consistent phase dependencies and documentation.
+- Status: Approved project direction; verify repository alignment.
+
+### TD-01 — Dataset and Validation
+
+- Phase: 2.
+- Resolve dataset schema, join behavior, missingness, duplicate handling and identifier integrity.
+- Evidence: Data profiling, Pandera validation and join tests.
+- Status: OPEN.
+
+### TD-02 — Transaction Features
+
+- Phase: 4.
+- Finalize the initial six transaction features.
+- Evaluate transformations, encoding and additional historical features.
+- Evidence: Feature availability checks, leakage tests and controlled comparisons.
+- Status: OPEN.
+
+### TD-03 — Graph Schema
+
+- Phase: 6.
+- Initial design: 15 node types and 28 directed relations.
+- Finalize entity mappings, edge construction, null policies and reverse relationships.
+- Evidence: Actual schema counts, graph integrity and connectivity checks.
+- Status: PROPOSED.
+
+### TD-04 — Temporal Splitting and Graph Availability
+
+- Phases: 3, 4, 6, 7, 8, 11.
+- Resolve temporal windows, label maturity, feature cutoffs and graph availability.
+- Verify TransactionDT units and origin.
+- Evidence: Split manifests and point-in-time leakage tests.
+- Status: OPEN.
+
+### TD-05 — HGNN Architecture
+
+- Phase: 7.
+- Initial architecture: two HeteroConv/SAGEConv layers, hidden dimension 64, residuals, LayerNorm and dropout 0.2.
+- Resolve activation, initialization, entity dimensions and relation aggregation.
+- Evidence: Tensor tests, learning curves and architecture comparisons.
+- Status: PROPOSED.
+
+### TD-06 — AGAEP Generator
+
+- Phase: 8.
+- Define context encoding, EdgeTypeAttention, scoring and perturbation constraints.
+- Evaluate legal graph modifications in controlled offline experiments.
+- Evidence: Context, attention, perturbation and graph integrity tests.
+- Status: OPEN.
+
+### TD-07 — Adversarial Losses and Gradient Flow
+
+- Phase: 8.
+- Define Generator/discriminator objectives, Focal Loss configuration and differentiable message passing.
+- Verify intended Generator gradients independently from auxiliary regularizers.
+- Evidence: Gradient checks, numerical stability tests and ablation studies.
+- Status: OPEN.
+
+### TD-08 — Training and Sampling
+
+- Phases: 7, 8, 9.
+- Compare natural and balanced seed-node sampling.
+- Resolve optimizer, learning rate, epochs, update schedules, batch sizes, fanout and checkpoint selection.
+- Evaluate regularization, initialization and hyperparameter sensitivity.
+- Evidence: Repeated-seed experiments and learning curves.
+- Status: OPEN.
+
+### TD-09 — Runtime and Resources
+
+- Phases: 1, 7, 8, 14, 18.
+- Define compatible Python, PyTorch, PyG and CUDA environments.
+- Separate local development, remote training and serving dependencies.
+- Evidence: Compatibility tests and CPU/GPU resource benchmarks.
+- Status: OPEN.
+
+### TD-10 — Evaluation Methodology
+
+- Phases: 9, 11, 12.
+- Define metric implementations, evaluation windows, uncertainty estimates and robustness protocols.
+- Resolve threshold selection, clean/perturbed comparisons and explanation methodology.
+- Evidence: Metric tests, backtesting and controlled ablations.
+- Status: OPEN.
+
+### TD-11 — XGBoost Benchmark
+
+- Phases: 5, 9, 11.
+- Define feature configuration, imbalance handling and search space.
+- Use comparable temporal splits and transparent computational budgets.
+- Evidence: Reproducible benchmark experiments.
+- Status: OPEN.
+
+### TD-12 — Unseen Entities and Inference
+
+- Phases: 6, 7, 15, 17.
+- Define unknown entity embeddings, vocabulary updates, graph scoring and fallback policies.
+- Evaluate preprocessing parity and inference availability.
+- Evidence: Historical replay, unseen entity tests and failure tests.
+- Status: OPEN.
+
+### TD-13 — Model Risk and Acceptance
+
+- Phases: 10, 11, 12, 13, 17.
+- Define calibration, fairness assessment, business cost assumptions and acceptance thresholds.
+- Establish monitoring alerts, retraining and rollback criteria.
+- Evidence: Validation results, risk assessments and documented approvals.
+- Status: OPEN.
+
+### TD-14 — MLOps and Deployment
+
+- Phases: 14–18.
+- Define DVC/MLflow integration, artifact contracts and model registration.
+- Implement API, database, monitoring, CI/CD and dependency isolation.
+- Address security, privacy, logging and failure recovery.
+- Evidence: Reproducibility, integration, load and rollback tests.
+- Status: OPEN.
+
+## 6. Decision Record Template
+
+Use the following template for significant decisions:
+
+```yaml
+decision_id: TD-XX
+title:
+phase:
+status: OPEN
+problem:
+alternatives:
+proposed_approach:
+acceptance_criteria:
+evidence:
+selected_approach:
+justification:
+limitations:
+approval:
+implementation_reference:
+```
+
+Use sub-identifiers such as TD-08.1 for independently evaluated choices.
+
+Store detailed experiments in MLflow and link relevant artifacts instead of duplicating complete experimental reports.
+
+## 7. Previous Project Reference
+
+The previous academic report established an initial HGNN architecture and conceptual AGAEP framework.
+
+Important gaps to resolve:
+
+- Exact six-dimensional feature vector.
+- Conflicting graph node/relation counts.
+- Complete Generator architecture.
+- Differentiable perturbation implementation.
+- Exact adversarial loss equations.
+- Temporal leakage prevention.
+- Training and sampling configuration.
+- Calibration and reproducible evaluation.
+
+These gaps are development decisions, not barriers to reproducing an external research paper.
+
+Historical results must not be presented as newly achieved project performance.
+
+## 8. Maintenance
+
+Update this register only when a significant decision is proposed, evaluated or finalized.
+
+Keep implementation details in code/configuration, experimental evidence in MLflow and validation requirements in model_validation_policy.md.
+
+Avoid duplicating architecture or roadmap information.
