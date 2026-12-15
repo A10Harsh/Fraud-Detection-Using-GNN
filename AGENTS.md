@@ -22,8 +22,8 @@ Read only the documentation necessary for the current task.
 |---|---|
 | docs/project_overview.md | Architecture and development roadmap |
 | docs/technical_specification.md | Model architecture and implementation requirements |
-| docs/technical_decisions.md | Technical decisions and unresolved choices |
-| docs/model_validation_policy.md | Risk controls and validation requirements |
+| docs/technical_decision.md | Technical decisions and unresolved choices |
+| docs/project_validation_policy.md | Risk controls and validation requirements |
 
 Do not repeatedly read complete documentation when relevant sections are sufficient.
 
@@ -130,7 +130,7 @@ Never invent experimental results or claim successful execution without evidence
 
 Make routine engineering decisions using sound reasoning and automated tests.
 
-Document significant architectural and methodological decisions in technical_decisions.md.
+Document significant architectural and methodological decisions in technical_decision.md.
 
 Request approval before:
 

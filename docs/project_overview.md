@@ -119,129 +119,28 @@ Pin compatible dependency versions. Avoid unnecessary infrastructure.
 
 ## 7. Development Roadmap
 
-### Phase 1 — Project Initialization
+The approved 18 phases remain sequential. Phase 3A delivered chronological splitting; Phase 3B delivered ten EDA/statistical notebooks. Both are complete. Phase 4 is feature engineering and preprocessing; later phases remain proposed.
 
-- Initialize repository and modular project structure.
-- Configure uv, Ruff, Pytest and pre-commit.
-- Initialize DVC, configuration management and logging.
-- Define separate development, training and inference dependencies.
-
-### Phase 2 — Data Ingestion and Validation
-
-- Ingest transaction and identity datasets using Polars.
-- Validate schemas, identifiers, data types and join integrity.
-- Generate data quality reports and Parquet artifacts.
-- Integrate ingestion and validation with DVC.
-
-### Phase 3 — Temporal Splitting, EDA and Statistics
-
-- Create chronological train-validation-test datasets.
-- Perform comprehensive descriptive and inferential analysis.
-- Evaluate missingness, imbalance, temporal patterns and entity distributions.
-- Examine statistical significance, effect sizes and potential bias.
-- Restrict exploratory analysis to development data.
-
-### Phase 4 — Feature Engineering and Preprocessing
-
-- Implement leakage-controlled numerical and categorical transformations.
-- Develop point-in-time velocity and historical entity features.
-- Handle missing values, high cardinality and unknown categories.
-- Version preprocessing artifacts and feature contracts.
-
-### Phase 5 — XGBoost Benchmark
-
-- Develop the tabular benchmark.
-- Evaluate class weighting and baseline performance.
-- Track experiments using MLflow.
-
-### Phase 6 — Heterogeneous Graph Construction
-
-- Build typed transaction and entity nodes.
-- Construct forward and reverse relationships.
-- Validate graph integrity and temporal availability.
-- Perform graph statistics and connectivity analysis.
-
-### Phase 7 — HGNN Development
-
-- Implement heterogeneous GraphSAGE architecture.
-- Configure NeighborLoader and seed-node supervision.
-- Compare natural and balanced seed sampling.
-- Evaluate Focal Loss, generalization and training stability.
-
-### Phase 8 — AGAEP-HGNN Development
-
-- Implement fraud context encoding and EdgeTypeAttention.
-- Develop controlled offline graph perturbations.
-- Verify differentiable Generator learning.
-- Conduct discriminator pretraining, adversarial training and fine-tuning.
-- Compare clean and perturbed evaluation performance.
-
-### Phase 9 — Hyperparameter Optimization
-
-- Optimize models using Optuna.
-- Evaluate sensitivity and repeated-seed stability.
-- Perform probability calibration and threshold selection.
-- Freeze candidate configurations before final testing.
-
-### Phase 10 — Model Risk Assessment
-
-- Assess conceptual soundness and model assumptions.
-- Identify data, methodological and implementation risks.
-- Maintain a model risk register and mitigation controls.
-
-### Phase 11 — Model Validation and Stress Testing
-
-- Evaluate discrimination, classification and calibration.
-- Conduct temporal backtesting and robustness tests.
-- Assess missing data, unseen entities and distribution shifts.
-- Document limitations and uncertainty.
-
-### Phase 12 — Explainability and Fairness Assessment
-
-- Apply SHAP to XGBoost.
-- Apply compatible graph explainers and relation ablation.
-- Assess explanation fidelity and stability.
-- Evaluate performance across available transaction segments.
-
-### Phase 13 — Model Governance
-
-- Apply predefined validation and acceptance gates.
-- Select the champion and challenger models.
-- Prepare model cards and validation reports.
-- Require project-owner approval before promotion.
-
-### Phase 14 — End-to-End MLOps Pipeline
-
-- Integrate DVC pipeline stages and MLflow tracking.
-- Version models, datasets and preprocessing artifacts.
-- Implement reproducibility, registration and rollback workflows.
-
-### Phase 15 — Database and API Development
-
-- Configure PostgreSQL and Neo4j.
-- Implement FastAPI prediction and investigation endpoints.
-- Support single/batch scoring, validation and logging.
-- Verify training-serving consistency and failure handling.
-
-### Phase 16 — Investigation Dashboard
-
-- Build Streamlit monitoring and investigation interfaces.
-- Visualize predictions, explanations and graph neighborhoods.
-- Support risk-based transaction prioritization.
-
-### Phase 17 — Model Monitoring
-
-- Monitor data, prediction and graph drift.
-- Track delayed-label performance and calibration.
-- Monitor unseen entities, latency and resource consumption.
-- Define investigation, retraining and revalidation workflows.
-
-### Phase 18 — Containerization and CI/CD
-
-- Build optimized training and inference containers.
-- Configure Docker Compose and GitHub Actions.
-- Implement automated tests and security checks.
-- Complete deployment documentation and reproducibility verification.
+| Phase | Deliverable | Scope |
+|---:|---|---|
+| 1 | Project Initialization | Initialize repository and modular project structure; Configure uv, Ruff, Pytest and pre-commit; Initialize DVC, configuration management and logging; Define separate development, training and inference dependencies. |
+| 2 | Data Ingestion and Validation | Ingest transaction and identity datasets using Polars; Validate schemas, identifiers, data types and join integrity; Generate data quality reports and Parquet artifacts; Integrate ingestion and validation with DVC. |
+| 3 | Temporal Splitting, EDA and Statistics (3A splitting; 3B EDA/statistics) | Create chronological train-validation-test datasets; Perform comprehensive descriptive and inferential analysis; Evaluate missingness, imbalance, temporal patterns and entity distributions; Examine statistical significance, effect sizes and potential bias; Restrict exploratory analysis to development data. |
+| 4 | Feature Engineering and Preprocessing | Implement leakage-controlled numerical and categorical transformations; Develop point-in-time velocity and historical entity features; Handle missing values, high cardinality and unknown categories; Version preprocessing artifacts and feature contracts. |
+| 5 | XGBoost Benchmark | Develop the tabular benchmark; Evaluate class weighting and baseline performance; Track experiments using MLflow. |
+| 6 | Heterogeneous Graph Construction | Build typed transaction and entity nodes; Construct forward and reverse relationships; Validate graph integrity and temporal availability; Perform graph statistics and connectivity analysis. |
+| 7 | HGNN Development | Implement heterogeneous GraphSAGE architecture; Configure NeighborLoader and seed-node supervision; Compare natural and balanced seed sampling; Evaluate Focal Loss, generalization and training stability. |
+| 8 | AGAEP-HGNN Development | Implement fraud context encoding and EdgeTypeAttention; Develop controlled offline graph perturbations; Verify differentiable Generator learning; Conduct discriminator pretraining, adversarial training and fine-tuning; Compare clean and perturbed evaluation performance. |
+| 9 | Hyperparameter Optimization | Optimize models using Optuna; Evaluate sensitivity and repeated-seed stability; Perform probability calibration and threshold selection; Freeze candidate configurations before final testing. |
+| 10 | Model Risk Assessment | Assess conceptual soundness and model assumptions; Identify data, methodological and implementation risks; Maintain a model risk register and mitigation controls. |
+| 11 | Model Validation and Stress Testing | Evaluate discrimination, classification and calibration; Conduct temporal backtesting and robustness tests; Assess missing data, unseen entities and distribution shifts; Document limitations and uncertainty. |
+| 12 | Explainability and Fairness Assessment | Apply SHAP to XGBoost; Apply compatible graph explainers and relation ablation; Assess explanation fidelity and stability; Evaluate performance across available transaction segments. |
+| 13 | Model Governance | Apply predefined validation and acceptance gates; Select the champion and challenger models; Prepare model cards and validation reports; Require project-owner approval before promotion. |
+| 14 | End-to-End MLOps Pipeline | Integrate DVC pipeline stages and MLflow tracking; Version models, datasets and preprocessing artifacts; Implement reproducibility, registration and rollback workflows. |
+| 15 | Database and API Development | Configure PostgreSQL and Neo4j; Implement FastAPI prediction and investigation endpoints; Support single/batch scoring, validation and logging; Verify training-serving consistency and failure handling. |
+| 16 | Investigation Dashboard | Build Streamlit monitoring and investigation interfaces; Visualize predictions, explanations and graph neighborhoods; Support risk-based transaction prioritization. |
+| 17 | Model Monitoring | Monitor data, prediction and graph drift; Track delayed-label performance and calibration; Monitor unseen entities, latency and resource consumption; Define investigation, retraining and revalidation workflows. |
+| 18 | Containerization and CI/CD | Build optimized training and inference containers; Configure Docker Compose and GitHub Actions; Implement automated tests and security checks; Complete deployment documentation and reproducibility verification. |
 
 Cloud hosting is deferred until the complete local system is validated.
 
@@ -271,14 +170,14 @@ Separate training, serving, database, dashboard and monitoring components. Exclu
 - Reliable API, dashboard and monitoring.
 - Optimized containerized deployment.
 
-Detailed acceptance criteria belong to model_validation_policy.md.
+Detailed acceptance criteria are in [project_validation_policy.md](project_validation_policy.md).
 
 ## 11. Documentation
 
-- technical_specification.md: Model architecture and technical requirements.
-- technical_decisions.md: Open and approved implementation decisions.
-- model_validation_policy.md: Model risk, validation and acceptance controls.
-- AGENTS.md: Development instructions.
-- README.md: Repository introduction and usage.
+- [technical_specification.md](technical_specification.md): Model architecture and technical requirements.
+- [technical_decision.md](technical_decision.md): Open and approved implementation decisions.
+- [project_validation_policy.md](project_validation_policy.md): Model risk, validation and acceptance controls.
+- [AGENTS.md](../AGENTS.md): Development instructions.
+- [README.md](../README.md): Repository introduction and usage.
 
 The previous academic report is an architectural reference. Exact reproduction is not a project requirement.

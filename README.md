@@ -103,8 +103,8 @@ Transaction and Identity Data
 |---|---|
 | [Project Overview](docs/project_overview.md) | Objectives and development roadmap |
 | [Technical Specification](docs/technical_specification.md) | Models and technical architecture |
-| [Technical Decisions](docs/technical_decisions.md) | Implementation decisions |
-| [Model Validation Policy](docs/model_validation_policy.md) | Risk management and validation controls |
+| [Technical Decisions](docs/technical_decision.md) | Implementation decisions |
+| [Model Validation Policy](docs/project_validation_policy.md) | Risk management and validation controls |
 
 ## Model Evaluation
 

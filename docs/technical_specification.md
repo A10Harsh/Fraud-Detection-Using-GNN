@@ -1,370 +1,81 @@
 # Technical Specification
 
-## 1. Scope
+## 1. Scope and development approach
 
-Develop three fraud detection models:
+Develop three models: XGBoost (tabular benchmark), HGNN (heterogeneous graph benchmark) and AGAEP-HGNN (adversarial graph model). The prior academic project provides an architectural starting point, not an exact-reproduction constraint. Controlled experiments and documented reasoning may improve it. Follow the hybrid Python/Jupyter approach in [AGENTS.md](../AGENTS.md): notebooks explain and explore; tested modules implement reusable logic.
 
-- XGBoost: tabular benchmark.
-- HGNN: heterogeneous graph benchmark.
-- AGAEP-HGNN: adversarially trained graph model.
+## 2. Data preparation and features
 
-The previous academic project provides the starting HGNN and AGAEP architecture. Improvements are permitted when supported by technical reasoning and controlled experiments.
+Use IEEE-CIS transaction and identity data. Join on `TransactionID` while preserving transactions; validate schema, uniqueness, cardinality, missingness and target integrity. Store processed data as Parquet. Split train/validation/test chronologically, fit preprocessing on training only, calculate historical features point-in-time, and version data, splits and transformations with DVC. Verify `TransactionDT` semantics before calendar windows; do not reuse the prior project's split threshold of 180000.
 
-## 2. Data Preparation
+The initial HGNN transaction contract has six features, including log-transformed amount, cyclical time encodings and categorical indicators. Finalize the complete six-feature contract in Phase 4. For sampled transaction nodes: $X_{txn}\in\mathbb R^{N_{txn}\times6}$. Evaluate transaction velocity, historical transaction frequency/amount statistics, entity reuse, missing-identity indicators and historical graph statistics. Track original-dimension and expanded configurations separately.
 
-Use IEEE-CIS transaction and identity data.
+Entity nodes use learnable embeddings $E_t\in\mathbb R^{M_t\times d_t}$, where $M_t$ is vocabulary size and $d_t$ embedding dimension. Maintain stable IDs and define missing/unseen entity handling. Feature contracts and transformations are pending Phase 4; no EDA recommendation is already implemented.
 
-- Join datasets using TransactionID while preserving transaction records.
-- Validate schemas, uniqueness, cardinality, missingness and target integrity.
-- Store processed datasets in Parquet format.
-- Perform chronological train-validation-test splitting.
-- Fit preprocessing transformations on training data only.
-- Prevent future information from entering historical features.
-- Version datasets, splits and transformations through DVC.
+## 3. Heterogeneous graph contract
 
-Verify TransactionDT semantics before defining temporal windows. Do not automatically reuse the previous project's split threshold of 180000.
+Use PyTorch Geometric `HeteroData`. The proposed schema has 15 node types: `txn`; `card1`–`card6`; `addr1`, `addr2`; `p_email`, `r_email`; `device`, `devtype`; `os`, `browser`. Forward and reverse edges such as `("txn", "has_card1", "card1")` and `("card1", "rev_has_card1", "txn")` imply 28 directed relation types. Validate the final schema from data; do not invent a 29th relation to match the prior project's inconsistent count.
 
-## 3. Feature Engineering
-
-### Transaction Features
-
-The initial HGNN configuration uses six transaction features, including:
-
-- Log-transformed transaction amount.
-- Cyclical time encodings.
-- Categorical indicators.
-
-The complete six-feature contract must be finalized during Phase 4.
-
-For sampled transaction nodes:
-
-$$
-X_{txn}\in\mathbb R^{N_{txn}\times6}
-$$
-
-Evaluate additional point-in-time features:
-
-- Transaction velocity.
-- Historical transaction frequency and amount statistics.
-- Entity reuse frequency.
-- Missing identity indicators.
-- Historical graph statistics.
-
-Track the original-dimension and expanded feature configurations separately.
-
-### Entity Features
-
-Entity nodes use learnable embeddings.
-
-$$
-E_t\in\mathbb R^{M_t\times d_t}
-$$
-
-Where M_t is entity vocabulary size and d_t is embedding dimension.
-
-Maintain stable entity identifiers and define missing/unseen entity handling.
-
-## 4. Heterogeneous Graph Construction
-
-Represent graphs using PyTorch Geometric HeteroData.
-
-| Category | Node types |
+| Tensor/interface | Contract |
 |---|---|
-| Transaction | txn |
-| Card | card1–card6 |
-| Address | addr1, addr2 |
-| Email | p_email, r_email |
-| Device | device, devtype |
-| Software | os, browser |
+| Transaction features | $N_{txn}\times F$; initial $F=6$ |
+| Entity embeddings | $N_{entity}\times d_{entity}$ |
+| Relation `edge_index` | $2\times E_{relation}$ |
+| Transaction labels | $N_{txn}$ |
+| Heterogeneous inputs | `x_dict`, `edge_index_dict` |
 
-The initial proposed schema contains 15 node types: one transaction type and 14 entity types.
+Check node indices, duplicate edges, reverse-edge consistency, degrees, connectivity and isolated nodes. Use point-in-time graph snapshots or equivalent temporal sampling so future transactions or relationships cannot affect historical predictions. Shared categories do not establish a person or fraud ring. Define unknown-entity and missing-context behavior.
 
-Construct forward and reverse relationships:
+## 4. XGBoost benchmark
 
-```python
-("txn", "has_card1", "card1")
-("card1", "rev_has_card1", "txn")
-```
+Train on leakage-controlled tabular features. Evaluate class weighting; optimize Average Precision; calibrate probabilities; select thresholds with validation data; compare on the same temporal periods as graph models. Track performance and compute cost, and document feature-availability differences between tabular and graph inputs.
 
-The proposed schema implies 28 directed relation types. Validate the final schema using actual data.
+## 5. HGNN architecture
 
-Do not introduce an artificial 29th relation to match the previous project's inconsistent relation count.
-
-### Tensor Interfaces
-
-| Component | Shape |
+| Initial parameter | Value |
 |---|---|
-| Transaction features | N_txn × F |
-| Entity embeddings | N_entity × d_entity |
-| Relation edge indices | 2 × E_relation |
-| Transaction labels | N_txn |
+| Transaction input / projection | 6; Linear $6\to64$ |
+| Hidden dimension / layers | 64; two graph convolutions |
+| Operator / wrapper / within-relation aggregation | `SAGEConv`; `HeteroConv`; mean |
+| Residual / normalization / dropout | Enabled; `LayerNorm`; 0.2 |
+| Classification head | Linear $64\to1$ |
 
-Use x_dict and edge_index_dict for heterogeneous message passing.
+These are initial academic-project-based values, not fixed final hyperparameters. Project transaction features and entity embeddings, pass them through two heterogeneous convolution layers, then classify transaction representations. Two layers permit transaction→entity→transaction information exchange. Reference within-relation mean aggregation:
 
-### Graph Integrity and Leakage
+$$m_{v,r}=W_{r,root}h_v+W_{r,nbr}\frac{1}{|\mathcal N_r(v)|}\sum_{u\in\mathcal N_r(v)}h_u$$
 
-- Validate node indices, duplicate edges and reverse-edge consistency.
-- Analyze node degree, connectivity and isolated nodes.
-- Prevent future transactions and relationships from influencing historical representations.
-- Maintain point-in-time graph snapshots or equivalent temporal sampling.
-- Do not assume shared categorical values identify the same person or fraud ring.
-- Define explicit handling for unseen entities and missing graph context.
+Within-relation neighbor and cross-relation aggregations are distinct. The head computes $z_v=W_oh_v+b_o$ and $p_v=\sigma(z_v)$; return logits during training and probabilities at inference. Choose activation, relation aggregation, initialization, embedding sizes and layer ordering through documented technical decisions.
 
-## 5. XGBoost Benchmark
+## 6. AGAEP-HGNN framework
 
-Train XGBoost using leakage-controlled tabular features.
+Attention-Guided Adaptive Edge Perturbation trains a comparable HGNN discriminator on original and controlled perturbed graphs. Components: Generator for structural perturbations; fraud-context encoder; relation-specific `EdgeTypeAttention`; valid perturbation mechanism; and fraud discriminator. Keep the Generator outside ordinary serving unless experiments justify it.
 
-- Evaluate appropriate class weighting.
-- Optimize Average Precision.
-- Calibrate predicted probabilities.
-- Select operating thresholds using validation data.
-- Compare models on the same temporal evaluation periods.
-- Track predictive performance and computational efficiency.
+For nonempty available fraud-context set $F$, $c=\frac{1}{|F|}\sum_{i\in F}h_i$. Define label availability, embedding detachment and empty-context behavior; held-out labels are forbidden during ordinary inference. Relation attention uses $a=f_\theta(c)$ and $\alpha_r=e^{a_r}/\sum_{q=1}^{R}e^{a_q}$ for validated relation count $R$. Evaluate attention architecture and normalization; attention is not automatically causal importance.
 
-Document differences in feature availability between tabular and graph models.
+Run controlled offline perturbations with documented candidate sets, probability functions, graph constraints, budgets, mask semantics and reverse-edge synchronization. Reference Bernoulli mask: $m_e\sim\operatorname{Bernoulli}(p_e)$. A straight-through surrogate is $\widetilde m=\operatorname{stopgrad}(m-p)+p$: the forward mask is discrete while its surrogate derivative with respect to $p$ is one. Boolean indexing of integer edge indices alone cannot carry a differentiable Generator-to-discriminator path. Standard `SAGEConv` has no direct edge-weight argument; verify a compatible differentiable message-passing implementation before adversarial training.
 
-## 6. HGNN Architecture
+Confirm intended-objective gradients for Generator and attention parameters, gradient finiteness and parameter updates. Preserve differentiation through a frozen discriminator when required; monitor gradient norms and numerical stability. Define Generator and discriminator objectives before implementation, separating fraud classification from adversarial robustness. Do not add a real/fake head without a justified objective.
 
-### Initial Configuration
+## 7. Losses and sampling
 
-| Parameter | Value |
-|---|---|
-| Transaction input dimension | 6 |
-| Hidden dimension | 64 |
-| Transaction projection | Linear 6 → 64 |
-| Graph convolution layers | 2 |
-| Convolution operator | SAGEConv |
-| Heterogeneous wrapper | HeteroConv |
-| Neighbor aggregation | Mean |
-| Residual connections | Enabled |
-| Normalization | LayerNorm |
-| Dropout | 0.2 |
-| Classification head | Linear 64 → 1 |
+For binary target $y$ and predicted probability $p$, let $p_t=yp+(1-y)(1-p)$. Binary cross-entropy is $L_{BCE}=-\log(p_t)$; alpha-balanced Focal Loss is $L_{Focal}=-\alpha_t(1-p_t)^\gamma\log(p_t)$ with $\alpha_t=\alpha y+(1-\alpha)(1-y)$. Evaluate class weighting, $\alpha$, $\gamma$ and reduction strategy.
 
-These values define the initial academic-project-based architecture, not mandatory final hyperparameters.
+Use `NeighborLoader` for scalable subgraph training. Compare natural and balanced seed-node sampling; apply supervised loss only to designated seed transactions, not incidental neighbors. Preserve natural validation/test class distributions and use global entity IDs for embedding lookup.
 
-### Architecture Flow
+## 8. Training and optimization
 
-```text
-Transaction Projection + Entity Embeddings
-                   |
-          HeteroConv Layer 1
-                   |
-          HeteroConv Layer 2
-                   |
-      Transaction Representation
-                   |
-        Linear Classification Head
-                   |
-               Fraud Logit
-```
+Train XGBoost, then supervised HGNN, then initialize the AGAEP Generator/discriminator. Conduct discriminator pretraining, controlled adversarial training and supervised fine-tuning; optimize candidates; calibrate probabilities/select thresholds; freeze configurations before final evaluation. Monitor train/validation loss and AP, under/overfitting, dropout/weight decay/early stopping, initialization/activation, exploding/vanishing gradients, non-finite values and adversarial stability.
 
-### GraphSAGE Message Passing
+Use Optuna and MLflow with predefined search budgets and chronological validation. Evaluate learning rate, optimizer, weight decay, hidden/embedding dimensions, dropout, Focal Loss parameters, batch size, neighbor fanout, XGBoost depth/regularization/class weighting and approved AGAEP parameters. Assess sensitivity and repeated-seed stability. Never use final test data for optimization.
 
-Reference mean aggregation:
+## 9. Evaluation and production
 
-$$
-m_{v,r}=W_{r,root}h_v+
-W_{r,nbr}\frac{1}{|\mathcal N_r(v)|}
-\sum_{u\in\mathcal N_r(v)}h_u
-$$
+Compare discrimination, classification, calibration, business utility and computational efficiency. Core metrics include AP, ROC-AUC, precision, recall, F1, FPR, Brier score and ECE. Evaluate clean/perturbed graphs, sampling schemes and suitable ablations. Use SHAP for XGBoost and compatible graph explainers/relation ablation for HGNN. The [validation policy](project_validation_policy.md) controls statistical evidence, stress tests and provisional thresholds.
 
-HeteroConv combines outputs from different relation types.
+Version preprocessing, vocabularies, graph schemas and model artifacts. Implement FastAPI single/batch scoring and investigation endpoints, PostgreSQL operational records and Neo4j graph investigation. Preserve training-serving parity and calibrated outputs; define missing-input, unseen-entity and failure behavior. Monitor data, prediction, graph and performance drift. Measure latency, throughput, memory and artifact size.
 
-Within-relation neighbor aggregation and cross-relation aggregation are separate operations.
+Separate development, training and inference dependencies; use compatible remote GPUs for full training when needed and keep serving independent of training-only infrastructure. DVC manages data lineage, MLflow tracks model evidence, Docker isolates services and CI/CD verifies changes. See the [roadmap](project_overview.md) for phase timing and [technical decisions](technical_decision.md) for unresolved choices. Report actual experimental results apart from proposed targets.
 
-Two message-passing layers allow information exchange through transaction → entity → transaction paths.
+## 10. Technical references
 
-### Classification
-
-$$
-z_v=W_oh_v+b_o,\qquad p_v=\sigma(z_v)
-$$
-
-The classification head returns logits during training and probabilities during inference.
-
-Select activation, relation aggregation, initialization, embedding dimensions and layer ordering through documented technical decisions.
-
-## 7. AGAEP Framework
-
-Attention-Guided Adaptive Edge Perturbation trains the HGNN discriminator using original and controlled perturbed graphs.
-
-### Components
-
-| Component | Function |
-|---|---|
-| Generator | Produces controlled structural perturbations |
-| Context encoder | Aggregates fraud-context embeddings |
-| EdgeTypeAttention | Learns relation-specific weights |
-| Perturbation mechanism | Applies valid graph modifications |
-| Discriminator | Predicts fraud and learns robust representations |
-
-### Fraud Context
-
-For a nonempty fraud-context set F:
-
-$$
-c=\frac{1}{|F|}\sum_{i\in F}h_i
-$$
-
-Define context label availability, embedding detachment and empty-context handling.
-
-Held-out labels must never be used during ordinary inference.
-
-### EdgeTypeAttention
-
-$$
-a=f_\theta(c),\qquad
-\alpha_r=\frac{e^{a_r}}{\sum_{q=1}^{R}e^{a_q}}
-$$
-
-R is the validated number of relation types.
-
-Evaluate attention architecture and normalization. Attention weights are not automatically causal feature importance.
-
-### Adaptive Perturbation
-
-Use controlled offline perturbation experiments with documented graph constraints and perturbation budgets.
-
-Reference Bernoulli sampling:
-
-$$
-m_e\sim\operatorname{Bernoulli}(p_e)
-$$
-
-Define candidate sets, probability functions, mask semantics and reverse-edge synchronization.
-
-### Straight-Through Estimator
-
-Reference surrogate:
-
-$$
-\widetilde m=\operatorname{stopgrad}(m-p)+p
-$$
-
-The forward value is discrete while the surrogate derivative with respect to p is one.
-
-Boolean indexing of integer edge indices alone does not provide a differentiable Generator-to-discriminator path.
-
-Standard SAGEConv does not directly support an edge-weight argument. Validate a compatible differentiable message-passing implementation before adversarial training.
-
-### Gradient Verification
-
-- Confirm Generator and attention parameters receive intended objective gradients.
-- Check gradient finiteness and parameter updates.
-- Preserve differentiation through the discriminator when its parameters are frozen.
-- Monitor gradient norms and numerical stability.
-
-Keep the Generator outside ordinary serving unless experiments establish a requirement.
-
-## 8. Loss Functions
-
-For binary target y and predicted probability p:
-
-$$
-p_t=yp+(1-y)(1-p)
-$$
-
-Binary cross-entropy:
-
-$$
-L_{BCE}=-\log(p_t)
-$$
-
-Alpha-balanced Focal Loss:
-
-$$
-L_{Focal}=-\alpha_t(1-p_t)^\gamma\log(p_t)
-$$
-
-Where alpha_t = alpha*y + (1-alpha)*(1-y).
-
-Evaluate class weighting, alpha, gamma and reduction strategy.
-
-Define Generator and discriminator objectives explicitly before implementation. Separate fraud classification and adversarial robustness objectives.
-
-Do not introduce a real/fake classification head without a justified objective and architecture.
-
-## 9. Training Strategy
-
-1. Train XGBoost benchmark.
-2. Train and evaluate supervised HGNN.
-3. Initialize AGAEP Generator and discriminator.
-4. Conduct controlled adversarial training.
-5. Perform supervised fine-tuning.
-6. Optimize model candidates.
-7. Calibrate probabilities and select thresholds.
-8. Freeze configurations and conduct final evaluation.
-
-### Sampling
-
-Use NeighborLoader for scalable subgraph training.
-
-Compare natural and balanced seed-node sampling. Apply supervised loss to designated seed transactions, not incidental neighbor nodes.
-
-Preserve natural class distributions during validation and testing.
-
-Use global entity IDs for embedding lookup.
-
-### Training Stability
-
-- Monitor training and validation loss and Average Precision.
-- Evaluate overfitting and underfitting.
-- Assess dropout, weight decay and early stopping.
-- Verify initialization and activation behavior.
-- Monitor exploding and vanishing gradients.
-- Detect non-finite losses and gradients.
-- Track adversarial training stability separately.
-
-## 10. Hyperparameter Optimization
-
-Use Optuna and MLflow.
-
-Evaluate:
-
-- Learning rate, optimizer and weight decay.
-- Hidden dimensions, dropout and embedding dimensions.
-- Focal Loss parameters.
-- Batch size and neighbor fanout.
-- XGBoost depth, regularization and class weighting.
-- Approved AGAEP optimization parameters.
-
-Optimize using chronological validation data and predefined search budgets.
-
-Evaluate sensitivity and repeated-seed stability. Never optimize using the final test dataset.
-
-## 11. Model Evaluation
-
-Compare discrimination, classification, calibration, business utility and computational efficiency.
-
-Primary metrics include Average Precision, ROC-AUC, precision, recall, F1, FPR, Brier score and ECE.
-
-Evaluate clean versus perturbed graphs, natural versus balanced sampling and appropriate ablations.
-
-Use SHAP for XGBoost and compatible graph explainers/relation ablation for HGNN.
-
-Validation requirements and acceptance thresholds are defined in model_validation_policy.md.
-
-## 12. Production Requirements
-
-- Version preprocessing, vocabularies, graph schemas and model artifacts.
-- Implement FastAPI single/batch scoring and investigation endpoints.
-- Use PostgreSQL for operational records and Neo4j for graph investigation.
-- Maintain training-serving consistency and calibrated probability outputs.
-- Define missing input, unseen entity and service failure behavior.
-- Monitor data, prediction, graph and performance drift.
-- Measure latency, throughput, memory and artifact size.
-- Separate development, training and inference dependencies.
-- Use remote GPUs for full training when required.
-- Keep model serving independent of training-only infrastructure.
-
-## 13. Technical References
-
-- PyTorch and PyTorch Geometric documentation.
-- GraphSAGE and heterogeneous message-passing documentation.
-- Focal Loss for Dense Object Detection.
-- XGBoost, Optuna, DVC and MLflow documentation.
-
-Verify API compatibility against pinned dependency versions.
-
-Track unresolved choices in technical_decisions.md. Report actual experimental results separately from proposed targets.
+Verify pinned-version API compatibility against PyTorch/PyG, GraphSAGE and heterogeneous message-passing, Focal Loss, XGBoost, Optuna, DVC and MLflow documentation.
