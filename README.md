@@ -20,4 +20,4 @@ For training, use `uv sync --group training` on the target machine. GPU builds o
 
 ## Current status
 
-This phase establishes package boundaries, configuration, logging, error types, tooling, a resolved `uv.lock`, and smoke tests. The model architecture source for AGAEP-HGNN has not been supplied; exact layers and hyperparameters are intentionally unspecified pending a research reference.
+Phase 1 establishes package boundaries, configuration, logging, error types, tooling, a resolved `uv.lock`, and smoke tests. The supplied original report has now been reviewed in [the research specification](docs/research_specification.md). Faithful reproduction remains blocked by documented ambiguities. The [research decision register](docs/research_decisions.md) maps them to development phases and requires experimental justification plus explicit approval for unsupported implementation choices. No research decisions have been approved.
