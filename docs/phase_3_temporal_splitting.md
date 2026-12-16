@@ -1,4 +1,4 @@
-# Phase 3: chronological split contract
+# Phase 3A: chronological split contract
 
 The DVC `temporal_split` stage reads only `data/interim/train_merged.parquet`. It writes three compressed Parquet files and `data/splits/split_metrics.json`. The original Kaggle test dataset remains separate and unlabelled. Raw and generated data remain outside Git; DVC records their lineage. No DVC remote is configured.
 
@@ -37,4 +37,4 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
-Forced reproduction should preserve the Parquet SHA-256 values in `split_metrics.json`; runtime and peak RSS can vary. The stage avoids a redundant full-size development copy, scans Parquet lazily, and writes Zstandard output through Polars streaming sinks. Sorting still requires significant working memory. The requested Phase 3 scope excludes comprehensive EDA and statistics, although the original roadmap lists them under Phase 3; that roadmap discrepancy needs resolution before the next phase.
+Forced reproduction should preserve the Parquet SHA-256 values in `split_metrics.json`; runtime and peak RSS can vary. The stage avoids a redundant full-size development copy, scans Parquet lazily, and writes Zstandard output through Polars streaming sinks. Sorting still requires significant working memory. Phase 3A temporal splitting is complete. The roadmap's Phase 3 EDA and statistics scope was completed separately in Phase 3B with ten verified notebooks; the earlier numbering discrepancy is resolved. Phase 4 is feature engineering and preprocessing, with the 15 identified EDA model risks still open.

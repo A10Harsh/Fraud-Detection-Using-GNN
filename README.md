@@ -103,8 +103,8 @@ Transaction and Identity Data
 |---|---|
 | [Project Overview](docs/project_overview.md) | Objectives and development roadmap |
 | [Technical Specification](docs/technical_specification.md) | Models and technical architecture |
-| [Technical Decisions](docs/technical_decisions.md) | Implementation decisions |
-| [Model Validation Policy](docs/model_validation_policy.md) | Risk management and validation controls |
+| [Technical Decisions](docs/technical_decision.md) | Implementation decisions |
+| [Model Validation Policy](docs/project_validation_policy.md) | Risk management and validation controls |
 
 ## Model Evaluation
 
@@ -183,6 +183,10 @@ DVC uses `reflink,hardlink,copy` cache types. Reflinks or hardlinks may reduce p
 ## Phase 3 temporal splits
 
 `dvc repro` also produces `data/splits/{train,validation,test}.parquet` and `data/splits/split_metrics.json` from the labelled merged train artifact. See [temporal split method and leakage policy](docs/phase_3_temporal_splitting.md). The unlabelled Kaggle test file is outside this stage.
+
+## Phase 3B notebook analysis
+
+The Phase 3B EDA notebooks are [01_data_profiling.ipynb](notebooks/eda/01_data_profiling.ipynb), [02_missingness_analysis.ipynb](notebooks/eda/02_missingness_analysis.ipynb), [03_univariate_analysis.ipynb](notebooks/eda/03_univariate_analysis.ipynb), [04_bivariate_analysis.ipynb](notebooks/eda/04_bivariate_analysis.ipynb), [05_multivariate_analysis.ipynb](notebooks/eda/05_multivariate_analysis.ipynb), [06_statistical_analysis.ipynb](notebooks/eda/06_statistical_analysis.ipynb), [07_temporal_analysis.ipynb](notebooks/eda/07_temporal_analysis.ipynb), [08_entity_analysis.ipynb](notebooks/eda/08_entity_analysis.ipynb), [09_population_and_drift.ipynb](notebooks/eda/09_population_and_drift.ipynb) and [10_eda_summary.ipynb](notebooks/eda/10_eda_summary.ipynb). Notebooks 01–08 use training only; Notebook 09 uses validation for predefined population checks; Notebook 10 reads prior reports. Phase 3B analysis is complete. Findings, execution instructions and model risk notes are in [Phase 3B EDA](docs/phase_3b_eda.md). Notebook dependencies are isolated in the `eda` uv group; interactive EDA is outside mandatory DVC reproduction.
 
 ## Development Roadmap
 
