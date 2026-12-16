@@ -22,6 +22,8 @@ Validate schemas, types, identifiers, missing/duplicate/invalid values, join and
 
 Automate split-integrity and leakage tests.
 
+Conditional offline feature eligibility permits controlled training-split experiments, not production use. Production approval requires demonstrated scoring-time availability, leakage evidence and the documented owner decision. Refit global encoders within each chronological training fold; never treat full-training category frequency as a point-in-time historical feature. Preserve typed missing, rare and unseen states and test serving parity before deployment. See [Phase 4 architecture](phase_4a_preprocessing_architecture.md) for the implemented experimental interfaces.
+
 ## 3. Class imbalance and conceptual soundness
 
 Profile fraud prevalence by temporal period and segment; compare natural and balanced seed-node training, class weighting and Focal Loss without excessive combined weighting. Preserve natural validation/test distributions and reassess calibration after imbalance-related training changes. Accuracy is supplementary, never the primary selection metric.

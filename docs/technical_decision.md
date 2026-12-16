@@ -182,6 +182,13 @@ Administrative and routine engineering decisions may be approved directly after 
 - Evidence: Reproducibility, integration, load and rollback tests.
 - Status: OPEN.
 
+### TD-15 — Pragmatic Engineering Governance
+
+- Phase: Cross-cutting documentation; no application refactor approved here.
+- Decision: Keep modular Python and tested notebook reuse; apply clean boundaries and domain terms only where they reduce coupling or ambiguity. Treat module/function size and complexity as review triggers, not mandatory splits.
+- Rationale: Phase 4 contracts and validators have grown, while data, graph and deployment boundaries still need clarity. Preserve current behavior and risk gates; prioritize measured hotspots and regression-safe changes in their assigned phase.
+- Status: IMPLEMENTED as development guidance. Candidate refactors remain proposals.
+
 ## 6. Decision Record Template
 
 Use the following template for significant decisions:

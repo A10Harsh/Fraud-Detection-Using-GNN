@@ -40,6 +40,7 @@ Before implementation:
 3. Read relevant documentation sections.
 4. Review existing configuration, interfaces and tests.
 5. Create or use the appropriate feature branch.
+6. Preserve unrelated user changes; commit only files belonging to the assigned stage.
 
 During implementation:
 
@@ -49,6 +50,7 @@ During implementation:
 - Reuse existing utilities where appropriate.
 - Add relevant tests and update documentation.
 - Avoid unrelated refactoring and unnecessary dependencies.
+- Choose the smallest implementation that meets the phase contract and its validation gates.
 
 After implementation:
 
@@ -75,6 +77,11 @@ After implementation:
 - Keep functions focused and reusable.
 - Use docstrings for public modules, classes and functions.
 - Avoid unnecessary abstractions.
+- Prefer simple modules and composition; use classes for real state or lifecycle needs.
+- Apply separation of concerns and dependency inversion at external boundaries when they simplify change or testing; avoid speculative services, repositories, factories and base classes.
+- Use domain or SAP-inspired names only when they clarify the fraud domain.
+- Treat 100–300 module lines and 10–30 function lines as useful norms, not hard limits; review modules over 400 lines, functions over 50 lines and cyclomatic complexity over 10.
+- Prefer pure functions for stateless transformations and avoid deep nesting or duplicated policy logic.
 - Use pathlib for filesystem operations.
 - Use centralized configuration and structured logging.
 - Avoid hardcoded paths, secrets and model parameters.
@@ -108,6 +115,7 @@ Respect the existing repository structure. Do not restructure established module
 - Never use final test results for model tuning or threshold selection.
 - Track data and pipeline lineage using DVC.
 - Do not commit large datasets or model checkpoints directly to Git.
+- Prefer lazy Polars operations and bounded materialization; review repeated scans, whole-table conversions and quadratic work on the local MacBook Air.
 
 Use synthetic fixtures for automated tests where practical.
 
@@ -123,6 +131,7 @@ Use synthetic fixtures for automated tests where practical.
 - Monitor overfitting, underfitting and numerical instability.
 - Evaluate calibration, robustness and explainability.
 - Record actual metrics separately from proposed targets.
+- Keep conditional offline feature eligibility separate from production approval and serving availability evidence.
 
 Never invent experimental results or claim successful execution without evidence.
 
@@ -138,6 +147,8 @@ Request approval before:
 - Changing major project scope.
 - Adopting material architectural changes.
 - Changing frozen evaluation criteria.
+- Changing experimental methodology, feature approval or data access policy.
+- Adding major dependencies or infrastructure.
 - Promoting models or accepting significant unresolved risks.
 - Performing destructive repository operations.
 
@@ -157,6 +168,7 @@ Use Pytest for:
 - Reproducibility checks.
 - API and inference tests.
 - Training-serving consistency tests.
+- Prioritize behavioral, leakage and model risk coverage over test counts; avoid redundant tests and unnecessary mocks.
 
 Do not weaken or remove tests merely to make them pass.
 
@@ -168,6 +180,7 @@ Do not weaken or remove tests merely to make them pass.
 - Record actual dependency and environment versions.
 - Maintain reproducible training and inference interfaces.
 - Keep model promotion separate from ordinary pipeline execution.
+- Follow the staged stack in the roadmap: FastAPI, PostgreSQL, Neo4j, Streamlit, Docker and GitHub Actions only when their phase requires them.
 
 ## 11. Computational Efficiency
 

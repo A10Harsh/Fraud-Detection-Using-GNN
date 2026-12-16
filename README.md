@@ -190,26 +190,7 @@ The Phase 3B EDA notebooks are [01_data_profiling.ipynb](notebooks/eda/01_data_p
 
 ## Development Roadmap
 
-| Phase | Component |
-|---|---|
-| 1 | Project initialization |
-| 2 | Data ingestion and validation |
-| 3 | Temporal splitting, EDA and statistics |
-| 4 | Feature engineering |
-| 5 | XGBoost benchmark |
-| 6 | Heterogeneous graph construction |
-| 7 | HGNN development |
-| 8 | AGAEP-HGNN development |
-| 9 | Hyperparameter optimization |
-| 10 | Model risk assessment |
-| 11 | Model validation and stress testing |
-| 12 | Explainability and fairness |
-| 13 | Model governance |
-| 14 | End-to-end MLOps |
-| 15 | Database and API |
-| 16 | Investigation dashboard |
-| 17 | Model monitoring |
-| 18 | Docker and CI/CD |
+The approved 18 phases and their scope are maintained in the [project overview](docs/project_overview.md). Engineering workflow and review triggers are in [AGENTS.md](AGENTS.md).
 
 ## Computational Strategy
 
@@ -221,7 +202,7 @@ Training and inference dependencies are maintained separately to minimize deploy
 
 ## Current Status
 
-This project is under active development.
+Phase 3A/3B and Phase 4A–4C are implemented. Phase 4 preprocessing remains experimental: feature availability, historical state, model training, validation and production approval are pending. See the [Phase 4 architecture](docs/phase_4a_preprocessing_architecture.md).
 
 Implementation status, actual evaluation results and deployment instructions will be updated as each phase is completed.
 
