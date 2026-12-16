@@ -330,13 +330,16 @@ def validate_contract(payload: object) -> list[FeatureContract]:
 
 def load_contract(path: Path) -> list[FeatureContract]:
     """Load a YAML contract without accepting duplicate mapping keys."""
+    return validate_contract(read_unique_yaml(path))
+
+
+def read_unique_yaml(path: Path) -> object:
+    """Read YAML while rejecting duplicate mapping keys."""
     try:
         payload = yaml.load(path.read_text(encoding="utf-8"), Loader=_UniqueKeyLoader)
     except (OSError, yaml.YAMLError) as exc:
-        raise FeatureContractError(
-            f"Cannot load feature contract {path}: {exc}"
-        ) from exc
-    return validate_contract(payload)
+        raise FeatureContractError(f"Cannot load YAML {path}: {exc}") from exc
+    return payload
 
 
 def reconcile_training_schema(

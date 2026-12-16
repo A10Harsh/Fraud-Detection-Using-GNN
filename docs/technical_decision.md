@@ -68,6 +68,7 @@ Administrative and routine engineering decisions may be approved directly after 
 - Finalize the initial six transaction features.
 - Evaluate transformations, encoding and additional historical features.
 - Evidence: Feature availability checks, leakage tests and controlled comparisons.
+- Phase 4A-2 proposal: Keep training-fitted parameters separate from sequential historical state. Validate an illustrative six-scalar HGNN vector and compatible AGAEP-HGNN inputs; require strictly earlier raw offsets, batch-before-update ties, train-only typed vocabularies and separate missing/unseen handling. The vector and XGBoost candidates remain unapproved while scoring availability, semantics and policies are unresolved.
 - Status: OPEN.
 
 ### TD-03 — Graph Schema
