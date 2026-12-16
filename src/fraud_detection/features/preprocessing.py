@@ -53,6 +53,8 @@ MISSING_POLICIES = frozenset(
         "train_median_candidate",
         "blocked_until_defined",
         "separate_missing_candidate",
+        "separate_missing_index",
+        "binary_zero_with_state_sidecar",
         "not_applicable",
         "cold_start_zero",
         "missing_entity_separate",
@@ -63,6 +65,8 @@ UNKNOWN_POLICIES = frozenset(
         "not_applicable",
         "blocked_until_defined",
         "separate_unknown_candidate",
+        "separate_unknown_index",
+        "binary_zero_with_state_sidecar",
         "unseen_entity_separate",
     }
 )
@@ -102,6 +106,7 @@ class PreprocessingPlan:
     source_contract: str
     experimental: dict[str, Any]
     numerical: dict[str, Any]
+    categorical: dict[str, Any]
 
 
 def _names(value: object, label: str) -> tuple[str, ...]:
@@ -267,6 +272,7 @@ def validate_preprocessing_plan(
         "feature_contract",
         "experimental",
         "numerical",
+        "categorical",
         "fit",
         "historical",
         "entity",
@@ -412,6 +418,9 @@ def validate_preprocessing_plan(
                         f"{name} source {source} is not proposed for {model}"
                     )
     numerical = _validate_numerical_config(raw["numerical"], candidates, models)
+    categorical = _validate_categorical_config(
+        raw["categorical"], candidates, models, by_source
+    )
     return PreprocessingPlan(
         candidates,
         models,
@@ -421,7 +430,124 @@ def validate_preprocessing_plan(
         source_contract,
         experimental,
         numerical,
+        categorical,
     )
+
+
+def _validate_categorical_config(
+    raw: object,
+    candidates: dict[str, FeatureCandidate],
+    models: dict[str, dict[str, Any]],
+    contracts: dict[str, FeatureContract],
+) -> dict[str, Any]:
+    """Validate train-fitted categorical policies without granting production use."""
+    if not isinstance(raw, dict) or set(raw) != {
+        "version",
+        "fit_scope",
+        "normalization",
+        "rare_min_count",
+        "reserved_indices",
+        "frequency",
+        "sources",
+        "entity_index_sources",
+        "models",
+    }:
+        raise PreprocessingPlanError("Categorical configuration schema is invalid")
+    if (
+        raw["version"] != 1
+        or raw["fit_scope"] != "train_only"
+        or raw["normalization"]
+        != {
+            "string": "exact",
+            "integer": "integral_numeric",
+            "empty_string": "missing",
+            "whitespace": "preserve_exact",
+            "nonfinite": "missing",
+        }
+        or not isinstance(raw["rare_min_count"], int)
+        or isinstance(raw["rare_min_count"], bool)
+        or raw["rare_min_count"] < 2
+        or raw["reserved_indices"] != {"missing": 0, "unknown": 1, "rare": 2}
+        or not isinstance(raw["frequency"], dict)
+        or set(raw["frequency"]) != {"normalized", "unseen", "scope"}
+        or not isinstance(raw["frequency"]["normalized"], bool)
+        or raw["frequency"]["unseen"] != "zero"
+        or raw["frequency"]["scope"] != "global_training_count"
+    ):
+        raise PreprocessingPlanError("Categorical fit or fallback policy is invalid")
+    sources = raw["sources"]
+    if (
+        not isinstance(sources, dict)
+        or not sources
+        or any(
+            not isinstance(name, str)
+            or not isinstance(kind, str)
+            or kind not in {"integer", "string"}
+            or name not in contracts
+            or "nominal_categorical" not in contracts[name].semantic_roles
+            or contracts[name].experimental_eligibility != "conditional"
+            for name, kind in sources.items()
+        )
+    ):
+        raise PreprocessingPlanError(
+            "Categorical sources need eligible nominal contracts"
+        )
+    entity_sources = raw["entity_index_sources"]
+    if (
+        not isinstance(entity_sources, list)
+        or any(not isinstance(name, str) for name in entity_sources)
+        or len(entity_sources) != len(set(entity_sources))
+        or any(
+            name not in sources or "graph_entity" not in contracts[name].semantic_roles
+            for name in entity_sources
+        )
+    ):
+        raise PreprocessingPlanError("Entity index sources need typed namespaces")
+    configs = raw["models"]
+    if not isinstance(configs, dict) or set(configs) != MODEL_FAMILIES:
+        raise PreprocessingPlanError("Categorical config needs all model families")
+    xgb = configs["xgboost"]
+    if (
+        not isinstance(xgb, dict)
+        or set(xgb) != {"strategy", "candidates", "feature_type"}
+        or xgb["strategy"] != "native_category_codes"
+        or xgb["feature_type"] != "c"
+    ):
+        raise PreprocessingPlanError("XGBoost categorical declaration is invalid")
+    names = _names(xgb["candidates"], "xgboost.categorical.candidates")
+    if names != tuple(models["xgboost"]["categorical"]) or any(
+        candidates[name].source_columns[0] not in sources for name in names
+    ):
+        raise PreprocessingPlanError("XGBoost categorical order changes proposal")
+    if any(
+        candidates[name].missing_policy != "separate_missing_index"
+        or candidates[name].unknown_policy != "separate_unknown_index"
+        for name in names
+    ):
+        raise PreprocessingPlanError("XGBoost missing and unknown indices must differ")
+    for model in ("hgnn", "agaep_hgnn"):
+        config = configs[model]
+        if (
+            not isinstance(config, dict)
+            or config
+            != {
+                "strategy": "binary_indicator",
+                "candidate": "product_c_indicator",
+                "positive_category": "C",
+                "nonpositive_policy": "zero_with_state_sidecar",
+            }
+            or candidates["product_c_indicator"].source_columns != ("ProductCD",)
+            or candidates["product_c_indicator"].missing_policy
+            != "binary_zero_with_state_sidecar"
+            or candidates["product_c_indicator"].unknown_policy
+            != "binary_zero_with_state_sidecar"
+        ):
+            raise PreprocessingPlanError(
+                "Graph sixth dimension must remain ProductCD=C"
+            )
+    if configs["hgnn"] != configs["agaep_hgnn"]:
+        raise PreprocessingPlanError("Graph categorical interfaces must match")
+    return raw
 
 
 def _validate_numerical_config(

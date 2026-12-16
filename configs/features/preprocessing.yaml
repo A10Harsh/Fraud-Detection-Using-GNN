@@ -58,6 +58,38 @@ numerical:
       scale_sources: [C1, D1, V13]
       log_sources: [TransactionAmt]
       indicator_sources: [V13]
+categorical:
+  version: 1
+  fit_scope: train_only
+  normalization: {string: exact, integer: integral_numeric, empty_string: missing, whitespace: preserve_exact, nonfinite: missing}
+  rare_min_count: 20
+  reserved_indices: {missing: 0, unknown: 1, rare: 2}
+  frequency: {normalized: true, unseen: zero, scope: global_training_count}
+  sources:
+    ProductCD: string
+    card1: integer
+    card2: integer
+    addr1: integer
+    P_emaildomain: string
+    R_emaildomain: string
+    DeviceType: string
+    DeviceInfo: string
+  entity_index_sources: [card1, card2, addr1, P_emaildomain, R_emaildomain, DeviceType, DeviceInfo]
+  models:
+    xgboost:
+      strategy: native_category_codes
+      candidates: [product_code, card1_code, device_type_code]
+      feature_type: c
+    hgnn:
+      strategy: binary_indicator
+      candidate: product_c_indicator
+      positive_category: C
+      nonpositive_policy: zero_with_state_sidecar
+    agaep_hgnn:
+      strategy: binary_indicator
+      candidate: product_c_indicator
+      positive_category: C
+      nonpositive_policy: zero_with_state_sidecar
 candidates:
   amount_log1p:
     kind: numerical
@@ -113,12 +145,12 @@ candidates:
     kind: categorical
     source_columns: [ProductCD]
     operation: category_indicator
-    formula: 1 for observed ProductCD=C, 0 for other known products
+    formula: 1 for frequent observed ProductCD=C, 0 otherwise; preserve original category state separately
     output_dimension: 1
     fit_parameters: [training_category_support]
-    missing_policy: blocked_until_defined
-    unknown_policy: blocked_until_defined
-    justification: Notebook 04 observed supported ProductCD=C prevalence; missing/OOV handling unresolved.
+    missing_policy: binary_zero_with_state_sidecar
+    unknown_policy: binary_zero_with_state_sidecar
+    justification: Notebook 04 observed supported ProductCD=C prevalence; Phase 4C binary projection retains separate state metadata but needs chronological evaluation.
   amount_raw:
     kind: numerical
     source_columns: [TransactionAmt]
@@ -166,8 +198,8 @@ candidates:
     formula: training-fitted nominal encoding with separate missing and unknown groups
     output_dimension: 1
     fit_parameters: [training_category_support]
-    missing_policy: separate_missing_candidate
-    unknown_policy: separate_unknown_candidate
+    missing_policy: separate_missing_index
+    unknown_policy: separate_unknown_index
     justification: Nominal product code; encoding choice remains open.
   card1_code:
     kind: categorical
@@ -176,8 +208,8 @@ candidates:
     formula: training-fitted nominal encoding with separate missing and unknown groups
     output_dimension: 1
     fit_parameters: [training_category_support]
-    missing_policy: separate_missing_candidate
-    unknown_policy: separate_unknown_candidate
+    missing_policy: separate_missing_index
+    unknown_policy: separate_unknown_index
     justification: High-cardinality typed card attribute; do not treat as a continuous number.
   device_type_code:
     kind: categorical
@@ -186,8 +218,8 @@ candidates:
     formula: training-fitted nominal encoding with separate missing and unknown groups
     output_dimension: 1
     fit_parameters: [training_category_support]
-    missing_policy: separate_missing_candidate
-    unknown_policy: separate_unknown_candidate
+    missing_policy: separate_missing_index
+    unknown_policy: separate_unknown_index
     justification: Device capture is sparse and changed across periods.
   v13_missing_flag:
     kind: numerical
