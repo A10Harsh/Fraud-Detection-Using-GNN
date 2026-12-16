@@ -119,7 +119,7 @@ Pin compatible dependency versions. Avoid unnecessary infrastructure.
 
 ## 7. Development Roadmap
 
-The approved 18 phases remain sequential. Phase 3A delivered chronological splitting; Phase 3B delivered ten EDA/statistical notebooks. Phase 4A established conditional feature contracts, Phase 4B implemented numerical preprocessing, Phase 4C implemented categorical preprocessing and Phase 4D implemented point-in-time historical features for offline experiments. Later Phase 4 work remains pending; no production features or models are approved. Later phases remain proposed.
+The approved 18 phases remain sequential. Phase 3A delivered chronological splitting; Phase 3B delivered ten EDA/statistical notebooks. Phase 4A established conditional feature contracts; Phase 4B/4C implemented numerical/categorical preprocessing, Phase 4D implemented point-in-time history, and Phase 4E assembled proposed model-specific matrices for offline experiments. Phase 4F and later work remain pending; no production features or models are approved.
 
 | Phase | Deliverable | Scope |
 |---:|---|---|

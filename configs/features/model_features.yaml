@@ -1,0 +1,25 @@
+# Phase 4E conditional offline configurations; no production approval.
+version: 1
+status: proposed
+missing_policies:
+  device_mobile_indicator: zero_with_state_sidecar
+  graph_historical_missing_entity: zero_with_state_sidecar
+configurations:
+  xgboost_baseline:
+    model: xgboost
+    candidates: [amount_raw, c1_raw, d1_raw, v13_raw, identity_available_float, product_code, card1_code, device_type_code]
+  xgboost_expanded:
+    model: xgboost
+    candidates: [amount_raw, c1_raw, d1_raw, v13_raw, identity_available_float, product_code, card1_code, device_type_code, txn_velocity_prior, card1_reuse_prior]
+  hgnn_initial:
+    model: hgnn
+    candidates: [amount_log1p, identity_available_float, c1_robust, d1_robust, v13_robust, product_c_indicator]
+  hgnn_expanded:
+    model: hgnn
+    candidates: [amount_log1p, identity_available_float, c1_robust, d1_robust, v13_robust, product_c_indicator, v13_missing_flag, device_mobile_indicator, txn_velocity_prior, card1_reuse_prior]
+  agaep_hgnn_initial:
+    model: agaep_hgnn
+    candidates: [amount_log1p, identity_available_float, c1_robust, d1_robust, v13_robust, product_c_indicator]
+  agaep_hgnn_expanded:
+    model: agaep_hgnn
+    candidates: [amount_log1p, identity_available_float, c1_robust, d1_robust, v13_robust, product_c_indicator, v13_missing_flag, device_mobile_indicator, txn_velocity_prior, card1_reuse_prior]
