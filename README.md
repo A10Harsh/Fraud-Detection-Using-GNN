@@ -202,6 +202,12 @@ dvc status
 
 The stages fit numerical/category parameters on training only, compute strictly prior historical features, then assemble proposed XGBoost, HGNN and AGAEP-HGNN matrices. DVC tracks artifact hashes and dependency lineage; notebooks are optional explanations. On restricted macOS setups, set `DVC_SITE_CACHE_DIR` to a writable temporary directory before DVC commands. No DVC remote is configured. See the [Phase 4 architecture and DVC lineage](docs/phase_4a_preprocessing_architecture.md).
 
+## Continuous integration
+
+[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests and pushes to `main` or `feature/**`. One Ubuntu AMD64 CPU job installs Python 3.11 and the locked development, ingestion, EDA and feature groups with uv cache reuse; it runs Ruff lint/format and all Pytest tests, including schema, leakage and synthetic DVC checks. The runner uses a writable temporary DVC site cache. No IEEE-CIS data, DVC remote, GPU or training dependency group is needed.
+
+Run the same gates locally with `uv sync --locked --group ingestion --group eda --group feature-engineering`, `uv run --no-sync ruff check .`, `uv run --no-sync ruff format --check .` and `uv run --no-sync pytest -q`. Local macOS and CI Linux use the same lockfile but platform-specific wheels. Pytest prints test counts; line coverage reporting awaits an approved coverage dependency. Full-data DVC reproduction, model checks, security checks and deployment automation remain later increments.
+
 ## Development Roadmap
 
 The approved 18 phases and their scope are maintained in the [project overview](docs/project_overview.md). Engineering workflow and review triggers are in [AGENTS.md](AGENTS.md).

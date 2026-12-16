@@ -176,7 +176,7 @@ Do not weaken or remove tests merely to make them pass.
 
 ## 10. MLOps and Reproducibility
 
-- Introduce CI/CD incrementally: establish local gates before adding GitHub Actions in a later approved phase.
+- Introduce CI/CD incrementally: run local gates and the approved CPU-only GitHub Actions CI; defer deployment automation.
 
 - Use DVC for data and pipeline versioning.
 - Use MLflow for experiment and model tracking.
@@ -184,7 +184,7 @@ Do not weaken or remove tests merely to make them pass.
 - Record actual dependency and environment versions.
 - Maintain reproducible training and inference interfaces.
 - Keep model promotion separate from ordinary pipeline execution.
-- Follow the staged stack in the roadmap: FastAPI, PostgreSQL, Neo4j, Streamlit, Docker and GitHub Actions only when their phase requires them.
+- Follow the staged stack in the roadmap: add FastAPI, PostgreSQL, Neo4j, Streamlit, Docker and later CI extensions only when their phases require them.
 
 ## 11. Computational Efficiency
 

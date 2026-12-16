@@ -119,7 +119,7 @@ Pin compatible dependency versions. Avoid unnecessary infrastructure.
 
 ## 7. Development Roadmap
 
-The approved 18 phases remain sequential. Phase 3A delivered chronological splitting; Phase 3B delivered ten EDA/statistical notebooks. Phase 4A established conditional feature contracts; Phase 4B/4C implemented numerical/categorical preprocessing, Phase 4D point-in-time history, Phase 4E proposed model-specific matrices, and Phase 4F reproducible DVC feature stages. Later phases remain pending; no production features or models are approved.
+The approved 18 phases remain sequential. Phase 3A delivered chronological splitting; Phase 3B delivered ten EDA/statistical notebooks. Phase 4A established conditional feature contracts; Phase 4B/4C implemented numerical/categorical preprocessing, Phase 4D point-in-time history, Phase 4E proposed model-specific matrices, and Phase 4F reproducible DVC feature stages. A focused, approved CI increment now checks pull requests and branch pushes using synthetic data; later Phase 18 containerization, security and deployment work remains pending. No production features or models are approved.
 
 | Phase | Deliverable | Scope |
 |---:|---|---|
@@ -140,7 +140,7 @@ The approved 18 phases remain sequential. Phase 3A delivered chronological split
 | 15 | Database and API Development | Configure PostgreSQL and Neo4j; Implement FastAPI prediction and investigation endpoints; Support single/batch scoring, validation and logging; Verify training-serving consistency and failure handling. |
 | 16 | Investigation Dashboard | Build Streamlit monitoring and investigation interfaces; Visualize predictions, explanations and graph neighborhoods; Support risk-based transaction prioritization. |
 | 17 | Model Monitoring | Monitor data, prediction and graph drift; Track delayed-label performance and calibration; Monitor unseen entities, latency and resource consumption; Define investigation, retraining and revalidation workflows. |
-| 18 | Containerization and CI/CD | Build optimized training and inference containers; Configure Docker Compose and GitHub Actions; Implement automated tests and security checks; Complete deployment documentation and reproducibility verification. |
+| 18 | Containerization and CI/CD | Build optimized training and inference containers; Configure Docker Compose and extend GitHub Actions beyond basic CI; Implement deployment and security checks; Complete deployment documentation and reproducibility verification. |
 
 Cloud hosting is deferred until the complete local system is validated.
 
