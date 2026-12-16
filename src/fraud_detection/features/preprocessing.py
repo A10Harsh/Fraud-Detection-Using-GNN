@@ -101,6 +101,7 @@ class PreprocessingPlan:
     entity: dict[str, Any]
     source_contract: str
     experimental: dict[str, Any]
+    numerical: dict[str, Any]
 
 
 def _names(value: object, label: str) -> tuple[str, ...]:
@@ -265,6 +266,7 @@ def validate_preprocessing_plan(
         "status",
         "feature_contract",
         "experimental",
+        "numerical",
         "fit",
         "historical",
         "entity",
@@ -409,9 +411,131 @@ def validate_preprocessing_plan(
                     raise PreprocessingPlanError(
                         f"{name} source {source} is not proposed for {model}"
                     )
+    numerical = _validate_numerical_config(raw["numerical"], candidates, models)
     return PreprocessingPlan(
-        candidates, models, fit, historical, entity, source_contract, experimental
+        candidates,
+        models,
+        fit,
+        historical,
+        entity,
+        source_contract,
+        experimental,
+        numerical,
     )
+
+
+def _validate_numerical_config(
+    raw: object,
+    candidates: dict[str, FeatureCandidate],
+    models: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Keep executable numerical plans aligned with unapproved model proposals."""
+    if not isinstance(raw, dict) or set(raw) != {
+        "version",
+        "transform_order",
+        "nonfinite_policy",
+        "all_missing_policy",
+        "output_dtype",
+        "models",
+    }:
+        raise PreprocessingPlanError("Numerical configuration schema is invalid")
+    if (
+        raw["version"] != 1
+        or raw["transform_order"]
+        != [
+            "normalize_nonfinite",
+            "capture_missing",
+            "log1p",
+            "median_impute",
+            "scale",
+        ]
+        or not isinstance(raw["nonfinite_policy"], str)
+        or raw["nonfinite_policy"] not in {"as_missing", "reject"}
+        or not isinstance(raw["all_missing_policy"], str)
+        or raw["all_missing_policy"] not in {"reject", "constant_zero"}
+        or raw["output_dtype"] != "float64"
+    ):
+        raise PreprocessingPlanError(
+            "Numerical order or missing-value policy is invalid"
+        )
+    model_configs = raw["models"]
+    if not isinstance(model_configs, dict) or set(model_configs) != MODEL_FAMILIES:
+        raise PreprocessingPlanError("Numerical config needs all three model families")
+    for model, config in model_configs.items():
+        if not isinstance(config, dict) or set(config) != {
+            "candidates",
+            "imputation",
+            "scaler",
+            "scale_sources",
+            "log_sources",
+            "indicator_sources",
+        }:
+            raise PreprocessingPlanError(f"{model}: numerical fields are invalid")
+        names = _names(config["candidates"], f"{model}.numerical.candidates")
+        expected = tuple(
+            models["xgboost"]["numerical"]
+            if model == "xgboost"
+            else (
+                name
+                for name in models["hgnn"]["initial_six"]
+                if candidates[name].kind == "numerical"
+            )
+        )
+        allowed_orders = {expected}
+        if model == "xgboost" and expected[0] == "amount_raw":
+            allowed_orders.add(("amount_log1p", *expected[1:]))
+        if names not in allowed_orders:
+            raise PreprocessingPlanError(
+                f"{model}: numerical candidates change the proposed model order"
+            )
+        sources = [candidates[name].source_columns[0] for name in names]
+        if any(len(candidates[name].source_columns) != 1 for name in names):
+            raise PreprocessingPlanError(f"{model}: numerical source must be scalar")
+        if len(sources) != len(set(sources)):
+            raise PreprocessingPlanError(f"{model}: numerical sources must be unique")
+        scale = config["scaler"]
+        impute = config["imputation"]
+        if (
+            not isinstance(scale, str)
+            or scale not in {"none", "standard", "robust"}
+            or not isinstance(impute, str)
+            or impute not in {"native", "median"}
+            or (model == "xgboost" and (impute != "native" or scale != "none"))
+            or (model != "xgboost" and (impute != "median" or scale == "none"))
+        ):
+            raise PreprocessingPlanError(f"{model}: incompatible imputation or scaler")
+        selected: dict[str, tuple[str, ...]] = {}
+        for field in ("scale_sources", "log_sources", "indicator_sources"):
+            value = config[field]
+            if (
+                not isinstance(value, list)
+                or any(not isinstance(item, str) or not item for item in value)
+                or len(value) != len(set(value))
+            ):
+                raise PreprocessingPlanError(
+                    f"{model}.{field} needs unique source names"
+                )
+            selected[field] = tuple(value)
+            if set(value) - set(sources):
+                raise PreprocessingPlanError(f"{model}.{field} uses unknown sources")
+        if (scale == "none") != (not selected["scale_sources"]):
+            raise PreprocessingPlanError(f"{model}: scale sources do not match scaler")
+        for name in names:
+            candidate = candidates[name]
+            source = candidate.source_columns[0]
+            if (candidate.operation == "log1p") != (source in selected["log_sources"]):
+                raise PreprocessingPlanError(f"{model}: log sources change proposal")
+            if (candidate.operation == "robust_scale") != (
+                source in selected["scale_sources"]
+            ) and model != "xgboost":
+                raise PreprocessingPlanError(f"{model}: scale sources change proposal")
+        if model != "xgboost" and selected["indicator_sources"] != ("V13",):
+            raise PreprocessingPlanError(
+                f"{model}: only the proposed expanded V13 indicator is configured"
+            )
+    if model_configs["hgnn"] != model_configs["agaep_hgnn"]:
+        raise PreprocessingPlanError("Graph numerical interfaces must be compatible")
+    return raw
 
 
 def load_preprocessing_plan(

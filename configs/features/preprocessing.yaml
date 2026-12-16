@@ -30,6 +30,34 @@ entity:
     - relation_ablation
     - degree_cap_experiment
     - neighbor_sampling_experiment
+numerical:
+  version: 1
+  transform_order: [normalize_nonfinite, capture_missing, log1p, median_impute, scale]
+  nonfinite_policy: as_missing
+  all_missing_policy: reject
+  output_dtype: float64
+  models:
+    xgboost:
+      candidates: [amount_raw, c1_raw, d1_raw, v13_raw, identity_available_float]
+      imputation: native
+      scaler: none
+      scale_sources: []
+      log_sources: []
+      indicator_sources: [V13]
+    hgnn:
+      candidates: [amount_log1p, identity_available_float, c1_robust, d1_robust, v13_robust]
+      imputation: median
+      scaler: robust
+      scale_sources: [C1, D1, V13]
+      log_sources: [TransactionAmt]
+      indicator_sources: [V13]
+    agaep_hgnn:
+      candidates: [amount_log1p, identity_available_float, c1_robust, d1_robust, v13_robust]
+      imputation: median
+      scaler: robust
+      scale_sources: [C1, D1, V13]
+      log_sources: [TransactionAmt]
+      indicator_sources: [V13]
 candidates:
   amount_log1p:
     kind: numerical
