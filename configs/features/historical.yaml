@@ -1,0 +1,6 @@
+# Phase 4D conditional offline experiment; raw TransactionDT units are unverified.
+version: 1
+status: proposed
+window_raw_offsets: 10000
+entity_columns: [card1, card2]
+associated_column: DeviceType
