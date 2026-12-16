@@ -149,6 +149,142 @@ def _choice(value: object, field: str, choices: frozenset[str]) -> str:
     return item  # type: ignore[return-value]
 
 
+def _validate_source_identity(
+    name: str,
+    sources: tuple[str, ...],
+    roles: tuple[str, ...],
+    kind: str,
+    status: str,
+    availability: str,
+    models: tuple[str, ...],
+    experimental: str,
+) -> None:
+    """Keep targets, identifiers and raw time out of direct model inputs."""
+    if kind in {"raw", "entity", "metadata", "target"} and sources != (name,):
+        raise FeatureContractError(f"{name}: raw source must be its own column")
+    if name == "isFraud" or "target" in roles or kind == "target":
+        if (name, roles, kind, status, availability, models) != (
+            "isFraud",
+            ("target",),
+            "target",
+            "excluded",
+            "unavailable",
+            (),
+        ):
+            raise FeatureContractError("Target labels cannot enter model inputs")
+    if name == "TransactionID" or "identifier" in roles:
+        if status != "excluded" or models or kind != "metadata":
+            raise FeatureContractError(
+                "Transaction identifiers cannot be direct inputs"
+            )
+    if name == "TransactionDT":
+        if "temporal" not in roles or kind != "metadata" or models:
+            raise FeatureContractError(
+                "TransactionDT is relative temporal metadata, not a direct input"
+            )
+        if experimental != "context_only":
+            raise FeatureContractError(
+                "TransactionDT is context only for offline history"
+            )
+    elif experimental == "context_only":
+        raise FeatureContractError(f"{name}: only TransactionDT may be context only")
+
+
+def _validate_eligibility(
+    raw: dict[str, Any],
+    name: str,
+    roles: tuple[str, ...],
+    availability: str,
+    status: str,
+    models: tuple[str, ...],
+    experimental: str,
+    assumption: str | None,
+    leakage: str,
+) -> None:
+    """Require an explicit offline assumption and exclude prohibited sources."""
+    if availability == "unavailable" and models:
+        raise FeatureContractError(
+            f"{name}: unavailable features cannot apply to models"
+        )
+    if status == "excluded" and (not raw["exclusion_reason"] or models):
+        raise FeatureContractError(
+            f"{name}: excluded features need a reason and no models"
+        )
+    if raw["uses_target_statistics"] and status != "excluded":
+        raise FeatureContractError(
+            f"{name}: retrospective target statistics are prohibited"
+        )
+    if experimental == "conditional":
+        if (
+            not assumption
+            or not models
+            or status == "excluded"
+            or availability == "unavailable"
+            or leakage == "prohibited"
+            or "identifier" in roles
+            or "target" in roles
+            or "temporal" in roles
+            or raw["uses_target_statistics"]
+        ):
+            raise FeatureContractError(
+                f"{name}: conditional offline eligibility needs an assumption "
+                "and safe source role"
+            )
+    elif experimental == "excluded" and (models or not raw["exclusion_reason"]):
+        raise FeatureContractError(
+            f"{name}: experimental exclusion needs a reason and no models"
+        )
+    elif experimental == "context_only" and (models or not assumption):
+        raise FeatureContractError(
+            "TransactionDT context needs a temporal assumption and no direct models"
+        )
+
+
+def _validate_entity_and_approval(
+    raw: dict[str, Any],
+    name: str,
+    roles: tuple[str, ...],
+    kind: str,
+    availability: str,
+    status: str,
+    models: tuple[str, ...],
+    leakage: str,
+    validations: tuple[str, ...],
+    evidence: dict[str, str],
+) -> None:
+    """Check historical cutoffs, entity namespaces and production evidence."""
+    if kind == "historical" and raw["historical_cutoff"] != STRICT_PRIOR_CUTOFF:
+        raise FeatureContractError(
+            f"{name}: historical inputs require strictly earlier TransactionDT"
+        )
+    entity_type = raw["entity_type"]
+    if "graph_entity" in roles:
+        if kind != "entity" or not entity_type or not raw["entity_interpretation"]:
+            raise FeatureContractError(
+                f"{name}: typed graph entity contract is incomplete"
+            )
+        if name in ENTITY_TYPES and entity_type != ENTITY_TYPES[name]:
+            raise FeatureContractError(
+                f"{name}: entity namespace must be {ENTITY_TYPES[name]}"
+            )
+    elif entity_type is not None:
+        raise FeatureContractError(f"{name}: entity_type needs graph_entity role")
+    if status == "approved":
+        if (
+            availability != "available"
+            or "unknown" in roles
+            or not models
+            or not raw["approval_reference"]
+            or leakage == "prohibited"
+            or set(validations) - evidence.keys()
+            or not validations
+        ):
+            raise FeatureContractError(
+                f"{name}: approval needs availability, owner reference "
+                "and all validation evidence"
+            )
+
+
 def _definition(raw: dict[str, Any]) -> FeatureContract:
     missing = REQUIRED_FIELDS - raw.keys()
     extra = raw.keys() - REQUIRED_FIELDS
@@ -205,100 +341,33 @@ def _definition(raw: dict[str, Any]) -> FeatureContract:
         _text(raw[field], f"{name}.{field}", optional=True)
     if not isinstance(raw["uses_target_statistics"], bool):
         raise FeatureContractError(f"{name}: uses_target_statistics must be Boolean")
-    if kind in {"raw", "entity", "metadata", "target"} and sources != (name,):
-        raise FeatureContractError(f"{name}: raw source must be its own column")
-    if name == "isFraud" or "target" in roles or kind == "target":
-        if (name, roles, kind, status, availability, models) != (
-            "isFraud",
-            ("target",),
-            "target",
-            "excluded",
-            "unavailable",
-            (),
-        ):
-            raise FeatureContractError("Target labels cannot enter model inputs")
-    if name == "TransactionID" or "identifier" in roles:
-        if status != "excluded" or models or kind != "metadata":
-            raise FeatureContractError(
-                "Transaction identifiers cannot be direct inputs"
-            )
-    if name == "TransactionDT":
-        if "temporal" not in roles or kind != "metadata" or models:
-            raise FeatureContractError(
-                "TransactionDT is relative temporal metadata, not a direct input"
-            )
-        if experimental != "context_only":
-            raise FeatureContractError(
-                "TransactionDT is context only for offline history"
-            )
-    elif experimental == "context_only":
-        raise FeatureContractError(f"{name}: only TransactionDT may be context only")
-    if availability == "unavailable" and models:
-        raise FeatureContractError(
-            f"{name}: unavailable features cannot apply to models"
-        )
-    if status == "excluded" and (not raw["exclusion_reason"] or models):
-        raise FeatureContractError(
-            f"{name}: excluded features need a reason and no models"
-        )
-    if raw["uses_target_statistics"] and status != "excluded":
-        raise FeatureContractError(
-            f"{name}: retrospective target statistics are prohibited"
-        )
-    if experimental == "conditional":
-        if (
-            not assumption
-            or not models
-            or status == "excluded"
-            or availability == "unavailable"
-            or leakage == "prohibited"
-            or "identifier" in roles
-            or "target" in roles
-            or "temporal" in roles
-            or raw["uses_target_statistics"]
-        ):
-            raise FeatureContractError(
-                f"{name}: conditional offline eligibility needs an assumption "
-                "and safe source role"
-            )
-    elif experimental == "excluded" and (models or not raw["exclusion_reason"]):
-        raise FeatureContractError(
-            f"{name}: experimental exclusion needs a reason and no models"
-        )
-    elif experimental == "context_only" and (models or not assumption):
-        raise FeatureContractError(
-            "TransactionDT context needs a temporal assumption and no direct models"
-        )
-    if kind == "historical" and raw["historical_cutoff"] != STRICT_PRIOR_CUTOFF:
-        raise FeatureContractError(
-            f"{name}: historical inputs require strictly earlier TransactionDT"
-        )
+    _validate_source_identity(
+        name, sources, roles, kind, status, availability, models, experimental
+    )
+    _validate_eligibility(
+        raw,
+        name,
+        roles,
+        availability,
+        status,
+        models,
+        experimental,
+        assumption,
+        leakage,
+    )
+    _validate_entity_and_approval(
+        raw,
+        name,
+        roles,
+        kind,
+        availability,
+        status,
+        models,
+        leakage,
+        validations,
+        evidence,
+    )
     entity_type = raw["entity_type"]
-    if "graph_entity" in roles:
-        if kind != "entity" or not entity_type or not raw["entity_interpretation"]:
-            raise FeatureContractError(
-                f"{name}: typed graph entity contract is incomplete"
-            )
-        if name in ENTITY_TYPES and entity_type != ENTITY_TYPES[name]:
-            raise FeatureContractError(
-                f"{name}: entity namespace must be {ENTITY_TYPES[name]}"
-            )
-    elif entity_type is not None:
-        raise FeatureContractError(f"{name}: entity_type needs graph_entity role")
-    if status == "approved":
-        if (
-            availability != "available"
-            or "unknown" in roles
-            or not models
-            or not raw["approval_reference"]
-            or leakage == "prohibited"
-            or set(validations) - evidence.keys()
-            or not validations
-        ):
-            raise FeatureContractError(
-                f"{name}: approval needs availability, owner reference "
-                "and all validation evidence"
-            )
     return FeatureContract(
         name=name,  # type: ignore[arg-type]
         source_columns=sources,

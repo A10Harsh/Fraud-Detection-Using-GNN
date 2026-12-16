@@ -156,6 +156,8 @@ Do not request approval for minor implementation details that can be safely reso
 
 ## 9. Testing
 
+- Run baseline, focused, and full quality checks autonomously; diagnose failures before handoff.
+
 Use Pytest for:
 
 - Unit tests.
@@ -173,6 +175,8 @@ Use Pytest for:
 Do not weaken or remove tests merely to make them pass.
 
 ## 10. MLOps and Reproducibility
+
+- Introduce CI/CD incrementally: establish local gates before adding GitHub Actions in a later approved phase.
 
 - Use DVC for data and pipeline versioning.
 - Use MLflow for experiment and model tracking.
