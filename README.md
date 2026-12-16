@@ -210,6 +210,8 @@ Run the same gates locally with `uv sync --locked --group ingestion --group eda 
 
 ## Development Roadmap
 
+Phase 5A adds a CPU-only XGBoost environment and synthetic training interface. Install it with `uv sync --locked --group ingestion --group eda --group feature-engineering --group xgboost-cpu`; this excludes Torch, PyG and CUDA. The [training config](configs/models/xgboost.yaml) is provisional, and the [environment notebook](notebooks/modeling/01_xgboost_environment.ipynb) explains the synthetic smoke check. Real training, Optuna and chronological validation follow in later Phase 5 work. Local MLflow SQLite databases and artifacts must stay under ignored `models/` or another external directory.
+
 The approved 18 phases and their scope are maintained in the [project overview](docs/project_overview.md). Engineering workflow and review triggers are in [AGENTS.md](AGENTS.md).
 
 ## Computational Strategy

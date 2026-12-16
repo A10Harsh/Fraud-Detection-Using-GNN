@@ -28,7 +28,7 @@ Check node indices, duplicate edges, reverse-edge consistency, degrees, connecti
 
 ## 4. XGBoost benchmark
 
-Train on leakage-controlled tabular features. Evaluate class weighting; optimize Average Precision; calibrate probabilities; select thresholds with validation data; compare on the same temporal periods as graph models. Track performance and compute cost, and document feature-availability differences between tabular and graph inputs.
+Train the proposed eight- and ten-feature matrices on local Mac M2 CPU with `device=cpu`, `tree_method=hist` and binary logistic objective. Preserve native numerical missingness and `c` categorical metadata; validate schema, provenance and alignment before training. Compare unweighted and training-only class-weighted fits, then run controlled Optuna optimization during Phase 5 using chronological validation and MLflow. Initial settings and trial budget are provisional. Phase 9 calibrates probabilities, selects thresholds and compares candidates on consistent periods; document compute cost and feature-availability differences.
 
 ## 5. HGNN architecture
 
@@ -64,9 +64,9 @@ Use `NeighborLoader` for scalable subgraph training. Compare natural and balance
 
 ## 8. Training and optimization
 
-Train XGBoost, then supervised HGNN, then initialize the AGAEP Generator/discriminator. Conduct discriminator pretraining, controlled adversarial training and supervised fine-tuning; optimize candidates; calibrate probabilities/select thresholds; freeze configurations before final evaluation. Monitor train/validation loss and AP, under/overfitting, dropout/weight decay/early stopping, initialization/activation, exploding/vanishing gradients, non-finite values and adversarial stability.
+Train and optimize XGBoost locally in Phase 5, then develop supervised HGNN with approximately 3–5 targeted Kaggle/Colab CUDA trials in Phase 7. Initialize the AGAEP Generator/discriminator, conduct pretraining, controlled adversarial training and fine-tuning, then reuse selected HGNN parameters with approximately 2–3 adversarial-specific CUDA trials in Phase 8. These trial ranges remain provisional until compute benchmarking. Phase 9 compares candidates, calibrates probabilities, optimizes thresholds and freezes configurations before final evaluation. Monitor train/validation loss and AP, under/overfitting, dropout/weight decay/early stopping, initialization/activation, exploding/vanishing gradients, non-finite values and adversarial stability.
 
-Use Optuna and MLflow with predefined search budgets and chronological validation. Evaluate learning rate, optimizer, weight decay, hidden/embedding dimensions, dropout, Focal Loss parameters, batch size, neighbor fanout, XGBoost depth/regularization/class weighting and approved AGAEP parameters. Assess sensitivity and repeated-seed stability. Never use final test data for optimization.
+Use Optuna and MLflow with phase-specific search budgets and chronological validation. Evaluate learning rate, optimizer, weight decay, hidden/embedding dimensions, dropout, Focal Loss parameters, batch size, neighbor fanout, XGBoost depth/regularization/class weighting and approved AGAEP parameters. Assess sensitivity and repeated-seed stability. Never use final test data for optimization; remote GPU setup waits until graph development.
 
 ## 9. Evaluation and production
 

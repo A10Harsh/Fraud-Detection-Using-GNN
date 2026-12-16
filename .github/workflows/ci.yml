@@ -37,7 +37,7 @@ jobs:
         run: uv python install 3.11
 
       - name: Install locked CPU test dependencies
-        run: uv sync --locked --group ingestion --group eda --group feature-engineering
+        run: uv sync --locked --group ingestion --group eda --group feature-engineering --group xgboost-cpu
 
       - name: Ruff lint
         run: uv run --no-sync ruff check .
