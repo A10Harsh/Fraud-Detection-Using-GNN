@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -53,6 +54,32 @@ def test_models_and_six_scalar_contracts_are_proposals() -> None:
     assert all(approval_blockers(plan, CONTRACTS, name) for name in plan.candidates)
     assert "isFraud" not in str(plan.candidates)
     assert "TransactionID" not in str(plan.candidates)
+    assert plan.experimental["scope"] == "offline_training_only"
+    assert all(
+        model["experimental_use"] == "conditional_offline"
+        for model in plan.models.values()
+    )
+
+
+def test_offline_plan_rejects_noneligible_source_and_policy_changes() -> None:
+    restricted = [
+        replace(item, experimental_eligibility="excluded")
+        if item.name == "C1"
+        else item
+        for item in CONTRACTS
+    ]
+    with pytest.raises(
+        PreprocessingPlanError, match="without conditional offline eligibility"
+    ):
+        validate_preprocessing_plan(CONFIG, restricted)
+    plan = deepcopy(CONFIG)
+    plan["experimental"]["scope"] = "production"
+    with pytest.raises(PreprocessingPlanError, match="Offline experimental policy"):
+        validate_preprocessing_plan(plan, CONTRACTS)
+    plan = deepcopy(CONFIG)
+    plan["models"]["xgboost"]["experimental_use"] = "approved"
+    with pytest.raises(PreprocessingPlanError, match="remain proposed"):
+        validate_preprocessing_plan(plan, CONTRACTS)
 
 
 @pytest.mark.parametrize(

@@ -2,7 +2,7 @@
 
 ## Scope
 
-This step records every chronological training column, its semantic roles, candidate model use and unresolved decisions. It implements contract validation and a reproducible inventory only. Phase 4A-2 will design preprocessing, model-specific feature configurations and educational notebooks. The [Phase 3B EDA report](phase_3b_eda.md) supports proposals; the [validation policy](project_validation_policy.md) supplies later model gates.
+This step records every chronological training column, its semantic roles, candidate model use and unresolved decisions. It implements contract validation and a reproducible inventory only. Phase 4A-2 defined the [preprocessing architecture](phase_4a_preprocessing_architecture.md); Phase 4A-3 adds conditional offline eligibility. The [Phase 3B EDA report](phase_3b_eda.md) supports proposals; the [validation policy](project_validation_policy.md) supplies later model gates.
 
 ## Dataset access and provenance
 
@@ -23,6 +23,7 @@ Notebook 01's `unique_count` includes the null category. Inventory cardinality s
 | Unknown semantic classifications | 417 |
 | Proposed applicability per XGBoost / HGNN / AGAEP-HGNN | 432 / 432 / 432 |
 | Unresolved-features CSV rows | 434 |
+| Phase 4A-3 offline eligibility: conditional / context only / excluded | 432 / 1 / 2 |
 
 Semantic roles overlap: 392 anonymized numeric, 38 nominal categorical, 14 graph entity, and one each for continuous numeric, discrete numeric, temporal, identifier and target; 417 also carry `unknown`. Proposed model applicability is a review field, not an approved production input list. The current contract has no approved production features.
 
@@ -51,10 +52,10 @@ Generated, Git-ignored outputs under `artifacts/feature_engineering/` are `featu
 
 ## Decisions and leakage rules
 
-- `proposed` means an EDA or technical candidate; it confers no experimental approval. `unresolved` records uncertain meaning, availability or suitability. `excluded` needs a documented reason. `approved` needs established prediction-time availability, evidence for every required validation and an explicit project-owner approval reference.
+- `proposed` means an EDA or technical candidate; `unresolved` records uncertain meaning, availability or suitability. Separate `experimental_eligibility: conditional` permits only offline training-split study under the explicit transaction-time availability assumption and leakage controls. It is neither evidence of serving availability nor production approval. `approved` still needs established prediction-time availability, evidence for every required validation and an explicit project-owner approval reference.
 - `TransactionID` is excluded identifier metadata; `isFraud` is an unavailable target and excluded from inputs. `TransactionDT` is relative temporal metadata with no assumed seconds, hours, days or direct model use.
-- Unavailable attributes cannot apply to models. Historical contracts require strictly earlier `TransactionDT` observations; full-training retrospective target statistics cannot become transaction-time inputs. Only explicitly approved and available definitions may be exposed to a model input list.
+- `TransactionID` and `isFraud` are experimentally excluded; `TransactionDT` is context only for strictly earlier historical ordering and never a direct input. Unavailable attributes cannot apply to models. Full-training retrospective target statistics cannot become transaction-time inputs. The validator rejects experimental use without a stated assumption or with prohibited leakage, and production input lists still require explicit approval and availability.
 
 ## Open decisions and Phase 4A-2 readiness
 
-Prediction-time availability remains unverified for 434 fields. Masked numerical/category meanings remain uncertain for 417 fields. The `TransactionDT` unit/origin, label maturity, entity relation utility, hub handling and unknown-value behavior need later evidence. All 15 Phase 3B model risks remain open. Phase 4A-2 may use this validated inventory to design train-fitted transformations, model-specific configurations and point-in-time tests; no feature selection or preprocessing architecture is finalized here.
+Prediction-time availability remains unverified for 434 fields. Masked numerical/category meanings remain uncertain for 417 fields. The `TransactionDT` unit/origin, label maturity, entity relation utility, hub handling and unknown-value behavior need later evidence. No additional masked field is claimed unavailable or leakage-safe without evidence; constant `V107` remains a review candidate per EDA. All 15 Phase 3B model risks remain open. Phase 4A-3 changes offline eligibility policy only; transformations and final feature selection remain pending.

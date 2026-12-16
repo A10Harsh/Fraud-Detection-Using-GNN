@@ -69,6 +69,7 @@ Administrative and routine engineering decisions may be approved directly after 
 - Evaluate transformations, encoding and additional historical features.
 - Evidence: Feature availability checks, leakage tests and controlled comparisons.
 - Phase 4A-2 proposal: Keep training-fitted parameters separate from sequential historical state. Validate an illustrative six-scalar HGNN vector and compatible AGAEP-HGNN inputs; require strictly earlier raw offsets, batch-before-update ties, train-only typed vocabularies and separate missing/unseen handling. The vector and XGBoost candidates remain unapproved while scoring availability, semantics and policies are unresolved.
+- Phase 4A-3 correction: Separate conditional offline experimental eligibility from production approval. Allow anonymized source columns in training-split experiments only under an explicit transaction-time availability assumption, train-only fitting, point-in-time history and graph controls. Exclude `TransactionID` and `isFraud`; use `TransactionDT` only as raw ordering context, never a direct input. The XGBoost, HGNN and AGAEP-HGNN configurations remain proposals; unknown semantics, serving availability and all 15 model risks remain open. No additional masked column is declared safe or unavailable without evidence.
 - Status: OPEN.
 
 ### TD-03 — Graph Schema

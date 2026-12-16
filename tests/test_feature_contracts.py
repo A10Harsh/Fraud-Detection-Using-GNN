@@ -12,6 +12,7 @@ from fraud_detection.errors import DataValidationError
 from fraud_detection.features.contracts import (
     FeatureContractError,
     approved_feature_names,
+    experimental_feature_names,
     load_contract,
     reconcile_training_schema,
     validate_contract,
@@ -45,6 +46,11 @@ def definition(name: str = "TransactionAmt") -> dict:
         "entity_interpretation": None,
         "historical_cutoff": None,
         "uses_target_statistics": False,
+        "experimental_eligibility": "conditional",
+        "experimental_assumption": (
+            "Offline only; assume transaction-time observation; "
+            "verify serving availability."
+        ),
     }
 
 
@@ -66,6 +72,50 @@ def test_valid_multi_role_contract_and_unknown_availability() -> None:
     assert result[0].semantic_roles == ("nominal_categorical", "graph_entity")
     assert result[0].prediction_time_availability == "unknown"
     assert approved_feature_names(result, "hgnn") == ()
+    assert experimental_feature_names(result, "hgnn") == ("card1",)
+
+
+def test_repository_offline_eligibility_is_separate_from_approval() -> None:
+    root = Path(__file__).resolve().parents[1]
+    definitions = load_contract(root / "configs/features/feature_contract.yaml")
+    assert len(definitions) == 435
+    assert (
+        sum(item.experimental_eligibility == "conditional" for item in definitions)
+        == 432
+    )
+    assert {
+        item.name for item in definitions if item.experimental_eligibility == "excluded"
+    } == {"TransactionID", "isFraud"}
+    assert {
+        item.name
+        for item in definitions
+        if item.experimental_eligibility == "context_only"
+    } == {"TransactionDT"}
+    assert all(
+        len(experimental_feature_names(definitions, model)) == 432
+        for model in ("xgboost", "hgnn", "agaep_hgnn")
+    )
+    assert all(
+        approved_feature_names(definitions, model) == ()
+        for model in ("xgboost", "hgnn", "agaep_hgnn")
+    )
+
+
+def test_conditional_offline_use_needs_assumption_and_safe_role() -> None:
+    candidate = definition("V13")
+    candidate["semantic_roles"] = ["anonymized_numeric", "unknown"]
+    assert (
+        validate_contract(payload(candidate))[0].experimental_eligibility
+        == "conditional"
+    )
+    candidate["experimental_assumption"] = None
+    with pytest.raises(FeatureContractError, match="needs an assumption"):
+        validate_contract(payload(candidate))
+    candidate["experimental_assumption"] = "Offline only."
+    candidate["prediction_time_availability"] = "unavailable"
+    candidate["applicable_models"] = []
+    with pytest.raises(FeatureContractError, match="needs an assumption"):
+        validate_contract(payload(candidate))
 
 
 @pytest.mark.parametrize(

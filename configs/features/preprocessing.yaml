@@ -1,7 +1,13 @@
-# Phase 4A-2 proposals only. No transform is fitted or approved by this file.
+# Phase 4A-2 proposals with Phase 4A-3 offline eligibility policy; no fitted or approved transform.
 version: 1
 status: proposed
 feature_contract: configs/features/feature_contract.yaml
+experimental:
+  scope: offline_training_only
+  source_eligibility: conditional
+  production_approval: independent
+  availability_assumption: Candidate source is observed at transaction time in the offline training split; serving availability remains unverified.
+  leakage_controls: [train_only_fit, strictly_prior_history, batch_before_update, no_target_or_identifier, no_raw_time_direct, no_future_graph_context]
 fit:
   scope: train_only
   parameter_artifact_kind: fitted_parameters
@@ -200,13 +206,16 @@ candidates:
 models:
   xgboost:
     status: proposed
+    experimental_use: conditional_offline
     numerical: [amount_raw, c1_raw, d1_raw, v13_raw, identity_available_float]
     categorical: [product_code, card1_code, device_type_code]
     historical: [txn_velocity_prior, card1_reuse_prior]
   hgnn:
     status: proposed
+    experimental_use: conditional_offline
     initial_six: [amount_log1p, identity_available_float, c1_robust, d1_robust, v13_robust, product_c_indicator]
     expanded: [v13_missing_flag, device_mobile_indicator, txn_velocity_prior, card1_reuse_prior]
   agaep_hgnn:
     status: proposed
+    experimental_use: conditional_offline
     compatible_hgnn_vectors: [initial_six, expanded]

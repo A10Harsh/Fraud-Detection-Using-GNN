@@ -100,6 +100,7 @@ class PreprocessingPlan:
     historical: dict[str, Any]
     entity: dict[str, Any]
     source_contract: str
+    experimental: dict[str, Any]
 
 
 def _names(value: object, label: str) -> tuple[str, ...]:
@@ -195,6 +196,21 @@ def _candidate(
             raise PreprocessingPlanError(
                 f"Candidate {name} uses raw time as a direct input"
             )
+        if (
+            source != "TransactionDT"
+            and contract.experimental_eligibility != "conditional"
+        ):
+            raise PreprocessingPlanError(
+                f"Candidate {name} uses source without conditional offline "
+                f"eligibility: {source}"
+            )
+        if (
+            source == "TransactionDT"
+            and contract.experimental_eligibility != "context_only"
+        ):
+            raise PreprocessingPlanError(
+                f"Candidate {name} needs context-only TransactionDT"
+            )
     if kind == "historical":
         if raw["history_rule"] != STRICT_PRIOR_CUTOFF or "TransactionDT" not in sources:
             raise PreprocessingPlanError(
@@ -248,6 +264,7 @@ def validate_preprocessing_plan(
         "version",
         "status",
         "feature_contract",
+        "experimental",
         "fit",
         "historical",
         "entity",
@@ -264,6 +281,33 @@ def validate_preprocessing_plan(
         raise PreprocessingPlanError(
             "Plan must reference the validated feature contract"
         )
+    experimental = raw["experimental"]
+    if (
+        not isinstance(experimental, dict)
+        or set(experimental)
+        != {
+            "scope",
+            "source_eligibility",
+            "production_approval",
+            "availability_assumption",
+            "leakage_controls",
+        }
+        or experimental["scope"] != "offline_training_only"
+        or experimental["source_eligibility"] != "conditional"
+        or experimental["production_approval"] != "independent"
+        or not isinstance(experimental["availability_assumption"], str)
+        or not experimental["availability_assumption"].strip()
+        or experimental["leakage_controls"]
+        != [
+            "train_only_fit",
+            "strictly_prior_history",
+            "batch_before_update",
+            "no_target_or_identifier",
+            "no_raw_time_direct",
+            "no_future_graph_context",
+        ]
+    ):
+        raise PreprocessingPlanError("Offline experimental policy is incomplete")
     fit = raw["fit"]
     required_fit = {
         "scope": "train_only",
@@ -291,14 +335,17 @@ def validate_preprocessing_plan(
     hgnn = models["hgnn"]
     agaep = models["agaep_hgnn"]
     if not all(
-        isinstance(model, dict) and model.get("status") == "proposed"
+        isinstance(model, dict)
+        and model.get("status") == "proposed"
+        and model.get("experimental_use") == "conditional_offline"
         for model in models.values()
     ):
         raise PreprocessingPlanError("Model configurations must remain proposed")
     if (
-        set(xgb) != {"status", "numerical", "categorical", "historical"}
-        or set(hgnn) != {"status", "initial_six", "expanded"}
-        or set(agaep) != {"status", "compatible_hgnn_vectors"}
+        set(xgb)
+        != {"status", "experimental_use", "numerical", "categorical", "historical"}
+        or set(hgnn) != {"status", "experimental_use", "initial_six", "expanded"}
+        or set(agaep) != {"status", "experimental_use", "compatible_hgnn_vectors"}
     ):
         raise PreprocessingPlanError("Model configuration fields are invalid")
     used: set[str] = set()
@@ -363,7 +410,7 @@ def validate_preprocessing_plan(
                         f"{name} source {source} is not proposed for {model}"
                     )
     return PreprocessingPlan(
-        candidates, models, fit, historical, entity, source_contract
+        candidates, models, fit, historical, entity, source_contract, experimental
     )
 
 

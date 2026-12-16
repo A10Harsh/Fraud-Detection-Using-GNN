@@ -1,5 +1,5 @@
-# Phase 4A-1: explicit source-column definitions; applicability is not approval.
-# Defaults are part of every expanded definition. Unknown availability blocks approval.
+# Phase 4A-1 definitions with Phase 4A-3 conditional offline eligibility.
+# Defaults expand into every definition; unknown serving availability blocks approval.
 version: 1
 defaults:
   applicable_models:
@@ -25,8 +25,11 @@ defaults:
   entity_interpretation: null
   historical_cutoff: null
   uses_target_statistics: false
+  experimental_eligibility: conditional
+  experimental_assumption: Offline training-split experiments assume the source is observable at transaction time; verify serving availability, train-only fitting and point-in-time safety before production.
 features:
 - name: TransactionID
+  experimental_eligibility: excluded
   source_columns:
   - TransactionID
   semantic_roles:
@@ -40,6 +43,7 @@ features:
   decision_justification: Direct use risks memorization and non-generalizing identity leakage.
   required_validation: []
 - name: isFraud
+  experimental_eligibility: excluded
   source_columns:
   - isFraud
   semantic_roles:
@@ -54,6 +58,8 @@ features:
   decision_justification: The target is reserved for authorized training and evaluation.
   required_validation: []
 - name: TransactionDT
+  experimental_eligibility: context_only
+  experimental_assumption: Use raw relative offsets only to order observations and enforce strictly earlier historical context; never as a direct model input.
   source_columns:
   - TransactionDT
   semantic_roles:

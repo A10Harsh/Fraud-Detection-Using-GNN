@@ -28,6 +28,7 @@ FEATURE_KINDS = frozenset(
     {"raw", "derived", "historical", "metadata", "target", "entity"}
 )
 MODEL_FAMILIES = frozenset({"xgboost", "hgnn", "agaep_hgnn"})
+EXPERIMENTAL_ELIGIBILITY = frozenset({"conditional", "context_only", "excluded"})
 AVAILABILITY = frozenset({"available", "unavailable", "unknown"})
 DECISION_STATUSES = frozenset({"proposed", "approved", "excluded", "unresolved"})
 LEAKAGE_RISKS = frozenset({"low", "medium", "high", "prohibited"})
@@ -66,6 +67,8 @@ REQUIRED_FIELDS = frozenset(
         "entity_interpretation",
         "historical_cutoff",
         "uses_target_statistics",
+        "experimental_eligibility",
+        "experimental_assumption",
     }
 )
 
@@ -99,6 +102,8 @@ class FeatureContract:
     entity_interpretation: str | None
     historical_cutoff: str | None
     uses_target_statistics: bool
+    experimental_eligibility: str
+    experimental_assumption: str | None
 
 
 class _UniqueKeyLoader(yaml.SafeLoader):
@@ -167,6 +172,14 @@ def _definition(raw: dict[str, Any]) -> FeatureContract:
         raw["prediction_time_availability"], f"{name}.availability", AVAILABILITY
     )
     status = _choice(raw["decision_status"], f"{name}.status", DECISION_STATUSES)
+    experimental = _choice(
+        raw["experimental_eligibility"],
+        f"{name}.experimental_eligibility",
+        EXPERIMENTAL_ELIGIBILITY,
+    )
+    assumption = _text(
+        raw["experimental_assumption"], f"{name}.experimental_assumption", optional=True
+    )
     leakage = _choice(raw["leakage_risk"], f"{name}.leakage_risk", LEAKAGE_RISKS)
     validations = _names(
         raw["required_validation"], f"{name}.required_validation", allow_empty=True
@@ -214,6 +227,12 @@ def _definition(raw: dict[str, Any]) -> FeatureContract:
             raise FeatureContractError(
                 "TransactionDT is relative temporal metadata, not a direct input"
             )
+        if experimental != "context_only":
+            raise FeatureContractError(
+                "TransactionDT is context only for offline history"
+            )
+    elif experimental == "context_only":
+        raise FeatureContractError(f"{name}: only TransactionDT may be context only")
     if availability == "unavailable" and models:
         raise FeatureContractError(
             f"{name}: unavailable features cannot apply to models"
@@ -225,6 +244,30 @@ def _definition(raw: dict[str, Any]) -> FeatureContract:
     if raw["uses_target_statistics"] and status != "excluded":
         raise FeatureContractError(
             f"{name}: retrospective target statistics are prohibited"
+        )
+    if experimental == "conditional":
+        if (
+            not assumption
+            or not models
+            or status == "excluded"
+            or availability == "unavailable"
+            or leakage == "prohibited"
+            or "identifier" in roles
+            or "target" in roles
+            or "temporal" in roles
+            or raw["uses_target_statistics"]
+        ):
+            raise FeatureContractError(
+                f"{name}: conditional offline eligibility needs an assumption "
+                "and safe source role"
+            )
+    elif experimental == "excluded" and (models or not raw["exclusion_reason"]):
+        raise FeatureContractError(
+            f"{name}: experimental exclusion needs a reason and no models"
+        )
+    elif experimental == "context_only" and (models or not assumption):
+        raise FeatureContractError(
+            "TransactionDT context needs a temporal assumption and no direct models"
         )
     if kind == "historical" and raw["historical_cutoff"] != STRICT_PRIOR_CUTOFF:
         raise FeatureContractError(
@@ -282,6 +325,8 @@ def _definition(raw: dict[str, Any]) -> FeatureContract:
         entity_interpretation=raw["entity_interpretation"],
         historical_cutoff=raw["historical_cutoff"],
         uses_target_statistics=raw["uses_target_statistics"],
+        experimental_eligibility=experimental,
+        experimental_assumption=assumption,
     )
 
 
@@ -375,5 +420,19 @@ def approved_feature_names(
         for item in definitions
         if item.decision_status == "approved"
         and item.prediction_time_availability == "available"
+        and model in item.applicable_models
+    )
+
+
+def experimental_feature_names(
+    definitions: list[FeatureContract], model: str
+) -> tuple[str, ...]:
+    """Return conditional offline candidates, never production-approved inputs."""
+    if model not in MODEL_FAMILIES:
+        raise FeatureContractError(f"Unknown model family: {model}")
+    return tuple(
+        item.name
+        for item in definitions
+        if item.experimental_eligibility == "conditional"
         and model in item.applicable_models
     )
