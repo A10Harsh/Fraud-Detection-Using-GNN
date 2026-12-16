@@ -1475,6 +1475,11 @@ eda = [
     { name = "seaborn" },
     { name = "statsmodels" },
 ]
+feature-engineering = [
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "polars" },
+]
 ingestion = [
     { name = "pandera", extra = ["polars"] },
     { name = "polars" },
@@ -1507,6 +1512,10 @@ eda = [
     { name = "scipy", specifier = ">=1.14,<2" },
     { name = "seaborn", specifier = ">=0.13,<1" },
     { name = "statsmodels", specifier = ">=0.14,<1" },
+]
+feature-engineering = [
+    { name = "numpy", specifier = ">=2,<3" },
+    { name = "polars", specifier = ">=1.35,<2" },
 ]
 inference = []
 ingestion = [

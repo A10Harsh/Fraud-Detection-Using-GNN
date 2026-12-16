@@ -166,8 +166,8 @@ Place the five original IEEE-CIS CSV files in `data/raw/` without editing them. 
 
 ```bash
 uv sync --group dev --group ingestion
-dvc repro
-dvc repro  # skips the stage when inputs and code are unchanged
+dvc repro -s ingest
+dvc repro -s ingest  # skips when inputs and code are unchanged
 dvc status
 uv run pytest
 uv run ruff check .
@@ -182,34 +182,35 @@ DVC uses `reflink,hardlink,copy` cache types. Reflinks or hardlinks may reduce p
 
 ## Phase 3 temporal splits
 
-`dvc repro` also produces `data/splits/{train,validation,test}.parquet` and `data/splits/split_metrics.json` from the labelled merged train artifact. See [temporal split method and leakage policy](docs/phase_3_temporal_splitting.md). The unlabelled Kaggle test file is outside this stage.
+`dvc repro -s temporal_split` produces `data/splits/{train,validation,test}.parquet` and `data/splits/split_metrics.json` from the labelled merged train artifact. See [temporal split method and leakage policy](docs/phase_3_temporal_splitting.md). The unlabelled Kaggle test file is outside this stage.
 
 ## Phase 3B notebook analysis
 
 The Phase 3B EDA notebooks are [01_data_profiling.ipynb](notebooks/eda/01_data_profiling.ipynb), [02_missingness_analysis.ipynb](notebooks/eda/02_missingness_analysis.ipynb), [03_univariate_analysis.ipynb](notebooks/eda/03_univariate_analysis.ipynb), [04_bivariate_analysis.ipynb](notebooks/eda/04_bivariate_analysis.ipynb), [05_multivariate_analysis.ipynb](notebooks/eda/05_multivariate_analysis.ipynb), [06_statistical_analysis.ipynb](notebooks/eda/06_statistical_analysis.ipynb), [07_temporal_analysis.ipynb](notebooks/eda/07_temporal_analysis.ipynb), [08_entity_analysis.ipynb](notebooks/eda/08_entity_analysis.ipynb), [09_population_and_drift.ipynb](notebooks/eda/09_population_and_drift.ipynb) and [10_eda_summary.ipynb](notebooks/eda/10_eda_summary.ipynb). Notebooks 01–08 use training only; Notebook 09 uses validation for predefined population checks; Notebook 10 reads prior reports. Phase 3B analysis is complete. Findings, execution instructions and model risk notes are in [Phase 3B EDA](docs/phase_3b_eda.md). Notebook dependencies are isolated in the `eda` uv group; interactive EDA is outside mandatory DVC reproduction.
 
+## Phase 4 feature pipeline
+
+With the verified chronological training split and its manifest present, install the locked CPU feature group and reproduce only the three feature stages:
+
+```bash
+uv sync --locked --group feature-engineering
+dvc repro -s fit_preprocessing
+dvc repro -s historical_features
+dvc repro -s model_features
+dvc status
+```
+
+The stages fit numerical/category parameters on training only, compute strictly prior historical features, then assemble proposed XGBoost, HGNN and AGAEP-HGNN matrices. DVC tracks artifact hashes and dependency lineage; notebooks are optional explanations. On restricted macOS setups, set `DVC_SITE_CACHE_DIR` to a writable temporary directory before DVC commands. No DVC remote is configured. See the [Phase 4 architecture and DVC lineage](docs/phase_4a_preprocessing_architecture.md).
+
+## Continuous integration
+
+[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests and pushes to `main` or `feature/**`. One Ubuntu AMD64 CPU job installs Python 3.11 and the locked development, ingestion, EDA and feature groups with uv cache reuse; it runs Ruff lint/format and all Pytest tests, including schema, leakage and synthetic DVC checks. The runner uses a writable temporary DVC site cache. No IEEE-CIS data, DVC remote, GPU or training dependency group is needed.
+
+Run the same gates locally with `uv sync --locked --group ingestion --group eda --group feature-engineering`, `uv run --no-sync ruff check .`, `uv run --no-sync ruff format --check .` and `uv run --no-sync pytest -q`. Local macOS and CI Linux use the same lockfile but platform-specific wheels. Pytest prints test counts; line coverage reporting awaits an approved coverage dependency. Full-data DVC reproduction, model checks, security checks and deployment automation remain later increments.
+
 ## Development Roadmap
 
-| Phase | Component |
-|---|---|
-| 1 | Project initialization |
-| 2 | Data ingestion and validation |
-| 3 | Temporal splitting, EDA and statistics |
-| 4 | Feature engineering |
-| 5 | XGBoost benchmark |
-| 6 | Heterogeneous graph construction |
-| 7 | HGNN development |
-| 8 | AGAEP-HGNN development |
-| 9 | Hyperparameter optimization |
-| 10 | Model risk assessment |
-| 11 | Model validation and stress testing |
-| 12 | Explainability and fairness |
-| 13 | Model governance |
-| 14 | End-to-end MLOps |
-| 15 | Database and API |
-| 16 | Investigation dashboard |
-| 17 | Model monitoring |
-| 18 | Docker and CI/CD |
+The approved 18 phases and their scope are maintained in the [project overview](docs/project_overview.md). Engineering workflow and review triggers are in [AGENTS.md](AGENTS.md).
 
 ## Computational Strategy
 
@@ -221,7 +222,7 @@ Training and inference dependencies are maintained separately to minimize deploy
 
 ## Current Status
 
-This project is under active development.
+Phase 3A/3B and Phase 4A–4F are implemented. Feature preparation remains experimental: serving availability, model training, validation and production approval are pending. See the [Phase 4 architecture](docs/phase_4a_preprocessing_architecture.md).
 
 Implementation status, actual evaluation results and deployment instructions will be updated as each phase is completed.
 

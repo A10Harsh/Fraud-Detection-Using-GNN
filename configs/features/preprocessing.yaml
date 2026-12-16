@@ -1,0 +1,281 @@
+# Phase 4A-2 proposals with Phase 4A-3 offline eligibility policy; no fitted or approved transform.
+version: 1
+status: proposed
+feature_contract: configs/features/feature_contract.yaml
+experimental:
+  scope: offline_training_only
+  source_eligibility: conditional
+  production_approval: independent
+  availability_assumption: Candidate source is observed at transaction time in the offline training split; serving availability remains unverified.
+  leakage_controls: [train_only_fit, strictly_prior_history, batch_before_update, no_target_or_identifier, no_raw_time_direct, no_future_graph_context]
+fit:
+  scope: train_only
+  parameter_artifact_kind: fitted_parameters
+  required_source_hash: split_manifest_train_sha256
+historical:
+  time_column: TransactionDT
+  time_unit: raw_relative
+  observation_rule: strictly_earlier_transaction_dt
+  equal_offset_policy: batch_before_update
+  cold_start_count: zero
+  cold_start_recency: missing
+  label_history: forbidden_until_maturity_established
+  state_artifact_kind: historical_state
+entity:
+  vocabulary_fit: train_only
+  missing_token: __MISSING__
+  unseen_token: __UNSEEN__
+  namespace_policy: per_type
+  hub_mitigation_candidates:
+    - relation_ablation
+    - degree_cap_experiment
+    - neighbor_sampling_experiment
+numerical:
+  version: 1
+  transform_order: [normalize_nonfinite, capture_missing, log1p, median_impute, scale]
+  nonfinite_policy: as_missing
+  all_missing_policy: reject
+  output_dtype: float64
+  models:
+    xgboost:
+      candidates: [amount_raw, c1_raw, d1_raw, v13_raw, identity_available_float]
+      imputation: native
+      scaler: none
+      scale_sources: []
+      log_sources: []
+      indicator_sources: [V13]
+    hgnn:
+      candidates: [amount_log1p, identity_available_float, c1_robust, d1_robust, v13_robust]
+      imputation: median
+      scaler: robust
+      scale_sources: [C1, D1, V13]
+      log_sources: [TransactionAmt]
+      indicator_sources: [V13]
+    agaep_hgnn:
+      candidates: [amount_log1p, identity_available_float, c1_robust, d1_robust, v13_robust]
+      imputation: median
+      scaler: robust
+      scale_sources: [C1, D1, V13]
+      log_sources: [TransactionAmt]
+      indicator_sources: [V13]
+categorical:
+  version: 1
+  fit_scope: train_only
+  normalization: {string: exact, integer: integral_numeric, empty_string: missing, whitespace: preserve_exact, nonfinite: missing}
+  rare_min_count: 20
+  reserved_indices: {missing: 0, unknown: 1, rare: 2}
+  frequency: {normalized: true, unseen: zero, scope: global_training_count}
+  sources:
+    ProductCD: string
+    card1: integer
+    card2: integer
+    addr1: integer
+    P_emaildomain: string
+    R_emaildomain: string
+    DeviceType: string
+    DeviceInfo: string
+  entity_index_sources: [card1, card2, addr1, P_emaildomain, R_emaildomain, DeviceType, DeviceInfo]
+  models:
+    xgboost:
+      strategy: native_category_codes
+      candidates: [product_code, card1_code, device_type_code]
+      feature_type: c
+    hgnn:
+      strategy: binary_indicator
+      candidate: product_c_indicator
+      positive_category: C
+      nonpositive_policy: zero_with_state_sidecar
+    agaep_hgnn:
+      strategy: binary_indicator
+      candidate: product_c_indicator
+      positive_category: C
+      nonpositive_policy: zero_with_state_sidecar
+candidates:
+  amount_log1p:
+    kind: numerical
+    source_columns: [TransactionAmt]
+    operation: log1p
+    formula: log(1 + TransactionAmt), after a nonnegative-domain check
+    output_dimension: 1
+    fit_parameters: []
+    missing_policy: reject_unexpected
+    unknown_policy: not_applicable
+    justification: Notebook 03 observed amount skew of 17.64; compare against raw amount.
+  identity_available_float:
+    kind: numerical
+    source_columns: [identity_available]
+    operation: boolean_cast
+    formula: 1 when identity_available is true, otherwise 0
+    output_dimension: 1
+    fit_parameters: []
+    missing_policy: reject_unexpected
+    unknown_policy: not_applicable
+    justification: Notebook 02/09 found material identity-capture differences.
+  c1_robust:
+    kind: numerical
+    source_columns: [C1]
+    operation: robust_scale
+    formula: (C1 - training median) / training IQR; zero-IQR behavior pending
+    output_dimension: 1
+    fit_parameters: [training_median, training_iqr]
+    missing_policy: train_median_candidate
+    unknown_policy: not_applicable
+    justification: Notebook 09 found C1 tail and mean changes despite low PSI.
+  d1_robust:
+    kind: numerical
+    source_columns: [D1]
+    operation: robust_scale
+    formula: (D1 - training median) / training IQR; zero-IQR behavior pending
+    output_dimension: 1
+    fit_parameters: [training_median, training_iqr]
+    missing_policy: train_median_candidate
+    unknown_policy: not_applicable
+    justification: Notebook 09 found D1 distribution shift; physical units remain masked.
+  v13_robust:
+    kind: numerical
+    source_columns: [V13]
+    operation: robust_scale
+    formula: (V13 - training median) / training IQR; zero-IQR behavior pending
+    output_dimension: 1
+    fit_parameters: [training_median, training_iqr]
+    missing_policy: train_median_candidate
+    unknown_policy: not_applicable
+    justification: Representative anonymized V feature; drift and availability need review.
+  product_c_indicator:
+    kind: categorical
+    source_columns: [ProductCD]
+    operation: category_indicator
+    formula: 1 for frequent observed ProductCD=C, 0 otherwise; preserve original category state separately
+    output_dimension: 1
+    fit_parameters: [training_category_support]
+    missing_policy: binary_zero_with_state_sidecar
+    unknown_policy: binary_zero_with_state_sidecar
+    justification: Notebook 04 observed supported ProductCD=C prevalence; Phase 4C binary projection retains separate state metadata but needs chronological evaluation.
+  amount_raw:
+    kind: numerical
+    source_columns: [TransactionAmt]
+    operation: raw_numeric
+    formula: TransactionAmt unchanged
+    output_dimension: 1
+    fit_parameters: []
+    missing_policy: reject_unexpected
+    unknown_policy: not_applicable
+    justification: XGBoost benchmark candidate; compare with log amount.
+  c1_raw:
+    kind: numerical
+    source_columns: [C1]
+    operation: raw_numeric
+    formula: C1 unchanged
+    output_dimension: 1
+    fit_parameters: []
+    missing_policy: train_median_candidate
+    unknown_policy: not_applicable
+    justification: XGBoost C-family candidate; anonymized meaning unresolved.
+  d1_raw:
+    kind: numerical
+    source_columns: [D1]
+    operation: raw_numeric
+    formula: D1 unchanged
+    output_dimension: 1
+    fit_parameters: []
+    missing_policy: train_median_candidate
+    unknown_policy: not_applicable
+    justification: XGBoost D-family candidate; anonymized meaning unresolved.
+  v13_raw:
+    kind: numerical
+    source_columns: [V13]
+    operation: raw_numeric
+    formula: V13 unchanged
+    output_dimension: 1
+    fit_parameters: []
+    missing_policy: train_median_candidate
+    unknown_policy: not_applicable
+    justification: XGBoost V-family candidate; anonymized meaning unresolved.
+  product_code:
+    kind: categorical
+    source_columns: [ProductCD]
+    operation: categorical_encoding_candidate
+    formula: training-fitted nominal encoding with separate missing and unknown groups
+    output_dimension: 1
+    fit_parameters: [training_category_support]
+    missing_policy: separate_missing_index
+    unknown_policy: separate_unknown_index
+    justification: Nominal product code; encoding choice remains open.
+  card1_code:
+    kind: categorical
+    source_columns: [card1]
+    operation: categorical_encoding_candidate
+    formula: training-fitted nominal encoding with separate missing and unknown groups
+    output_dimension: 1
+    fit_parameters: [training_category_support]
+    missing_policy: separate_missing_index
+    unknown_policy: separate_unknown_index
+    justification: High-cardinality typed card attribute; do not treat as a continuous number.
+  device_type_code:
+    kind: categorical
+    source_columns: [DeviceType]
+    operation: categorical_encoding_candidate
+    formula: training-fitted nominal encoding with separate missing and unknown groups
+    output_dimension: 1
+    fit_parameters: [training_category_support]
+    missing_policy: separate_missing_index
+    unknown_policy: separate_unknown_index
+    justification: Device capture is sparse and changed across periods.
+  v13_missing_flag:
+    kind: numerical
+    source_columns: [V13]
+    operation: missing_indicator
+    formula: 1 when V13 is missing, otherwise 0
+    output_dimension: 1
+    fit_parameters: []
+    missing_policy: not_applicable
+    unknown_policy: not_applicable
+    justification: Expanded HGNN candidate to expose capture-process variation.
+  device_mobile_indicator:
+    kind: categorical
+    source_columns: [DeviceType]
+    operation: category_indicator
+    formula: 1 for observed DeviceType=mobile, 0 for other known device types
+    output_dimension: 1
+    fit_parameters: [training_category_support]
+    missing_policy: blocked_until_defined
+    unknown_policy: blocked_until_defined
+    justification: Expanded HGNN device candidate; sparse capture limits interpretation.
+  txn_velocity_prior:
+    kind: historical
+    source_columns: [TransactionDT]
+    history_rule: strictly_earlier_transaction_dt
+    operation: prior_count
+    formula: count of transactions at strictly earlier raw TransactionDT offsets within a train-defined raw-unit window
+    output_dimension: 1
+    fit_parameters: [training_window_definition]
+    missing_policy: cold_start_zero
+    unknown_policy: not_applicable
+    justification: Notebook 07 motivates strictly prior activity; window width is unresolved.
+  card1_reuse_prior:
+    kind: historical
+    source_columns: [TransactionDT, card1]
+    history_rule: strictly_earlier_transaction_dt
+    operation: prior_entity_reuse
+    formula: count of prior transactions sharing typed card1 at strictly earlier raw TransactionDT offsets
+    output_dimension: 1
+    fit_parameters: []
+    missing_policy: missing_entity_separate
+    unknown_policy: unseen_entity_separate
+    justification: Notebook 08 observed entity reuse; avoid full-training retrospective degree.
+models:
+  xgboost:
+    status: proposed
+    experimental_use: conditional_offline
+    numerical: [amount_raw, c1_raw, d1_raw, v13_raw, identity_available_float]
+    categorical: [product_code, card1_code, device_type_code]
+    historical: [txn_velocity_prior, card1_reuse_prior]
+  hgnn:
+    status: proposed
+    experimental_use: conditional_offline
+    initial_six: [amount_log1p, identity_available_float, c1_robust, d1_robust, v13_robust, product_c_indicator]
+    expanded: [v13_missing_flag, device_mobile_indicator, txn_velocity_prior, card1_reuse_prior]
+  agaep_hgnn:
+    status: proposed
+    experimental_use: conditional_offline
+    compatible_hgnn_vectors: [initial_six, expanded]

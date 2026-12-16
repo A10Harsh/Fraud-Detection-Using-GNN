@@ -1,0 +1,4096 @@
+# Phase 4A-1 definitions with Phase 4A-3 conditional offline eligibility.
+# Defaults expand into every definition; unknown serving availability blocks approval.
+version: 1
+defaults:
+  applicable_models:
+  - xgboost
+  - hgnn
+  - agaep_hgnn
+  prediction_time_availability: unknown
+  availability_evidence: Present in the chronological training split; serving availability is unverified.
+  transformation_candidate: null
+  missing_value_policy_candidate: null
+  unknown_value_policy_candidate: null
+  leakage_risk: medium
+  decision_status: unresolved
+  decision_justification: Semantic role or scoring availability requires Phase 4 review.
+  required_validation:
+  - semantic_role
+  - prediction_time_availability
+  - point_in_time
+  validation_evidence: {}
+  approval_reference: null
+  exclusion_reason: null
+  entity_type: null
+  entity_interpretation: null
+  historical_cutoff: null
+  uses_target_statistics: false
+  experimental_eligibility: conditional
+  experimental_assumption: Offline training-split experiments assume the source is observable at transaction time; verify serving availability, train-only fitting and point-in-time safety before production.
+features:
+- name: TransactionID
+  experimental_eligibility: excluded
+  source_columns:
+  - TransactionID
+  semantic_roles:
+  - identifier
+  feature_kind: metadata
+  applicable_models: []
+  decision_status: excluded
+  prediction_time_availability: unknown
+  leakage_risk: prohibited
+  exclusion_reason: Transaction identifier is metadata, not a direct model feature.
+  decision_justification: Direct use risks memorization and non-generalizing identity leakage.
+  required_validation: []
+- name: isFraud
+  experimental_eligibility: excluded
+  source_columns:
+  - isFraud
+  semantic_roles:
+  - target
+  feature_kind: target
+  applicable_models: []
+  decision_status: excluded
+  prediction_time_availability: unavailable
+  availability_evidence: Outcome label is not available for ordinary transaction scoring.
+  leakage_risk: prohibited
+  exclusion_reason: Target labels cannot enter model input matrices.
+  decision_justification: The target is reserved for authorized training and evaluation.
+  required_validation: []
+- name: TransactionDT
+  experimental_eligibility: context_only
+  experimental_assumption: Use raw relative offsets only to order observations and enforce strictly earlier historical context; never as a direct model input.
+  source_columns:
+  - TransactionDT
+  semantic_roles:
+  - temporal
+  feature_kind: metadata
+  applicable_models: []
+  leakage_risk: high
+  decision_justification: Relative time offset only; unit/origin and serving availability are unresolved.
+  required_validation:
+  - timestamp_semantics
+  - prediction_time_availability
+  - point_in_time
+- name: TransactionAmt
+  source_columns:
+  - TransactionAmt
+  semantic_roles:
+  - continuous_numeric
+  feature_kind: raw
+  decision_status: proposed
+  decision_justification: Notebook 03 amount skew and Notebook 10 transformation recommendation.
+  transformation_candidate: Evaluate train-fitted log1p after domain checks.
+  required_validation:
+  - prediction_time_availability
+  - point_in_time
+  - chronological_ablation
+- name: ProductCD
+  source_columns:
+  - ProductCD
+  semantic_roles:
+  - nominal_categorical
+  feature_kind: raw
+  decision_status: proposed
+  decision_justification: Notebook 04 product segment evidence and Notebook 10 rare-category recommendation.
+  transformation_candidate: Evaluate train-only categorical encoding.
+  unknown_value_policy_candidate: Evaluate train-only rare and unknown groups.
+  required_validation:
+  - prediction_time_availability
+  - point_in_time
+  - chronological_ablation
+- name: card1
+  source_columns:
+  - card1
+  semantic_roles:
+  - nominal_categorical
+  - graph_entity
+  feature_kind: entity
+  entity_type: card1
+  entity_interpretation: Shared payment-card attribute; not a confirmed card or person identifier.
+  decision_status: proposed
+  decision_justification: Notebook 08 typed-entity proposal; relation utility and scoring availability need validation.
+  transformation_candidate: Evaluate type-specific entity relation and tabular encoding.
+  unknown_value_policy_candidate: Evaluate type-specific unknown fallback.
+  leakage_risk: high
+  required_validation:
+  - semantic_role
+  - prediction_time_availability
+  - point_in_time
+  - hub_and_oov
+- name: card2
+  source_columns:
+  - card2
+  semantic_roles:
+  - nominal_categorical
+  - graph_entity
+  feature_kind: entity
+  entity_type: card2
+  entity_interpretation: Shared payment-card attribute; not a confirmed card or person identifier.
+  decision_status: proposed
+  decision_justification: Notebook 08 typed-entity proposal; relation utility and scoring availability need validation.
+  transformation_candidate: Evaluate type-specific entity relation and tabular encoding.
+  unknown_value_policy_candidate: Evaluate type-specific unknown fallback.
+  leakage_risk: high
+  required_validation:
+  - semantic_role
+  - prediction_time_availability
+  - point_in_time
+  - hub_and_oov
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: card3
+  source_columns:
+  - card3
+  semantic_roles:
+  - nominal_categorical
+  - graph_entity
+  feature_kind: entity
+  entity_type: card3
+  entity_interpretation: Shared payment-card attribute; not a confirmed card or person identifier.
+  decision_status: proposed
+  decision_justification: Notebook 08 typed-entity proposal; relation utility and scoring availability need validation.
+  transformation_candidate: Evaluate type-specific entity relation and tabular encoding.
+  unknown_value_policy_candidate: Evaluate type-specific unknown fallback.
+  leakage_risk: high
+  required_validation:
+  - semantic_role
+  - prediction_time_availability
+  - point_in_time
+  - hub_and_oov
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: card4
+  source_columns:
+  - card4
+  semantic_roles:
+  - nominal_categorical
+  - graph_entity
+  feature_kind: entity
+  entity_type: card4
+  entity_interpretation: Shared payment-card attribute; not a confirmed card or person identifier.
+  decision_status: proposed
+  decision_justification: Notebook 08 typed-entity proposal; relation utility and scoring availability need validation.
+  transformation_candidate: Evaluate type-specific entity relation and tabular encoding.
+  unknown_value_policy_candidate: Evaluate type-specific unknown fallback.
+  leakage_risk: high
+  required_validation:
+  - semantic_role
+  - prediction_time_availability
+  - point_in_time
+  - hub_and_oov
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: card5
+  source_columns:
+  - card5
+  semantic_roles:
+  - nominal_categorical
+  - graph_entity
+  feature_kind: entity
+  entity_type: card5
+  entity_interpretation: Shared payment-card attribute; not a confirmed card or person identifier.
+  decision_status: proposed
+  decision_justification: Notebook 08 typed-entity proposal; relation utility and scoring availability need validation.
+  transformation_candidate: Evaluate type-specific entity relation and tabular encoding.
+  unknown_value_policy_candidate: Evaluate type-specific unknown fallback.
+  leakage_risk: high
+  required_validation:
+  - semantic_role
+  - prediction_time_availability
+  - point_in_time
+  - hub_and_oov
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: card6
+  source_columns:
+  - card6
+  semantic_roles:
+  - nominal_categorical
+  - graph_entity
+  feature_kind: entity
+  entity_type: card6
+  entity_interpretation: Shared payment-card attribute; not a confirmed card or person identifier.
+  decision_status: proposed
+  decision_justification: Notebook 08 typed-entity proposal; relation utility and scoring availability need validation.
+  transformation_candidate: Evaluate type-specific entity relation and tabular encoding.
+  unknown_value_policy_candidate: Evaluate type-specific unknown fallback.
+  leakage_risk: high
+  required_validation:
+  - semantic_role
+  - prediction_time_availability
+  - point_in_time
+  - hub_and_oov
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: addr1
+  source_columns:
+  - addr1
+  semantic_roles:
+  - nominal_categorical
+  - graph_entity
+  feature_kind: entity
+  entity_type: addr1
+  entity_interpretation: Shared address code; not a confirmed physical address.
+  decision_status: proposed
+  decision_justification: Notebook 08 typed-entity proposal; relation utility and scoring availability need validation.
+  transformation_candidate: Evaluate type-specific entity relation and tabular encoding.
+  unknown_value_policy_candidate: Evaluate type-specific unknown fallback.
+  leakage_risk: high
+  required_validation:
+  - semantic_role
+  - prediction_time_availability
+  - point_in_time
+  - hub_and_oov
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: addr2
+  source_columns:
+  - addr2
+  semantic_roles:
+  - nominal_categorical
+  - graph_entity
+  feature_kind: entity
+  entity_type: addr2
+  entity_interpretation: Shared address code; not a confirmed physical address.
+  decision_status: proposed
+  decision_justification: Notebook 08 typed-entity proposal; relation utility and scoring availability need validation.
+  transformation_candidate: Evaluate type-specific entity relation and tabular encoding.
+  unknown_value_policy_candidate: Evaluate type-specific unknown fallback.
+  leakage_risk: high
+  required_validation:
+  - semantic_role
+  - prediction_time_availability
+  - point_in_time
+  - hub_and_oov
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: dist1
+  source_columns:
+  - dist1
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: dist2
+  source_columns:
+  - dist2
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: P_emaildomain
+  source_columns:
+  - P_emaildomain
+  semantic_roles:
+  - nominal_categorical
+  - graph_entity
+  feature_kind: entity
+  entity_type: p_email
+  entity_interpretation: Purchaser email domain; shared service label.
+  decision_status: proposed
+  decision_justification: Notebook 08 typed-entity proposal; relation utility and scoring availability need validation.
+  transformation_candidate: Evaluate type-specific entity relation and tabular encoding.
+  unknown_value_policy_candidate: Evaluate type-specific unknown fallback.
+  leakage_risk: high
+  required_validation:
+  - semantic_role
+  - prediction_time_availability
+  - point_in_time
+  - hub_and_oov
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: R_emaildomain
+  source_columns:
+  - R_emaildomain
+  semantic_roles:
+  - nominal_categorical
+  - graph_entity
+  feature_kind: entity
+  entity_type: r_email
+  entity_interpretation: Recipient email domain; shared service label.
+  decision_status: proposed
+  decision_justification: Notebook 08 typed-entity proposal; relation utility and scoring availability need validation.
+  transformation_candidate: Evaluate type-specific entity relation and tabular encoding.
+  unknown_value_policy_candidate: Evaluate type-specific unknown fallback.
+  leakage_risk: high
+  required_validation:
+  - semantic_role
+  - prediction_time_availability
+  - point_in_time
+  - hub_and_oov
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: C1
+  source_columns:
+  - C1
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: C2
+  source_columns:
+  - C2
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: C3
+  source_columns:
+  - C3
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: C4
+  source_columns:
+  - C4
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: C5
+  source_columns:
+  - C5
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: C6
+  source_columns:
+  - C6
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: C7
+  source_columns:
+  - C7
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: C8
+  source_columns:
+  - C8
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: C9
+  source_columns:
+  - C9
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: C10
+  source_columns:
+  - C10
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: C11
+  source_columns:
+  - C11
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: C12
+  source_columns:
+  - C12
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: C13
+  source_columns:
+  - C13
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: C14
+  source_columns:
+  - C14
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: D1
+  source_columns:
+  - D1
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: D2
+  source_columns:
+  - D2
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: D3
+  source_columns:
+  - D3
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: D4
+  source_columns:
+  - D4
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: D5
+  source_columns:
+  - D5
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: D6
+  source_columns:
+  - D6
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: D7
+  source_columns:
+  - D7
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: D8
+  source_columns:
+  - D8
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: D9
+  source_columns:
+  - D9
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: D10
+  source_columns:
+  - D10
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: D11
+  source_columns:
+  - D11
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: D12
+  source_columns:
+  - D12
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: D13
+  source_columns:
+  - D13
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: D14
+  source_columns:
+  - D14
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: D15
+  source_columns:
+  - D15
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: M1
+  source_columns:
+  - M1
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: M2
+  source_columns:
+  - M2
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: M3
+  source_columns:
+  - M3
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: M4
+  source_columns:
+  - M4
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: M5
+  source_columns:
+  - M5
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: M6
+  source_columns:
+  - M6
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: M7
+  source_columns:
+  - M7
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: M8
+  source_columns:
+  - M8
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: M9
+  source_columns:
+  - M9
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V1
+  source_columns:
+  - V1
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V2
+  source_columns:
+  - V2
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V3
+  source_columns:
+  - V3
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V4
+  source_columns:
+  - V4
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V5
+  source_columns:
+  - V5
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V6
+  source_columns:
+  - V6
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V7
+  source_columns:
+  - V7
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V8
+  source_columns:
+  - V8
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V9
+  source_columns:
+  - V9
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V10
+  source_columns:
+  - V10
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V11
+  source_columns:
+  - V11
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V12
+  source_columns:
+  - V12
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V13
+  source_columns:
+  - V13
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V14
+  source_columns:
+  - V14
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V15
+  source_columns:
+  - V15
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V16
+  source_columns:
+  - V16
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V17
+  source_columns:
+  - V17
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V18
+  source_columns:
+  - V18
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V19
+  source_columns:
+  - V19
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V20
+  source_columns:
+  - V20
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V21
+  source_columns:
+  - V21
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V22
+  source_columns:
+  - V22
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V23
+  source_columns:
+  - V23
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V24
+  source_columns:
+  - V24
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V25
+  source_columns:
+  - V25
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V26
+  source_columns:
+  - V26
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V27
+  source_columns:
+  - V27
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V28
+  source_columns:
+  - V28
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V29
+  source_columns:
+  - V29
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V30
+  source_columns:
+  - V30
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V31
+  source_columns:
+  - V31
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V32
+  source_columns:
+  - V32
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V33
+  source_columns:
+  - V33
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V34
+  source_columns:
+  - V34
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V35
+  source_columns:
+  - V35
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V36
+  source_columns:
+  - V36
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V37
+  source_columns:
+  - V37
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V38
+  source_columns:
+  - V38
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V39
+  source_columns:
+  - V39
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V40
+  source_columns:
+  - V40
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V41
+  source_columns:
+  - V41
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V42
+  source_columns:
+  - V42
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V43
+  source_columns:
+  - V43
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V44
+  source_columns:
+  - V44
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V45
+  source_columns:
+  - V45
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V46
+  source_columns:
+  - V46
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V47
+  source_columns:
+  - V47
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V48
+  source_columns:
+  - V48
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V49
+  source_columns:
+  - V49
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V50
+  source_columns:
+  - V50
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V51
+  source_columns:
+  - V51
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V52
+  source_columns:
+  - V52
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V53
+  source_columns:
+  - V53
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V54
+  source_columns:
+  - V54
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V55
+  source_columns:
+  - V55
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V56
+  source_columns:
+  - V56
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V57
+  source_columns:
+  - V57
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V58
+  source_columns:
+  - V58
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V59
+  source_columns:
+  - V59
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V60
+  source_columns:
+  - V60
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V61
+  source_columns:
+  - V61
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V62
+  source_columns:
+  - V62
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V63
+  source_columns:
+  - V63
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V64
+  source_columns:
+  - V64
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V65
+  source_columns:
+  - V65
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V66
+  source_columns:
+  - V66
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V67
+  source_columns:
+  - V67
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V68
+  source_columns:
+  - V68
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V69
+  source_columns:
+  - V69
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V70
+  source_columns:
+  - V70
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V71
+  source_columns:
+  - V71
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V72
+  source_columns:
+  - V72
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V73
+  source_columns:
+  - V73
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V74
+  source_columns:
+  - V74
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V75
+  source_columns:
+  - V75
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V76
+  source_columns:
+  - V76
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V77
+  source_columns:
+  - V77
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V78
+  source_columns:
+  - V78
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V79
+  source_columns:
+  - V79
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V80
+  source_columns:
+  - V80
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V81
+  source_columns:
+  - V81
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V82
+  source_columns:
+  - V82
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V83
+  source_columns:
+  - V83
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V84
+  source_columns:
+  - V84
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V85
+  source_columns:
+  - V85
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V86
+  source_columns:
+  - V86
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V87
+  source_columns:
+  - V87
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V88
+  source_columns:
+  - V88
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V89
+  source_columns:
+  - V89
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V90
+  source_columns:
+  - V90
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V91
+  source_columns:
+  - V91
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V92
+  source_columns:
+  - V92
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V93
+  source_columns:
+  - V93
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V94
+  source_columns:
+  - V94
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V95
+  source_columns:
+  - V95
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V96
+  source_columns:
+  - V96
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V97
+  source_columns:
+  - V97
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V98
+  source_columns:
+  - V98
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V99
+  source_columns:
+  - V99
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V100
+  source_columns:
+  - V100
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V101
+  source_columns:
+  - V101
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V102
+  source_columns:
+  - V102
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V103
+  source_columns:
+  - V103
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V104
+  source_columns:
+  - V104
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V105
+  source_columns:
+  - V105
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V106
+  source_columns:
+  - V106
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V107
+  source_columns:
+  - V107
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V108
+  source_columns:
+  - V108
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V109
+  source_columns:
+  - V109
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V110
+  source_columns:
+  - V110
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V111
+  source_columns:
+  - V111
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V112
+  source_columns:
+  - V112
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V113
+  source_columns:
+  - V113
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V114
+  source_columns:
+  - V114
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V115
+  source_columns:
+  - V115
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V116
+  source_columns:
+  - V116
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V117
+  source_columns:
+  - V117
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V118
+  source_columns:
+  - V118
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V119
+  source_columns:
+  - V119
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V120
+  source_columns:
+  - V120
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V121
+  source_columns:
+  - V121
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V122
+  source_columns:
+  - V122
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V123
+  source_columns:
+  - V123
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V124
+  source_columns:
+  - V124
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V125
+  source_columns:
+  - V125
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V126
+  source_columns:
+  - V126
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V127
+  source_columns:
+  - V127
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V128
+  source_columns:
+  - V128
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V129
+  source_columns:
+  - V129
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V130
+  source_columns:
+  - V130
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V131
+  source_columns:
+  - V131
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V132
+  source_columns:
+  - V132
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V133
+  source_columns:
+  - V133
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V134
+  source_columns:
+  - V134
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V135
+  source_columns:
+  - V135
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V136
+  source_columns:
+  - V136
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V137
+  source_columns:
+  - V137
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+- name: V138
+  source_columns:
+  - V138
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V139
+  source_columns:
+  - V139
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V140
+  source_columns:
+  - V140
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V141
+  source_columns:
+  - V141
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V142
+  source_columns:
+  - V142
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V143
+  source_columns:
+  - V143
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V144
+  source_columns:
+  - V144
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V145
+  source_columns:
+  - V145
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V146
+  source_columns:
+  - V146
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V147
+  source_columns:
+  - V147
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V148
+  source_columns:
+  - V148
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V149
+  source_columns:
+  - V149
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V150
+  source_columns:
+  - V150
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V151
+  source_columns:
+  - V151
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V152
+  source_columns:
+  - V152
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V153
+  source_columns:
+  - V153
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V154
+  source_columns:
+  - V154
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V155
+  source_columns:
+  - V155
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V156
+  source_columns:
+  - V156
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V157
+  source_columns:
+  - V157
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V158
+  source_columns:
+  - V158
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V159
+  source_columns:
+  - V159
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V160
+  source_columns:
+  - V160
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V161
+  source_columns:
+  - V161
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V162
+  source_columns:
+  - V162
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V163
+  source_columns:
+  - V163
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V164
+  source_columns:
+  - V164
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V165
+  source_columns:
+  - V165
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V166
+  source_columns:
+  - V166
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V167
+  source_columns:
+  - V167
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V168
+  source_columns:
+  - V168
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V169
+  source_columns:
+  - V169
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V170
+  source_columns:
+  - V170
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V171
+  source_columns:
+  - V171
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V172
+  source_columns:
+  - V172
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V173
+  source_columns:
+  - V173
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V174
+  source_columns:
+  - V174
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V175
+  source_columns:
+  - V175
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V176
+  source_columns:
+  - V176
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V177
+  source_columns:
+  - V177
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V178
+  source_columns:
+  - V178
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V179
+  source_columns:
+  - V179
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V180
+  source_columns:
+  - V180
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V181
+  source_columns:
+  - V181
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V182
+  source_columns:
+  - V182
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V183
+  source_columns:
+  - V183
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V184
+  source_columns:
+  - V184
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V185
+  source_columns:
+  - V185
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V186
+  source_columns:
+  - V186
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V187
+  source_columns:
+  - V187
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V188
+  source_columns:
+  - V188
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V189
+  source_columns:
+  - V189
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V190
+  source_columns:
+  - V190
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V191
+  source_columns:
+  - V191
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V192
+  source_columns:
+  - V192
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V193
+  source_columns:
+  - V193
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V194
+  source_columns:
+  - V194
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V195
+  source_columns:
+  - V195
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V196
+  source_columns:
+  - V196
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V197
+  source_columns:
+  - V197
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V198
+  source_columns:
+  - V198
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V199
+  source_columns:
+  - V199
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V200
+  source_columns:
+  - V200
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V201
+  source_columns:
+  - V201
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V202
+  source_columns:
+  - V202
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V203
+  source_columns:
+  - V203
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V204
+  source_columns:
+  - V204
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V205
+  source_columns:
+  - V205
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V206
+  source_columns:
+  - V206
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V207
+  source_columns:
+  - V207
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V208
+  source_columns:
+  - V208
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V209
+  source_columns:
+  - V209
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V210
+  source_columns:
+  - V210
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V211
+  source_columns:
+  - V211
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V212
+  source_columns:
+  - V212
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V213
+  source_columns:
+  - V213
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V214
+  source_columns:
+  - V214
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V215
+  source_columns:
+  - V215
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V216
+  source_columns:
+  - V216
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V217
+  source_columns:
+  - V217
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V218
+  source_columns:
+  - V218
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V219
+  source_columns:
+  - V219
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V220
+  source_columns:
+  - V220
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V221
+  source_columns:
+  - V221
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V222
+  source_columns:
+  - V222
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V223
+  source_columns:
+  - V223
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V224
+  source_columns:
+  - V224
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V225
+  source_columns:
+  - V225
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V226
+  source_columns:
+  - V226
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V227
+  source_columns:
+  - V227
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V228
+  source_columns:
+  - V228
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V229
+  source_columns:
+  - V229
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V230
+  source_columns:
+  - V230
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V231
+  source_columns:
+  - V231
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V232
+  source_columns:
+  - V232
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V233
+  source_columns:
+  - V233
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V234
+  source_columns:
+  - V234
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V235
+  source_columns:
+  - V235
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V236
+  source_columns:
+  - V236
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V237
+  source_columns:
+  - V237
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V238
+  source_columns:
+  - V238
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V239
+  source_columns:
+  - V239
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V240
+  source_columns:
+  - V240
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V241
+  source_columns:
+  - V241
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V242
+  source_columns:
+  - V242
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V243
+  source_columns:
+  - V243
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V244
+  source_columns:
+  - V244
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V245
+  source_columns:
+  - V245
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V246
+  source_columns:
+  - V246
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V247
+  source_columns:
+  - V247
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V248
+  source_columns:
+  - V248
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V249
+  source_columns:
+  - V249
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V250
+  source_columns:
+  - V250
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V251
+  source_columns:
+  - V251
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V252
+  source_columns:
+  - V252
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V253
+  source_columns:
+  - V253
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V254
+  source_columns:
+  - V254
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V255
+  source_columns:
+  - V255
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V256
+  source_columns:
+  - V256
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V257
+  source_columns:
+  - V257
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V258
+  source_columns:
+  - V258
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V259
+  source_columns:
+  - V259
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V260
+  source_columns:
+  - V260
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V261
+  source_columns:
+  - V261
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V262
+  source_columns:
+  - V262
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V263
+  source_columns:
+  - V263
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V264
+  source_columns:
+  - V264
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V265
+  source_columns:
+  - V265
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V266
+  source_columns:
+  - V266
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V267
+  source_columns:
+  - V267
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V268
+  source_columns:
+  - V268
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V269
+  source_columns:
+  - V269
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V270
+  source_columns:
+  - V270
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V271
+  source_columns:
+  - V271
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V272
+  source_columns:
+  - V272
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V273
+  source_columns:
+  - V273
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V274
+  source_columns:
+  - V274
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V275
+  source_columns:
+  - V275
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V276
+  source_columns:
+  - V276
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V277
+  source_columns:
+  - V277
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V278
+  source_columns:
+  - V278
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V279
+  source_columns:
+  - V279
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V280
+  source_columns:
+  - V280
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V281
+  source_columns:
+  - V281
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V282
+  source_columns:
+  - V282
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V283
+  source_columns:
+  - V283
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V284
+  source_columns:
+  - V284
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V285
+  source_columns:
+  - V285
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V286
+  source_columns:
+  - V286
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V287
+  source_columns:
+  - V287
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V288
+  source_columns:
+  - V288
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V289
+  source_columns:
+  - V289
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V290
+  source_columns:
+  - V290
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V291
+  source_columns:
+  - V291
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V292
+  source_columns:
+  - V292
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V293
+  source_columns:
+  - V293
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V294
+  source_columns:
+  - V294
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V295
+  source_columns:
+  - V295
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V296
+  source_columns:
+  - V296
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V297
+  source_columns:
+  - V297
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V298
+  source_columns:
+  - V298
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V299
+  source_columns:
+  - V299
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V300
+  source_columns:
+  - V300
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V301
+  source_columns:
+  - V301
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V302
+  source_columns:
+  - V302
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V303
+  source_columns:
+  - V303
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V304
+  source_columns:
+  - V304
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V305
+  source_columns:
+  - V305
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V306
+  source_columns:
+  - V306
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V307
+  source_columns:
+  - V307
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V308
+  source_columns:
+  - V308
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V309
+  source_columns:
+  - V309
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V310
+  source_columns:
+  - V310
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V311
+  source_columns:
+  - V311
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V312
+  source_columns:
+  - V312
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V313
+  source_columns:
+  - V313
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V314
+  source_columns:
+  - V314
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V315
+  source_columns:
+  - V315
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V316
+  source_columns:
+  - V316
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V317
+  source_columns:
+  - V317
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V318
+  source_columns:
+  - V318
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V319
+  source_columns:
+  - V319
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V320
+  source_columns:
+  - V320
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V321
+  source_columns:
+  - V321
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V322
+  source_columns:
+  - V322
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V323
+  source_columns:
+  - V323
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V324
+  source_columns:
+  - V324
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V325
+  source_columns:
+  - V325
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V326
+  source_columns:
+  - V326
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V327
+  source_columns:
+  - V327
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V328
+  source_columns:
+  - V328
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V329
+  source_columns:
+  - V329
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V330
+  source_columns:
+  - V330
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V331
+  source_columns:
+  - V331
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V332
+  source_columns:
+  - V332
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V333
+  source_columns:
+  - V333
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V334
+  source_columns:
+  - V334
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V335
+  source_columns:
+  - V335
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V336
+  source_columns:
+  - V336
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V337
+  source_columns:
+  - V337
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V338
+  source_columns:
+  - V338
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: V339
+  source_columns:
+  - V339
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_01
+  source_columns:
+  - id_01
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_02
+  source_columns:
+  - id_02
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_03
+  source_columns:
+  - id_03
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_04
+  source_columns:
+  - id_04
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_05
+  source_columns:
+  - id_05
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_06
+  source_columns:
+  - id_06
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_07
+  source_columns:
+  - id_07
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_08
+  source_columns:
+  - id_08
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_09
+  source_columns:
+  - id_09
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_10
+  source_columns:
+  - id_10
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_11
+  source_columns:
+  - id_11
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_12
+  source_columns:
+  - id_12
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_13
+  source_columns:
+  - id_13
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_14
+  source_columns:
+  - id_14
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_15
+  source_columns:
+  - id_15
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_16
+  source_columns:
+  - id_16
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_17
+  source_columns:
+  - id_17
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_18
+  source_columns:
+  - id_18
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_19
+  source_columns:
+  - id_19
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_20
+  source_columns:
+  - id_20
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_21
+  source_columns:
+  - id_21
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_22
+  source_columns:
+  - id_22
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_23
+  source_columns:
+  - id_23
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_24
+  source_columns:
+  - id_24
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_25
+  source_columns:
+  - id_25
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_26
+  source_columns:
+  - id_26
+  semantic_roles:
+  - anonymized_numeric
+  - unknown
+  feature_kind: raw
+  decision_justification: Masked numerical field; physical meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_27
+  source_columns:
+  - id_27
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_28
+  source_columns:
+  - id_28
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_29
+  source_columns:
+  - id_29
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_30
+  source_columns:
+  - id_30
+  semantic_roles:
+  - nominal_categorical
+  - graph_entity
+  - unknown
+  feature_kind: entity
+  entity_type: os
+  entity_interpretation: OS-like masked identity field; exact semantics unverified.
+  decision_status: proposed
+  decision_justification: Notebook 08 typed-entity proposal; relation utility and scoring availability need validation.
+  transformation_candidate: Evaluate type-specific entity relation and tabular encoding.
+  unknown_value_policy_candidate: Evaluate type-specific unknown fallback.
+  leakage_risk: high
+  required_validation:
+  - semantic_role
+  - prediction_time_availability
+  - point_in_time
+  - hub_and_oov
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_31
+  source_columns:
+  - id_31
+  semantic_roles:
+  - nominal_categorical
+  - graph_entity
+  - unknown
+  feature_kind: entity
+  entity_type: browser
+  entity_interpretation: Browser-like masked identity field; exact semantics unverified.
+  decision_status: proposed
+  decision_justification: Notebook 08 typed-entity proposal; relation utility and scoring availability need validation.
+  transformation_candidate: Evaluate type-specific entity relation and tabular encoding.
+  unknown_value_policy_candidate: Evaluate type-specific unknown fallback.
+  leakage_risk: high
+  required_validation:
+  - semantic_role
+  - prediction_time_availability
+  - point_in_time
+  - hub_and_oov
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_32
+  source_columns:
+  - id_32
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_33
+  source_columns:
+  - id_33
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_34
+  source_columns:
+  - id_34
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_35
+  source_columns:
+  - id_35
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_36
+  source_columns:
+  - id_36
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_37
+  source_columns:
+  - id_37
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: id_38
+  source_columns:
+  - id_38
+  semantic_roles:
+  - nominal_categorical
+  - unknown
+  feature_kind: raw
+  unknown_value_policy_candidate: Evaluate train-only unknown category handling.
+  decision_justification: Masked categorical field; category meaning and scoring availability are unverified.
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: DeviceType
+  source_columns:
+  - DeviceType
+  semantic_roles:
+  - nominal_categorical
+  - graph_entity
+  feature_kind: entity
+  entity_type: devtype
+  entity_interpretation: Device category; not a confirmed physical device ID.
+  decision_status: proposed
+  decision_justification: Notebook 08 typed-entity proposal; relation utility and scoring availability need validation.
+  transformation_candidate: Evaluate type-specific entity relation and tabular encoding.
+  unknown_value_policy_candidate: Evaluate type-specific unknown fallback.
+  leakage_risk: high
+  required_validation:
+  - semantic_role
+  - prediction_time_availability
+  - point_in_time
+  - hub_and_oov
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: DeviceInfo
+  source_columns:
+  - DeviceInfo
+  semantic_roles:
+  - nominal_categorical
+  - graph_entity
+  feature_kind: entity
+  entity_type: device
+  entity_interpretation: Device information string; not a confirmed physical device ID.
+  decision_status: proposed
+  decision_justification: Notebook 08 typed-entity proposal; relation utility and scoring availability need validation.
+  transformation_candidate: Evaluate type-specific entity relation and tabular encoding.
+  unknown_value_policy_candidate: Evaluate type-specific unknown fallback.
+  leakage_risk: high
+  required_validation:
+  - semantic_role
+  - prediction_time_availability
+  - point_in_time
+  - hub_and_oov
+  missing_value_policy_candidate: Evaluate training-fitted missing handling; preserve indicator when useful.
+- name: identity_available
+  source_columns:
+  - identity_available
+  semantic_roles:
+  - discrete_numeric
+  feature_kind: raw
+  decision_status: proposed
+  decision_justification: Ingestion indicator and Notebook 02/09 capture-availability findings.
+  transformation_candidate: Evaluate explicit availability indicator.
+  required_validation:
+  - prediction_time_availability
+  - point_in_time
+  - chronological_ablation
