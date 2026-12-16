@@ -72,6 +72,8 @@ def save_assembled(
         "state_columns": features.states.columns,
         "matrix_sha256": sha256(matrix_path),
         "states_sha256": sha256(states_path),
+        "matrix_file": matrix_path.name,
+        "states_file": states_path.name,
         "matrix_bytes": matrix_path.stat().st_size,
         "estimated_matrix_memory_bytes": features.values.estimated_size(),
         **provenance,
@@ -135,6 +137,34 @@ def assess_features(features: AssembledFeatures) -> dict[str, Any]:
             item for item in correlations if abs(item["pearson"]) >= 0.9
         ],
     }
+
+
+def _write_graph_aliases(
+    output_dir: Path,
+    configs: dict[str, ModelFeatureConfig],
+    schemas: dict[str, dict[str, Any]],
+    assessments: dict[str, Any],
+    agaep_path: Path,
+) -> None:
+    """Reference verified shared graph matrices without duplicate Parquet files."""
+    for variant in ("initial", "expanded"):
+        source_name = f"hgnn_{variant}"
+        alias_name = f"agaep_hgnn_{variant}"
+        if configs[alias_name].candidates != configs[source_name].candidates:
+            raise FeatureAssemblyError("Graph feature configurations differ")
+        schema = {
+            **schemas[source_name],
+            "model": "agaep_hgnn",
+            "configuration": alias_name,
+            "numerical_artifact_sha256": sha256(agaep_path),
+        }
+        schemas[alias_name] = schema
+        assessments[alias_name] = assessments[source_name]
+        (output_dir / f"{alias_name}_schema.json").write_text(
+            json.dumps(schema, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        for suffix in (".parquet", "_states.parquet"):
+            (output_dir / f"{alias_name}{suffix}").unlink(missing_ok=True)
 
 
 def run_training_assembly(root: Path) -> dict[str, Any]:
@@ -216,7 +246,8 @@ def run_training_assembly(root: Path) -> dict[str, Any]:
     }
     schemas: dict[str, Any] = {}
     assessments: dict[str, Any] = {}
-    for model in ("xgboost", "hgnn", "agaep_hgnn"):
+    fitted_models = {}
+    for model in ("xgboost", "hgnn"):
         fitted_path = (
             root / f"artifacts/feature_engineering/numerical/{model}_fitted.json"
         )
@@ -226,6 +257,7 @@ def run_training_assembly(root: Path) -> dict[str, Any]:
             expected_train_sha256=train_hash,
             expected_contract_sha256=contract_hash,
         )
+        fitted_models[model] = fitted_num
         expanded_spec = configs[f"{model}_expanded"]
         prepared = assemble_model_features(
             frame, historical, plan, fitted_num, fitted_cat, expanded_spec
@@ -252,11 +284,21 @@ def run_training_assembly(root: Path) -> dict[str, Any]:
                 {**provenance, "numerical_artifact_sha256": sha256(fitted_path)},
             )
             assessments[spec.name] = assess_features(current)
-    for variant in ("initial", "expanded"):
-        hgnn = pl.read_parquet(output_dir / f"hgnn_{variant}.parquet")
-        agaep = pl.read_parquet(output_dir / f"agaep_hgnn_{variant}.parquet")
-        if not hgnn.equals(agaep):
-            raise FeatureAssemblyError("HGNN and AGAEP-HGNN feature interfaces differ")
+    agaep_path = root / "artifacts/feature_engineering/numerical/agaep_hgnn_fitted.json"
+    agaep_fit = load_fitted_numerical(
+        agaep_path,
+        plan,
+        expected_train_sha256=train_hash,
+        expected_contract_sha256=contract_hash,
+    )
+    hgnn_fit = fitted_models["hgnn"]
+    if (
+        agaep_fit.parameters != hgnn_fit.parameters
+        or agaep_fit.source_columns != hgnn_fit.source_columns
+        or agaep_fit.candidate_names != hgnn_fit.candidate_names
+    ):
+        raise FeatureAssemblyError("HGNN and AGAEP-HGNN fitted interfaces differ")
+    _write_graph_aliases(output_dir, configs, schemas, assessments, agaep_path)
     if sha256(root / "data/splits/train.parquet") != train_hash:
         raise FeatureAssemblyError("Training Parquet changed during assembly")
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
@@ -272,7 +314,28 @@ def run_training_assembly(root: Path) -> dict[str, Any]:
         "schemas": schemas,
         "assessments": assessments,
     }
+    deterministic = {
+        key: value
+        for key, value in report.items()
+        if key not in {"runtime_seconds", "peak_rss_mb"}
+    }
     (output_dir / "assessment.json").write_text(
-        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        json.dumps(deterministic, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
     )
     return report
+
+
+if __name__ == "__main__":
+    from fraud_detection.eda.access import repository_root
+
+    result = run_training_assembly(repository_root(Path.cwd()))
+    print(
+        json.dumps(
+            {
+                key: result[key]
+                for key in ("training_sha256", "runtime_seconds", "peak_rss_mb")
+            },
+            sort_keys=True,
+        )
+    )

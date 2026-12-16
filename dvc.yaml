@@ -30,3 +30,90 @@ stages:
     metrics:
       - data/splits/split_metrics.json:
           cache: false
+  fit_preprocessing:
+    cmd: uv run --locked --group feature-engineering python -m fraud_detection.features.fit_pipeline
+    deps:
+      - pyproject.toml
+      - uv.lock
+      - data/splits/train.parquet
+      - data/splits/split_metrics.json
+      - params.yaml
+      - configs/features/feature_contract.yaml
+      - configs/features/preprocessing.yaml
+      - src/fraud_detection/errors.py
+      - src/fraud_detection/eda/access.py
+      - src/fraud_detection/splitting/pipeline.py
+      - src/fraud_detection/features/inventory.py
+      - src/fraud_detection/features/contracts.py
+      - src/fraud_detection/features/preprocessing.py
+      - src/fraud_detection/features/preprocessing_candidates.py
+      - src/fraud_detection/features/preprocessing_config.py
+      - src/fraud_detection/features/availability.py
+      - src/fraud_detection/features/numerical.py
+      - src/fraud_detection/features/categorical.py
+      - src/fraud_detection/features/fit_pipeline.py
+    outs:
+      - artifacts/feature_engineering/numerical/xgboost_fitted.json
+      - artifacts/feature_engineering/numerical/hgnn_fitted.json
+      - artifacts/feature_engineering/numerical/agaep_hgnn_fitted.json
+      - artifacts/feature_engineering/categorical/fitted_categories.json
+  historical_features:
+    cmd: uv run --locked --group feature-engineering python -m fraud_detection.features.historical_pipeline
+    deps:
+      - pyproject.toml
+      - uv.lock
+      - data/splits/train.parquet
+      - data/splits/split_metrics.json
+      - params.yaml
+      - configs/features/feature_contract.yaml
+      - configs/features/preprocessing.yaml
+      - configs/features/historical.yaml
+      - src/fraud_detection/errors.py
+      - src/fraud_detection/eda/access.py
+      - src/fraud_detection/splitting/pipeline.py
+      - src/fraud_detection/features/inventory.py
+      - src/fraud_detection/features/contracts.py
+      - src/fraud_detection/features/preprocessing.py
+      - src/fraud_detection/features/preprocessing_candidates.py
+      - src/fraud_detection/features/preprocessing_config.py
+      - src/fraud_detection/features/availability.py
+      - src/fraud_detection/features/categorical.py
+      - src/fraud_detection/features/historical.py
+      - src/fraud_detection/features/historical_pipeline.py
+    outs:
+      - artifacts/feature_engineering/historical/historical_features.parquet
+      - artifacts/feature_engineering/historical/historical_metrics.json
+  model_features:
+    cmd: uv run --locked --group feature-engineering python -m fraud_detection.features.assembly_pipeline
+    deps:
+      - pyproject.toml
+      - uv.lock
+      - data/splits/train.parquet
+      - data/splits/split_metrics.json
+      - params.yaml
+      - configs/features/feature_contract.yaml
+      - configs/features/preprocessing.yaml
+      - configs/features/historical.yaml
+      - configs/features/model_features.yaml
+      - artifacts/feature_engineering/numerical/xgboost_fitted.json
+      - artifacts/feature_engineering/numerical/hgnn_fitted.json
+      - artifacts/feature_engineering/numerical/agaep_hgnn_fitted.json
+      - artifacts/feature_engineering/categorical/fitted_categories.json
+      - artifacts/feature_engineering/historical/historical_features.parquet
+      - artifacts/feature_engineering/historical/historical_metrics.json
+      - src/fraud_detection/errors.py
+      - src/fraud_detection/eda/access.py
+      - src/fraud_detection/splitting/pipeline.py
+      - src/fraud_detection/features/inventory.py
+      - src/fraud_detection/features/contracts.py
+      - src/fraud_detection/features/preprocessing.py
+      - src/fraud_detection/features/preprocessing_candidates.py
+      - src/fraud_detection/features/preprocessing_config.py
+      - src/fraud_detection/features/availability.py
+      - src/fraud_detection/features/numerical.py
+      - src/fraud_detection/features/categorical.py
+      - src/fraud_detection/features/historical.py
+      - src/fraud_detection/features/assembly.py
+      - src/fraud_detection/features/assembly_pipeline.py
+    outs:
+      - artifacts/feature_engineering/model_features

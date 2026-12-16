@@ -166,8 +166,8 @@ Place the five original IEEE-CIS CSV files in `data/raw/` without editing them. 
 
 ```bash
 uv sync --group dev --group ingestion
-dvc repro
-dvc repro  # skips the stage when inputs and code are unchanged
+dvc repro -s ingest
+dvc repro -s ingest  # skips when inputs and code are unchanged
 dvc status
 uv run pytest
 uv run ruff check .
@@ -182,11 +182,25 @@ DVC uses `reflink,hardlink,copy` cache types. Reflinks or hardlinks may reduce p
 
 ## Phase 3 temporal splits
 
-`dvc repro` also produces `data/splits/{train,validation,test}.parquet` and `data/splits/split_metrics.json` from the labelled merged train artifact. See [temporal split method and leakage policy](docs/phase_3_temporal_splitting.md). The unlabelled Kaggle test file is outside this stage.
+`dvc repro -s temporal_split` produces `data/splits/{train,validation,test}.parquet` and `data/splits/split_metrics.json` from the labelled merged train artifact. See [temporal split method and leakage policy](docs/phase_3_temporal_splitting.md). The unlabelled Kaggle test file is outside this stage.
 
 ## Phase 3B notebook analysis
 
 The Phase 3B EDA notebooks are [01_data_profiling.ipynb](notebooks/eda/01_data_profiling.ipynb), [02_missingness_analysis.ipynb](notebooks/eda/02_missingness_analysis.ipynb), [03_univariate_analysis.ipynb](notebooks/eda/03_univariate_analysis.ipynb), [04_bivariate_analysis.ipynb](notebooks/eda/04_bivariate_analysis.ipynb), [05_multivariate_analysis.ipynb](notebooks/eda/05_multivariate_analysis.ipynb), [06_statistical_analysis.ipynb](notebooks/eda/06_statistical_analysis.ipynb), [07_temporal_analysis.ipynb](notebooks/eda/07_temporal_analysis.ipynb), [08_entity_analysis.ipynb](notebooks/eda/08_entity_analysis.ipynb), [09_population_and_drift.ipynb](notebooks/eda/09_population_and_drift.ipynb) and [10_eda_summary.ipynb](notebooks/eda/10_eda_summary.ipynb). Notebooks 01–08 use training only; Notebook 09 uses validation for predefined population checks; Notebook 10 reads prior reports. Phase 3B analysis is complete. Findings, execution instructions and model risk notes are in [Phase 3B EDA](docs/phase_3b_eda.md). Notebook dependencies are isolated in the `eda` uv group; interactive EDA is outside mandatory DVC reproduction.
+
+## Phase 4 feature pipeline
+
+With the verified chronological training split and its manifest present, install the locked CPU feature group and reproduce only the three feature stages:
+
+```bash
+uv sync --locked --group feature-engineering
+dvc repro -s fit_preprocessing
+dvc repro -s historical_features
+dvc repro -s model_features
+dvc status
+```
+
+The stages fit numerical/category parameters on training only, compute strictly prior historical features, then assemble proposed XGBoost, HGNN and AGAEP-HGNN matrices. DVC tracks artifact hashes and dependency lineage; notebooks are optional explanations. On restricted macOS setups, set `DVC_SITE_CACHE_DIR` to a writable temporary directory before DVC commands. No DVC remote is configured. See the [Phase 4 architecture and DVC lineage](docs/phase_4a_preprocessing_architecture.md).
 
 ## Development Roadmap
 
@@ -202,7 +216,7 @@ Training and inference dependencies are maintained separately to minimize deploy
 
 ## Current Status
 
-Phase 3A/3B and Phase 4A–4C are implemented. Phase 4 preprocessing remains experimental: feature availability, historical state, model training, validation and production approval are pending. See the [Phase 4 architecture](docs/phase_4a_preprocessing_architecture.md).
+Phase 3A/3B and Phase 4A–4F are implemented. Feature preparation remains experimental: serving availability, model training, validation and production approval are pending. See the [Phase 4 architecture](docs/phase_4a_preprocessing_architecture.md).
 
 Implementation status, actual evaluation results and deployment instructions will be updated as each phase is completed.
 

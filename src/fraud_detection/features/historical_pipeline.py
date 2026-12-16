@@ -84,7 +84,31 @@ def run_training_historical(root: Path, output_dir: Path) -> dict[str, Any]:
             if name != "TransactionID"
         },
     }
+    deterministic = {
+        key: value
+        for key, value in report.items()
+        if key not in {"runtime_seconds", "peak_rss_mb"}
+    }
     (target / "historical_metrics.json").write_text(
-        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        json.dumps(deterministic, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
     )
     return report
+
+
+if __name__ == "__main__":
+    from fraud_detection.eda.access import repository_root
+
+    result = run_training_historical(
+        repository_root(Path.cwd()),
+        Path("artifacts/feature_engineering/historical"),
+    )
+    print(
+        json.dumps(
+            {
+                key: result[key]
+                for key in ("training_sha256", "runtime_seconds", "peak_rss_mb")
+            },
+            sort_keys=True,
+        )
+    )
