@@ -1,0 +1,8 @@
+# Phase 5B fixed comparison protocol; no tuning or threshold selection.
+version: 1
+status: baseline_experiment
+num_boost_round: 500
+early_stopping_rounds: 40
+early_stopping_metric: aucpr
+classification_threshold: 0.5
+recall_fpr_limit: 0.01

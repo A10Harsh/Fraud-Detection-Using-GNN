@@ -119,7 +119,7 @@ Pin compatible dependency versions. Avoid unnecessary infrastructure.
 
 ## 7. Development Roadmap
 
-The approved 18 phases remain sequential. Phase 3A delivered chronological splitting; Phase 3B delivered ten EDA/statistical notebooks. Phase 4A established conditional feature contracts; Phase 4B/4C implemented numerical/categorical preprocessing, Phase 4D point-in-time history, Phase 4E proposed model-specific matrices, and Phase 4F reproducible DVC feature stages. A focused, approved CI increment now checks pull requests and branch pushes using synthetic data; later Phase 18 containerization, security and deployment work remains pending. No production features or models are approved.
+The approved 18 phases remain sequential. Phase 3A delivered chronological splitting; Phase 3B delivered ten EDA/statistical notebooks. Phase 4A–4F delivered conditional feature contracts, transforms, point-in-time history, proposed model matrices and reproducible DVC stages. A focused CI increment checks pull requests and branch pushes using synthetic data. Phase 5A established CPU XGBoost contracts; Phase 5B completed fixed eight-feature unweighted and class-weighted chronological baselines. Optimization, expanded features, graph models and later Phase 18 work remain pending. No production features, thresholds or models are approved.
 
 | Phase | Deliverable | Scope |
 |---:|---|---|

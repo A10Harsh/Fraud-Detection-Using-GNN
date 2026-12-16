@@ -73,10 +73,10 @@ After implementation:
 
 - Use Python and uv for dependency management.
 - Follow Ruff formatting and linting rules.
-- Use type hints and meaningful identifiers.
-- Keep functions focused and reusable.
-- Use docstrings for public modules, classes and functions.
-- Avoid unnecessary abstractions.
+- Use type hints and descriptive variable and function names.
+- Keep execution flow explicit, functions focused and conditions shallow.
+- Use meaningful docstrings and comments for non-obvious decisions; explain mathematics and machine learning concepts in notebooks.
+- Prefer readable functions over clever syntax, unnecessary classes or excessive helpers; apply KISS, DRY, SOLID and YAGNI pragmatically.
 - Prefer simple modules and composition; use classes for real state or lifecycle needs.
 - Apply separation of concerns and dependency inversion at external boundaries when they simplify change or testing; avoid speculative services, repositories, factories and base classes.
 - Use domain or SAP-inspired names only when they clarify the fraud domain.
@@ -85,7 +85,7 @@ After implementation:
 - Use pathlib for filesystem operations.
 - Use centralized configuration and structured logging.
 - Avoid hardcoded paths, secrets and model parameters.
-- Provide actionable error messages.
+- Maintain production-level validation, actionable errors and tests.
 
 ## 5. Project Structure
 

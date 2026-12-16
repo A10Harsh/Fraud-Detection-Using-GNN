@@ -42,6 +42,7 @@ class TrainedXGBoost:
     booster: xgb.Booster
     runtime_seconds: float
     scale_pos_weight: float | None
+    evaluation_history: dict[str, dict[str, list[float]]]
 
 
 _PARAM_KEYS = {
@@ -233,20 +234,24 @@ def train_xgboost(
     weight = training_scale_pos_weight(labels) if class_weighted else None
     if weight is not None:
         params["scale_pos_weight"] = weight
-    evals = []
+    evals = [(training, "train")]
     if validation is not None:
         valid, valid_labels = validation
         evals.append((make_dmatrix(valid, spec, plan, valid_labels), "validation"))
+    evaluation_history: dict[str, dict[str, list[float]]] = {}
     started = time.perf_counter()
     booster = xgb.train(
         params,
         training,
         num_boost_round=config.num_boost_round,
         evals=evals,
+        evals_result=evaluation_history,
         early_stopping_rounds=config.early_stopping_rounds,
         verbose_eval=False,
     )
-    return TrainedXGBoost(booster, time.perf_counter() - started, weight)
+    return TrainedXGBoost(
+        booster, time.perf_counter() - started, weight, evaluation_history
+    )
 
 
 def predict_proba(
@@ -372,10 +377,9 @@ def log_training_run(
                 "seed": config.seed,
                 "num_boost_round": config.num_boost_round,
                 "class_weighted": result.scale_pos_weight is not None,
+                "scale_pos_weight": result.scale_pos_weight or 1.0,
             }
         )
-        if result.scale_pos_weight is not None:
-            mlflow.log_param("scale_pos_weight", result.scale_pos_weight)
         mlflow.log_metrics(
             {**metrics, "training_runtime_seconds": result.runtime_seconds}
         )

@@ -160,6 +160,16 @@ def test_class_weight_and_cpu_training_roundtrip(tmp_path: Path) -> None:
         validation=(features, labels),
     )
     assert len(predict_proba(stopped.booster, features, spec, PLAN)) == len(labels)
+    assert set(stopped.evaluation_history) == {"train", "validation"}
+    assert stopped.booster.best_iteration < len(
+        stopped.evaluation_history["validation"]["logloss"]
+    )
+    stopped_path = tmp_path / "stopped.json"
+    save_model(stopped.booster, stopped_path)
+    np.testing.assert_array_equal(
+        predict_proba(stopped.booster, features, spec, PLAN),
+        predict_proba(load_model(stopped_path, spec, PLAN), features, spec, PLAN),
+    )
 
 
 def test_artifact_provenance_and_local_mlflow(tmp_path: Path) -> None:

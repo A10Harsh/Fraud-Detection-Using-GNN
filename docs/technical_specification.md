@@ -30,6 +30,8 @@ Check node indices, duplicate edges, reverse-edge consistency, degrees, connecti
 
 Train the proposed eight- and ten-feature matrices on local Mac M2 CPU with `device=cpu`, `tree_method=hist` and binary logistic objective. Preserve native numerical missingness and `c` categorical metadata; validate schema, provenance and alignment before training. Compare unweighted and training-only class-weighted fits, then run controlled Optuna optimization during Phase 5 using chronological validation and MLflow. Initial settings and trial budget are provisional. Phase 9 calibrates probabilities, selects thresholds and compares candidates on consistent periods; document compute cost and feature-availability differences.
 
+Phase 5B used only the eight-feature baseline with natural 413,378-row training and later 88,581-row validation splits. Both CPU runs used identical provisional parameters, native validation `aucpr` early stopping, best-iteration prediction and a fixed 0.5 reporting threshold. Scikit-learn AP is the primary reported metric and differs from XGBoost's native AUCPR. Validation AP was 0.3771 unweighted and 0.3555 class-weighted, against 0.03434 prevalence; class weighting raised fixed-threshold recall and false positives. These are offline results, not a selection or production approval. See the [baseline notebook](../notebooks/modeling/02_xgboost_baseline.ipynb).
+
 ## 5. HGNN architecture
 
 | Initial parameter | Value |
