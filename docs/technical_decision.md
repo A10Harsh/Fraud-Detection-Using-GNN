@@ -40,9 +40,7 @@ Changes affecting model families, evaluation integrity, major architecture or op
 
 OPEN → PROPOSED → EVALUATED → APPROVED → IMPLEMENTED
 
-Use REJECTED for unsuitable alternatives.
-
-Administrative and routine engineering decisions may be approved directly after the required checks. Model-related decisions require evidence appropriate to their impact.
+Use REJECTED for unsuitable alternatives. Administrative and routine engineering decisions may be approved directly after the required checks. Model-related decisions require evidence appropriate to their impact.
 
 ## 5. Decision Register
 
@@ -82,8 +80,10 @@ Administrative and routine engineering decisions may be approved directly after 
 - Phase 5C evidence: Replayed train-only historical state into the later validation split and matched the two replayed training fields to the DVC artifact. With the unchanged Phase 5B protocol, the ten-feature unweighted model reached validation AP 0.38966, +0.01256 (+3.33%) over the eight-feature baseline, while its train–validation AP gap widened to 0.22931. Weighted expanded AP was 0.35735, +0.00190 over weighted baseline. Removing `txn_velocity_prior` reduced expanded unweighted AP by 0.00228; removing `card1_reuse_prior` reduced it by 0.00201. These same-period ablations are exploratory, do not establish causal importance or eliminate overfitting/temporal drift, and do not approve features, thresholds or a champion. All 15 model risks remain open.
 - Phase 5D evidence: Three expanding training-only folds refitted numerical/category parameters and reused hash-verified strictly prior history. A seed-42 CPU Optuna TPE/median-pruner study attempted 30 trials (15 complete, 15 pruned, 0 failed) using mean fold AP; trial 16 led at 0.43783 ± 0.01402. The fixed median-best-round rule chose 500 rounds, with two folds at the cap. Frozen full-train refitting gave original validation AP 0.38032, below Phase 5C expanded unweighted AP 0.38966 despite a smaller AP gap (0.17223 versus 0.22931). Pilot resumption repeated three parameter sets, limiting distinct search coverage. No validation-driven retuning, threshold/calibration change, champion selection, production approval or closure of the 15 model risks occurred.
 - Phase 5E evidence: Recomputed frozen predictions and fixed-0.5 metrics for eight retained XGBoost candidates on hash-matched chronological splits. Phase 5C expanded unweighted leads experimental validation AP at 0.38966; Phase 5D optimized scores 0.38032. Four complete-timestamp validation windows show declining AP and AP/prevalence lift for both; this is exploratory, not an independent test or Phase 11 stress test. All MLflow and local model hashes agree. Seed-42 sampler recreation repeated trial pairs (2,5), (3,6), (4,7), leaving 27 distinct sets; two selected-trial folds hit the 500-round cap. No new tuning, calibration, threshold choice, production champion or closure of the 15 open risks. See [Phase 5E comparison](phase_5e_xgboost_comparison.md).
+- Phase 5F decision: Add three downstream DVC stages for leakage-controlled validation replay, fixed Phase 5C expanded-unweighted training and deterministic evaluation/manifests; keep run IDs, runtime and memory in ignored MLflow sidecars. The reproduced model hash and validation AP match Phase 5C. Future runs log Git status and actual dependency versions; historical Phase 5D omissions remain recorded, not backfilled. Phase 5E window AP/lift degradation strengthens the existing open population-drift/temporal-generalization risk, without proving its cause or closing any of the 15 risks. CPU CI checks imports and synthetic model/DVC contracts only. No production approval, champion, calibration or threshold change. See [Phase 5F DVC guide](phase_5f_xgboost_dvc.md).
 - CI Stage 1 decision: Run one Linux AMD64 CPU GitHub Actions job for pull requests and `main`/`feature/**` pushes. Use Python 3.11, locked development/ingestion/EDA/feature dependencies and a uv cache; require Ruff and the full synthetic-compatible Pytest suite, including DVC reproduction checks with a writable temporary site cache. Defer coverage tooling, full-data reproduction, security gates, training and deployment to approved increments; all 15 model risks remain open.
 - Status: OPEN.
+
 ### TD-03 — Graph Schema
 
 - Phase: 6.

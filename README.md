@@ -220,6 +220,8 @@ Phase 5D adds approved Optuna 5 to the locked CPU group. After `uv sync --locked
 
 Phase 5E verifies the eight frozen XGBoost runs and artifact checksums without retraining. Run `uv run --no-sync python -m fraud_detection.models.comparative`; ignored comparison outputs feed the [Phase 5E notebook](notebooks/modeling/05_xgboost_comparative_evaluation.ipynb) and [comparison notes](docs/phase_5e_xgboost_comparison.md). The ten-feature unweighted model leads experimental validation AP at 0.38966; temporal diagnostics and all 15 model risks remain open.
 
+Phase 5F adds three DVC stages for frozen validation features, fixed ten-feature CPU training and deterministic evaluation. Run `dvc repro xgboost_benchmark_evaluate` after locked CPU setup; the [Phase 5F guide](docs/phase_5f_xgboost_dvc.md) lists outputs, MLflow access and limitations. Reproduced validation AP is 0.38966; Phase 5 is complete as an offline benchmark, with all 15 model risks open.
+
 The approved 18 phases and their scope are maintained in the [project overview](docs/project_overview.md). Engineering workflow and review triggers are in [AGENTS.md](AGENTS.md).
 
 ## Computational Strategy

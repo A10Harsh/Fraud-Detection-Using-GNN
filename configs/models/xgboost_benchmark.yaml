@@ -1,0 +1,6 @@
+# Phase 5F fixed offline benchmark; retains Phase 5C methodology.
+version: 1
+status: offline_experimental_benchmark
+configuration: xgboost_expanded
+reference_run_id: b51309ae8b704a7d8cf3f4de914da0c2
+reference_validation_ap: 0.3896598104690921
