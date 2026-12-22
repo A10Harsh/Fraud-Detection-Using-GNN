@@ -214,6 +214,8 @@ Phase 5A adds a CPU-only XGBoost environment and synthetic training interface. I
 
 Phase 5B reproduced the three affected train-only DVC feature stages: all 23 feature hashes and the training Parquet SHA-256 stayed unchanged. To rerun the fixed eight-feature baselines after the DVC stages are current, use `uv run --no-sync python -m fraud_detection.models.training` in the locked CPU and EDA environment. The run reads only chronological train and validation, then writes [ignored local models and MLflow evidence](models/) plus ROC, PR and learning curves. The [baseline notebook](notebooks/modeling/02_xgboost_baseline.ipynb) explains the actual results. Validation AP was 0.3771 unweighted and 0.3555 class-weighted; these are offline experimental results, with no threshold or champion selected.
 
+Phase 5C compares the proposed ten-feature XGBoost matrix with those baselines and removes each historical feature in turn. With current DVC artifacts and local Phase 5B evidence, run `uv run --no-sync python -m fraud_detection.models.ablation`; results and MLflow artifacts stay under ignored `models/`. The [ablation notebook](notebooks/modeling/03_xgboost_feature_ablation.ipynb) reports validation AP 0.38966 for expanded unweighted and 0.35735 for expanded weighted. The train–validation gap remains open, and no feature or model is production approved.
+
 The approved 18 phases and their scope are maintained in the [project overview](docs/project_overview.md). Engineering workflow and review triggers are in [AGENTS.md](AGENTS.md).
 
 ## Computational Strategy

@@ -123,10 +123,10 @@ def load_xgboost_config(path: Path) -> XGBoostConfig:
 def _expected_types(
     spec: ModelFeatureConfig, plan: PreprocessingPlan
 ) -> tuple[str, ...]:
-    if spec.model != "xgboost" or spec.name not in {
-        "xgboost_baseline",
-        "xgboost_expanded",
-    }:
+    allowed = {"xgboost_baseline", "xgboost_expanded"}
+    historical = tuple(plan.models["xgboost"]["historical"])
+    allowed.update(f"xgboost_without_{name}" for name in historical)
+    if spec.model != "xgboost" or spec.name not in allowed:
         raise XGBoostTrainingError(
             "Only proposed XGBoost feature variants are permitted"
         )
@@ -137,8 +137,11 @@ def _expected_types(
     proposed = plan.models["xgboost"]
     expected = tuple(proposed["numerical"] + proposed["categorical"])
     if spec.name == "xgboost_expanded":
-        expected += tuple(proposed["historical"])
-    if spec.candidates != expected or len(expected) not in {8, 10}:
+        expected += historical
+    elif spec.name.startswith("xgboost_without_"):
+        removed = spec.name.removeprefix("xgboost_without_")
+        expected += tuple(name for name in historical if name != removed)
+    if spec.candidates != expected or len(expected) not in {8, 9, 10}:
         raise XGBoostTrainingError("XGBoost candidate order differs from proposal")
     categorical = set(proposed["categorical"])
     return tuple("c" if name in categorical else "q" for name in spec.candidates)

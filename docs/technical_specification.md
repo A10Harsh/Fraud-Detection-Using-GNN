@@ -32,6 +32,8 @@ Train the proposed eight- and ten-feature matrices on local Mac M2 CPU with `dev
 
 Phase 5B used only the eight-feature baseline with natural 413,378-row training and later 88,581-row validation splits. Both CPU runs used identical provisional parameters, native validation `aucpr` early stopping, best-iteration prediction and a fixed 0.5 reporting threshold. Scikit-learn AP is the primary reported metric and differs from XGBoost's native AUCPR. Validation AP was 0.3771 unweighted and 0.3555 class-weighted, against 0.03434 prevalence; class weighting raised fixed-threshold recall and false positives. These are offline results, not a selection or production approval. See the [baseline notebook](../notebooks/modeling/02_xgboost_baseline.ipynb).
 
+Phase 5C reused that protocol and replayed strictly prior train-derived history into validation. Ten-feature validation AP was 0.38966 unweighted and 0.35735 weighted; removing velocity or card reuse from the unweighted model yielded 0.38738 or 0.38765. The unweighted expansion improved AP over the eight-feature baseline while widening the train–validation gap. See the [ablation notebook](../notebooks/modeling/03_xgboost_feature_ablation.ipynb); these offline comparisons do not authorize feature or model promotion.
+
 ## 5. HGNN architecture
 
 | Initial parameter | Value |

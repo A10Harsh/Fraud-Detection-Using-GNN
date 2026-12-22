@@ -1,0 +1,17 @@
+# Phase 5 chronological-validation challenger; offline experiment only.
+version: 1
+status: provisional_offline
+seed: 42
+num_boost_round: 500
+early_stopping_rounds: 40
+params:
+  objective: binary:logistic
+  tree_method: hist
+  device: cpu
+  eval_metric: aucpr
+  max_depth: 3
+  eta: 0.1
+  min_child_weight: 1.0
+  subsample: 1.0
+  colsample_bytree: 0.8
+  nthread: 2
