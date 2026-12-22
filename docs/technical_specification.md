@@ -34,6 +34,8 @@ Phase 5B used only the eight-feature baseline with natural 413,378-row training 
 
 Phase 5C reused that protocol and replayed strictly prior train-derived history into validation. Ten-feature validation AP was 0.38966 unweighted and 0.35735 weighted; removing velocity or card reuse from the unweighted model yielded 0.38738 or 0.38765. The unweighted expansion improved AP over the eight-feature baseline while widening the train–validation gap. See the [ablation notebook](../notebooks/modeling/03_xgboost_feature_ablation.ipynb); these offline comparisons do not authorize feature or model promotion.
 
+Phase 5D used three complete-timestamp expanding folds within original training, with each fold's numerical and categorical fits isolated to its training prefix. Thirty sequential Optuna trials optimized mean fold AP; the selected trial reached 0.43783 ± 0.01402. A predeclared median fold-best rule fixed 500 rounds before original validation, where AP was 0.38032, below the Phase 5C expanded unweighted result. See the [optimization notebook](../notebooks/modeling/04_xgboost_optimization.ipynb). This search is exploratory; final acceptance, calibration and thresholds remain pending.
+
 ## 5. HGNN architecture
 
 | Initial parameter | Value |

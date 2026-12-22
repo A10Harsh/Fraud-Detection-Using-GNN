@@ -221,6 +221,7 @@ def train_xgboost(
     config: XGBoostConfig,
     *,
     class_weighted: bool = False,
+    positive_weight_fraction: float | None = None,
     validation: tuple[AssembledFeatures, np.ndarray | list[int]] | None = None,
 ) -> TrainedXGBoost:
     """Train a provisional CPU booster, with optional future validation stopping."""
@@ -234,7 +235,23 @@ def train_xgboost(
         )
     training = make_dmatrix(train, spec, plan, labels)
     params = {**config.params, "seed": config.seed}
+    if positive_weight_fraction is not None and (
+        class_weighted
+        or not math.isfinite(positive_weight_fraction)
+        or not 0 <= positive_weight_fraction <= 1
+    ):
+        raise XGBoostTrainingError(
+            "Positive weight fraction must be in [0, 1] "
+            "and separate from class_weighted"
+        )
     weight = training_scale_pos_weight(labels) if class_weighted else None
+    if positive_weight_fraction is not None:
+        ratio = training_scale_pos_weight(labels)
+        weight = (
+            1 + positive_weight_fraction * (ratio - 1)
+            if positive_weight_fraction > 0
+            else None
+        )
     if weight is not None:
         params["scale_pos_weight"] = weight
     evals = [(training, "train")]

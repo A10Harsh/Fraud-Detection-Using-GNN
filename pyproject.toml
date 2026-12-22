@@ -33,6 +33,7 @@ xgboost-cpu = [
     "sqlalchemy>=2,<3",
     "alembic>=1,<2",
     "sqlparse>=0.5,<1",
+    "optuna>=5,<6",
 ]
 inference = []
 
