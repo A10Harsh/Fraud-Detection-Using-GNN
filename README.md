@@ -210,6 +210,18 @@ Run the same gates locally with `uv sync --locked --group ingestion --group eda 
 
 ## Development Roadmap
 
+Phase 5A adds a CPU-only XGBoost environment and synthetic training interface. Install it with `uv sync --locked --group ingestion --group eda --group feature-engineering --group xgboost-cpu`; this excludes Torch, PyG and CUDA. The [training config](configs/models/xgboost.yaml) is provisional, and the [environment notebook](notebooks/modeling/01_xgboost_environment.ipynb) explains the synthetic smoke check. Phase 5B below provides the first full-data baseline; Phase 5D records the completed Optuna search. Local MLflow SQLite databases and artifacts must stay under ignored `models/` or another external directory.
+
+Phase 5B reproduced the three affected train-only DVC feature stages: all 23 feature hashes and the training Parquet SHA-256 stayed unchanged. To rerun the fixed eight-feature baselines after the DVC stages are current, use `uv run --no-sync python -m fraud_detection.models.training` in the locked CPU and EDA environment. The run reads only chronological train and validation, then writes [ignored local models and MLflow evidence](models/) plus ROC, PR and learning curves. The [baseline notebook](notebooks/modeling/02_xgboost_baseline.ipynb) explains the actual results. Validation AP was 0.3771 unweighted and 0.3555 class-weighted; these are offline experimental results, with no threshold or champion selected.
+
+Phase 5C compares the proposed ten-feature XGBoost matrix with those baselines and removes each historical feature in turn. With current DVC artifacts and local Phase 5B evidence, run `uv run --no-sync python -m fraud_detection.models.ablation`; results and MLflow artifacts stay under ignored `models/`. The [ablation notebook](notebooks/modeling/03_xgboost_feature_ablation.ipynb) reports validation AP 0.38966 for expanded unweighted and 0.35735 for expanded weighted. The train–validation gap remains open, and no feature or model is production approved.
+
+Phase 5D adds approved Optuna 5 to the locked CPU group. After `uv sync --locked --group ingestion --group eda --group feature-engineering --group xgboost-cpu`, run `uv run --no-sync python -m fraud_detection.models.optimization` to resume the ignored SQLite study and MLflow parent run. The [optimization notebook](notebooks/modeling/04_xgboost_optimization.ipynb) explains three training-only temporal folds, the 30-trial search and actual results. The selected trial scored 0.38032 AP on original validation, below the Phase 5C expanded unweighted run; no production selection or threshold change occurred.
+
+Phase 5E verifies the eight frozen XGBoost runs and artifact checksums without retraining. Run `uv run --no-sync python -m fraud_detection.models.comparative`; ignored comparison outputs feed the [Phase 5E notebook](notebooks/modeling/05_xgboost_comparative_evaluation.ipynb) and [comparison notes](docs/phase_5e_xgboost_comparison.md). The ten-feature unweighted model leads experimental validation AP at 0.38966; temporal diagnostics and all 15 model risks remain open.
+
+Phase 5F adds three DVC stages for frozen validation features, fixed ten-feature CPU training and deterministic evaluation. Run `dvc repro xgboost_benchmark_evaluate` after locked CPU setup; the [Phase 5F guide](docs/phase_5f_xgboost_dvc.md) lists outputs, MLflow access and limitations. Reproduced validation AP is 0.38966; Phase 5 is complete as an offline benchmark, with all 15 model risks open.
+
 The approved 18 phases and their scope are maintained in the [project overview](docs/project_overview.md). Engineering workflow and review triggers are in [AGENTS.md](AGENTS.md).
 
 ## Computational Strategy

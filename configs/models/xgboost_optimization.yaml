@@ -1,0 +1,20 @@
+# Phase 5D offline CPU search; validation is reserved for post-search assessment.
+version: 1
+status: offline_optimization
+seed: 42
+fold_count: 3
+pilot_trials: 5
+total_trials: 30
+num_boost_round: 500
+early_stopping_rounds: 40
+final_round_rule: median_fold_best_iteration_plus_one
+search_space:
+  max_depth: [2, 6]
+  learning_rate: [0.01, 0.2]
+  min_child_weight: [1.0, 50.0]
+  subsample: [0.6, 1.0]
+  colsample_bytree: [0.6, 1.0]
+  gamma: [0.0, 5.0]
+  reg_alpha: [0.00001, 10.0]
+  reg_lambda: [0.01, 100.0]
+  positive_weight_fraction: [0.0, 1.0]

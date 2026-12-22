@@ -126,7 +126,7 @@ Measure training duration and peak CPU/GPU memory; model size and loading time; 
 | Calibration | Brier score and ECE after labels mature |
 | Operational | Latency, throughput, errors, resources |
 
-Use Evidently where suitable and custom graph metrics. Unsupervised drift alone is not evidence of performance degradation. Set warning/critical thresholds using development evidence.
+Use Evidently where suitable and custom graph metrics. Phase 5E found declining AP and AP/prevalence lift across four chronological validation windows, adding model-performance evidence to the open temporal-generalization risk; the slices are exploratory, not independent stress tests. Unsupervised drift alone is not evidence of performance degradation. Set warning/critical thresholds using development evidence.
 
 ## 14. Governance, promotion and rollback
 

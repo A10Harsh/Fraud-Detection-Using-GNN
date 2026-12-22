@@ -37,7 +37,7 @@ def _hash(path: Path) -> str:
 
 def test_repository_feature_stage_dependencies() -> None:
     stages = yaml.safe_load((ROOT / "dvc.yaml").read_text())["stages"]
-    assert list(stages)[-3:] == [
+    assert list(stages)[2:5] == [
         "fit_preprocessing",
         "historical_features",
         "model_features",

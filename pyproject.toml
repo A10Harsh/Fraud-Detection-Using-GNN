@@ -27,6 +27,14 @@ eda = [
     "networkx>=3,<4",
 ]
 training = ["xgboost>=2,<4", "torch>=2.4,<3", "torch-geometric>=2.6,<3"]
+xgboost-cpu = [
+    "xgboost>=2,<4",
+    "mlflow-skinny>=3,<4",
+    "sqlalchemy>=2,<3",
+    "alembic>=1,<2",
+    "sqlparse>=0.5,<1",
+    "optuna>=5,<6",
+]
 inference = []
 
 [tool.hatch.build.targets.wheel]

@@ -37,7 +37,7 @@ jobs:
         run: uv python install 3.11
 
       - name: Install locked CPU test dependencies
-        run: uv sync --locked --group ingestion --group eda --group feature-engineering
+        run: uv sync --locked --group ingestion --group eda --group feature-engineering --group xgboost-cpu
 
       - name: Ruff lint
         run: uv run --no-sync ruff check .
@@ -45,7 +45,10 @@ jobs:
       - name: Ruff format
         run: uv run --no-sync ruff format --check .
 
-      - name: Unit, leakage and synthetic DVC tests
+      - name: CPU XGBoost and Optuna compatibility
+        run: uv run --no-sync python -c "import xgboost, optuna; print(xgboost.__version__, optuna.__version__)"
+
+      - name: Unit, model, leakage and synthetic DVC tests
         env:
           DVC_SITE_CACHE_DIR: ${{ runner.temp }}/dvc-site-cache
         run: uv run --no-sync pytest -q

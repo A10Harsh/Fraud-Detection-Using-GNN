@@ -1,0 +1,7 @@
+# Phase 5C controlled removal of each proposed historical candidate.
+version: 1
+status: offline_experiment
+reference: xgboost_expanded
+removed_features:
+  - txn_velocity_prior
+  - card1_reuse_prior
