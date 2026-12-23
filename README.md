@@ -2,100 +2,11 @@
 
 A production-oriented financial fraud detection project combining machine learning, heterogeneous graph neural networks, adversarial robustness, Model Risk Management and MLOps.
 
-## Overview
+Phases 1–5 are complete as an offline experimental system using the IEEE-CIS dataset. XGBoost is implemented; HGNN and AGAEP-HGNN (Attention-Guided Adaptive Edge Perturbation) remain planned. Phase 6 is heterogeneous graph construction.
 
-Traditional tabular fraud detection models primarily evaluate individual transaction features. Graph-based models can additionally learn relationships between transactions, cards, devices, addresses and email domains.
+The [project overview](docs/project_overview.md) owns the architecture, stack and approved 18-phase roadmap. The [validation policy](docs/project_validation_policy.md) owns evaluation and promotion gates. No feature, threshold or model is approved for production, and all 15 model risks remain open.
 
-This project extends a previous academic fraud detection system into a reproducible and scalable machine learning application.
-
-The objective is to evaluate whether graph learning and adversarial training provide meaningful improvements over a strong tabular benchmark.
-
-## Key Objectives
-
-- Financial fraud detection under severe class imbalance.
-- Heterogeneous graph representation learning.
-- Controlled adversarial robustness training.
-- Leakage-controlled temporal evaluation.
-- Model explainability and risk assessment.
-- Reproducible MLOps pipelines.
-- Transaction scoring and investigation.
-- Monitoring and optimized containerized deployment.
-
-## Dataset
-
-The project uses the IEEE-CIS Fraud Detection dataset.
-
-| Parameter | Details |
-|---|---|
-| Transactions | Approximately 590,540 |
-| Fraud prevalence | Approximately 3.5% |
-| Target | isFraud |
-| Data sources | Transaction and identity datasets |
-| Problem | Imbalanced binary classification |
-
-Dataset: https://www.kaggle.com/competitions/ieee-fraud-detection/data
-
-Dataset files are not distributed through this repository.
-
-## Models
-
-| Model | Purpose |
-|---|---|
-| XGBoost | Tabular benchmark |
-| HGNN | Heterogeneous graph benchmark |
-| AGAEP-HGNN | Adversarially trained graph model |
-
-AGAEP stands for Attention-Guided Adaptive Edge Perturbation.
-
-Model selection will consider predictive performance, robustness, calibration, explainability and computational efficiency.
-
-## Planned System Architecture
-
-```text
-Transaction and Identity Data
-             |
-     Validation and Processing
-             |
-    Temporal Feature Engineering
-             |
-      +------+------+
-      |             |
-   XGBoost     Heterogeneous Graph
-                    |
-                  HGNN
-                    |
-               AGAEP-HGNN
-      |             |
-      +------+------+
-             |
-     Evaluation and Validation
-             |
-        Model Registry
-             |
-       Prediction API
-             |
-   Investigation Dashboard
-             |
-          Monitoring
-```
-
-## Technology Stack
-
-| Component | Technology |
-|---|---|
-| Data processing | Polars, NumPy, PyArrow |
-| Data validation | Pandera |
-| Machine learning | XGBoost, Scikit-learn |
-| Graph learning | PyTorch, PyTorch Geometric |
-| Optimization | Optuna |
-| Explainability | SHAP, graph explainers |
-| MLOps | DVC, MLflow |
-| Databases | PostgreSQL, Neo4j |
-| API | FastAPI |
-| Dashboard | Streamlit, Plotly, Pyvis |
-| Monitoring | Evidently, custom metrics |
-| Deployment | Docker, GitHub Actions |
-| Development | uv, Pytest, Ruff |
+Dataset files are not distributed here. Obtain the originals from the [IEEE-CIS competition](https://www.kaggle.com/competitions/ieee-fraud-detection/data); preserve raw files unchanged.
 
 ## Project Documentation
 
@@ -105,36 +16,6 @@ Transaction and Identity Data
 | [Technical Specification](docs/technical_specification.md) | Models and technical architecture |
 | [Technical Decisions](docs/technical_decision.md) | Implementation decisions |
 | [Model Validation Policy](docs/project_validation_policy.md) | Risk management and validation controls |
-
-## Model Evaluation
-
-The planned evaluation framework includes:
-
-- Average Precision and ROC-AUC.
-- Precision, recall, F1-score and false-positive rate.
-- Probability calibration.
-- Temporal backtesting.
-- Controlled robustness experiments.
-- Feature and graph explainability.
-- Computational efficiency.
-- Population and segment-level performance.
-
-Accuracy is not the primary evaluation metric because the dataset is highly imbalanced.
-
-## Model Risk Management
-
-The project incorporates:
-
-- Conceptual soundness assessment.
-- Data and graph leakage prevention.
-- Training stability and reproducibility.
-- Model validation and stress testing.
-- Explainability and segment analysis.
-- Champion/challenger evaluation.
-- Controlled model promotion.
-- Drift detection and revalidation.
-
-These are project-level technical controls and do not constitute regulatory certification.
 
 ## Development Setup
 
@@ -147,7 +28,7 @@ Prerequisites:
 Install development dependencies:
 
 ```bash
-uv sync --group dev
+uv sync --locked --group dev --group ingestion --group eda --group feature-engineering --group xgboost-cpu
 ```
 
 Run tests and code quality checks:
@@ -158,7 +39,7 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
-Additional setup instructions will be added as data processing, training and serving components are implemented.
+This installs the CPU test and XGBoost environment without the separate Torch/PyG training group. Use the locked environment for the commands below; notebook execution is optional. Local MLflow SQLite databases and artifacts belong under ignored `models/` or an external directory.
 
 ## Phase 2 data ingestion
 
@@ -204,41 +85,30 @@ The stages fit numerical/category parameters on training only, compute strictly 
 
 ## Continuous integration
 
-[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests and pushes to `main` or `feature/**`. One Ubuntu AMD64 CPU job installs Python 3.11 and the locked development, ingestion, EDA and feature groups with uv cache reuse; it runs Ruff lint/format and all Pytest tests, including schema, leakage and synthetic DVC checks. The runner uses a writable temporary DVC site cache. No IEEE-CIS data, DVC remote, GPU or training dependency group is needed.
+[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests and pushes to `main` or `feature/**`. One Ubuntu AMD64 CPU job installs Python 3.11 and the locked development, ingestion, EDA, feature and `xgboost-cpu` groups with uv cache reuse; it runs Ruff lint/format and all Pytest tests, including schema, leakage and synthetic DVC checks. The runner uses a writable temporary DVC site cache. The job also checks XGBoost and Optuna imports. No IEEE-CIS data, DVC remote, GPU or Torch/PyG training group is needed.
 
-Run the same gates locally with `uv sync --locked --group ingestion --group eda --group feature-engineering`, `uv run --no-sync ruff check .`, `uv run --no-sync ruff format --check .` and `uv run --no-sync pytest -q`. Local macOS and CI Linux use the same lockfile but platform-specific wheels. Pytest prints test counts; line coverage reporting awaits an approved coverage dependency. Full-data DVC reproduction, model checks, security checks and deployment automation remain later increments.
+Run the same gates locally with `uv sync --locked --group ingestion --group eda --group feature-engineering --group xgboost-cpu`, `uv run --no-sync ruff check .`, `uv run --no-sync ruff format --check .` and `uv run --no-sync pytest -q`. Local macOS and CI Linux use the same lockfile but platform-specific wheels. Pytest prints test counts; line coverage reporting awaits an approved coverage dependency. Full-data DVC reproduction, security checks and deployment automation remain outside CI.
 
-## Development Roadmap
+## Phase 5 XGBoost benchmark
 
-Phase 5A adds a CPU-only XGBoost environment and synthetic training interface. Install it with `uv sync --locked --group ingestion --group eda --group feature-engineering --group xgboost-cpu`; this excludes Torch, PyG and CUDA. The [training config](configs/models/xgboost.yaml) is provisional, and the [environment notebook](notebooks/modeling/01_xgboost_environment.ipynb) explains the synthetic smoke check. Phase 5B below provides the first full-data baseline; Phase 5D records the completed Optuna search. Local MLflow SQLite databases and artifacts must stay under ignored `models/` or another external directory.
+The [Phase 5E comparison](docs/phase_5e_xgboost_comparison.md) owns the eight-candidate results and limitations. The [Phase 5F guide](docs/phase_5f_xgboost_dvc.md) owns benchmark reproduction, MLflow access and frozen artifact evidence. The reproduced ten-feature unweighted model has validation AP **0.38966**; this is an experimental reference, not a production champion. Calibration, threshold selection, independent internal-test evaluation and graph comparison remain pending.
 
-Phase 5B reproduced the three affected train-only DVC feature stages: all 23 feature hashes and the training Parquet SHA-256 stayed unchanged. To rerun the fixed eight-feature baselines after the DVC stages are current, use `uv run --no-sync python -m fraud_detection.models.training` in the locked CPU and EDA environment. The run reads only chronological train and validation, then writes [ignored local models and MLflow evidence](models/) plus ROC, PR and learning curves. The [baseline notebook](notebooks/modeling/02_xgboost_baseline.ipynb) explains the actual results. Validation AP was 0.3771 unweighted and 0.3555 class-weighted; these are offline experimental results, with no threshold or champion selected.
+| Phase | Optional experiment command | Educational notebook |
+|---|---|---|
+| 5A: synthetic CPU interface | See notebook | [Environment](notebooks/modeling/01_xgboost_environment.ipynb) |
+| 5B: eight-feature baselines | `uv run --no-sync python -m fraud_detection.models.training` | [Baseline](notebooks/modeling/02_xgboost_baseline.ipynb) |
+| 5C: ten-feature expansion and ablations | `uv run --no-sync python -m fraud_detection.models.ablation` | [Ablation](notebooks/modeling/03_xgboost_feature_ablation.ipynb) |
+| 5D: training-only temporal Optuna search | `uv run --no-sync python -m fraud_detection.models.optimization` | [Optimization](notebooks/modeling/04_xgboost_optimization.ipynb) |
+| 5E: frozen comparison, without retraining | `uv run --no-sync python -m fraud_detection.models.comparative` | [Comparison](notebooks/modeling/05_xgboost_comparative_evaluation.ipynb) |
+| 5F: fixed benchmark DVC pipeline | `uv run --no-sync dvc repro xgboost_benchmark_evaluate` | [Reproduction guide](docs/phase_5f_xgboost_dvc.md) |
 
-Phase 5C compares the proposed ten-feature XGBoost matrix with those baselines and removes each historical feature in turn. With current DVC artifacts and local Phase 5B evidence, run `uv run --no-sync python -m fraud_detection.models.ablation`; results and MLflow artifacts stay under ignored `models/`. The [ablation notebook](notebooks/modeling/03_xgboost_feature_ablation.ipynb) reports validation AP 0.38966 for expanded unweighted and 0.35735 for expanded weighted. The train–validation gap remains open, and no feature or model is production approved.
+These commands require the locked CPU environment and their prior phase artifacts. Training and optimization commands create or resume experiments; they are not routine cleanup checks. Keep the internal test split reserved for final evaluation. Phase 5D's sampler-resumption duplicates and missing historical metadata remain documented in the comparison guide.
 
-Phase 5D adds approved Optuna 5 to the locked CPU group. After `uv sync --locked --group ingestion --group eda --group feature-engineering --group xgboost-cpu`, run `uv run --no-sync python -m fraud_detection.models.optimization` to resume the ignored SQLite study and MLflow parent run. The [optimization notebook](notebooks/modeling/04_xgboost_optimization.ipynb) explains three training-only temporal folds, the 30-trial search and actual results. The selected trial scored 0.38032 AP on original validation, below the Phase 5C expanded unweighted run; no production selection or threshold change occurred.
+## Current status and maintenance
 
-Phase 5E verifies the eight frozen XGBoost runs and artifact checksums without retraining. Run `uv run --no-sync python -m fraud_detection.models.comparative`; ignored comparison outputs feed the [Phase 5E notebook](notebooks/modeling/05_xgboost_comparative_evaluation.ipynb) and [comparison notes](docs/phase_5e_xgboost_comparison.md). The ten-feature unweighted model leads experimental validation AP at 0.38966; temporal diagnostics and all 15 model risks remain open.
+Use the [project overview](docs/project_overview.md#7-development-roadmap) for current phase progress and [AGENTS.md](AGENTS.md) for engineering workflow. Phase documents and executed notebooks preserve evidence from their named stage; earlier statements about pending work must be read in that historical context.
 
-Phase 5F adds three DVC stages for frozen validation features, fixed ten-feature CPU training and deterministic evaluation. Run `dvc repro xgboost_benchmark_evaluate` after locked CPU setup; the [Phase 5F guide](docs/phase_5f_xgboost_dvc.md) lists outputs, MLflow access and limitations. Reproduced validation AP is 0.38966; Phase 5 is complete as an offline benchmark, with all 15 model risks open.
-
-The approved 18 phases and their scope are maintained in the [project overview](docs/project_overview.md). Engineering workflow and review triggers are in [AGENTS.md](AGENTS.md).
-
-## Computational Strategy
-
-Local development uses lightweight environments and small-scale model tests.
-
-Computationally intensive graph training can run on compatible remote GPUs.
-
-Training and inference dependencies are maintained separately to minimize deployment overhead and container image size.
-
-## Current Status
-
-Phase 3A/3B and Phase 4A–4F are implemented. Feature preparation remains experimental: serving availability, model training, validation and production approval are pending. See the [Phase 4 architecture](docs/phase_4a_preprocessing_architecture.md).
-
-Implementation status, actual evaluation results and deployment instructions will be updated as each phase is completed.
-
-No performance targets should be interpreted as achieved experimental results.
+The [pre-Phase 6 audit](docs/pre_phase_6_audit.md) records cleanup, regression checks and deferred concerns. Full graph training will use a compatible remote GPU environment; no graph implementation or deployment is included in this cleanup.
 
 ## Intended Use
 

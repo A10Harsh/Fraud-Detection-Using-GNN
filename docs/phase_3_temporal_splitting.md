@@ -29,7 +29,7 @@ The stage requires the original typed ID, time, label and identity indicator col
 
 ```bash
 uv sync --group dev --group ingestion
-dvc repro
+dvc repro -s temporal_split
 dvc status
 dvc repro -f --single-item temporal_split
 uv run pytest
