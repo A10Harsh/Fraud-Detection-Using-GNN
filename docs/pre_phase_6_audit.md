@@ -23,7 +23,7 @@ Physical line counts include blank lines and docstrings. Function spans use Pyth
 | File | Before | After |
 |---|---:|---:|
 | `README.md` | 247 | 117 |
-| `docs/pre_phase_6_audit.md` | 0 | 81 |
+| `docs/pre_phase_6_audit.md` | 0 | 104 |
 | `docs/phase_3_temporal_splitting.md` | 40 | 40 |
 | `docs/phase_4a_preprocessing_architecture.md` | 94 | 96 |
 | `docs/project_overview.md` | 183 | 183 |
@@ -53,9 +53,9 @@ All 20 notebooks have section headings, sequential saved execution counts and no
 
 Configuration review covered YAML contracts, `pyproject.toml`, DVC stages, MLflow boundaries and CPU GitHub Actions. The locked CPU group remains separate from Torch/PyG training. Existing seeds, schemas, native category types, temporal restrictions and platform-compatible dependency declarations are unchanged. No Apple Silicon dependency change was needed; this audit does not add cross-platform execution evidence.
 
-## Verification
+## Initial cleanup verification
 
-The shell could not find `uv`; checks used the existing `.venv` executables (Python 3.11.14, Ruff 0.17.7) without installing or changing dependencies.
+During the initial cleanup, the shell could not find `uv`; checks used the existing `.venv` executables (Python 3.11.14, Ruff 0.17.7) without installing or changing dependencies.
 
 - Baseline: 165 tests passed; configured Ruff lint/format and pre-commit passed; DVC reported up to date.
 - Focused preprocessing/assembly suite: 22 tests passed before adding two frequency regression cases.
@@ -66,16 +66,39 @@ The shell could not find `uv`; checks used the existing `.venv` executables (Pyt
 - All 70 internal Markdown links/anchors resolve; all 20 notebooks pass nbformat schema validation. No notebook execution was needed.
 - All 69 captured hashes of feature/benchmark artifacts, notebooks, feature/model YAML, DVC declarations/lock and uv lock remain unchanged. Frozen benchmark predictions on all 88,581 saved validation rows are exactly equal before/after, including ordered feature names/types. This verifies the retained benchmark, not a new training run or every historical model.
 - No held-out internal-test analysis or model retraining was performed. The existing notebook Git stash is retained.
-- Code/test commit: `b125313` (`refactor: simplify categorical and numerical preprocessing`). Documentation is committed separately; use `git log -2 --oneline` on this branch for both references.
+- Code/test commit: `b125313` (`refactor: simplify categorical and numerical preprocessing`). Documentation commit: `0aa6f56`.
 
-## DVC and reproducibility boundary
+## Final reproducibility verification — 2026-12-23
 
-The final DVC status correctly identifies changed source dependencies in `fit_preprocessing`, `historical_features`, `model_features` and all three XGBoost benchmark stages. It reports no changed outputs. DVC pipeline declarations and lockfile remain untouched; the old lock is evidence of the previous source revision, not a reproduction claim for this cleanup.
+The user authorized reproduction of the six source-invalidated stages, including the deterministic benchmark required by the dependency chain. Initial cleanup left their source hashes stale while preserving all output hashes; this follow-up closes that limitation.
 
-Synthetic DVC tests exercise deterministic forced reproduction, no-op runs and selective invalidation. Full-data stage reproduction was deliberately not run: it would advance historical provenance and eventually retrain an already frozen benchmark. Existing artifact hashes and frozen-model predictions are checked separately. Refresh the production lock only through a deliberate, verified reproduction; do not manually mark changed code as reproduced.
+The existing `.venv/bin/uv` is version 0.13.15 on Apple Silicon. `uv sync --locked --offline --dry-run --inexact --group dev --group ingestion --group eda --group feature-engineering --group xgboost-cpu` checked 190 packages and reported **no changes**. No dependencies or configurations were installed or modified. Commands used the existing environment with `UV_NO_SYNC=1`, offline mode and a writable temporary uv/DVC cache.
+
+To defer lock refresh until verification, declared outputs were first unprotected with DVC (breaking cache hardlinks), then the exact six `dvc.yaml` commands were executed in dependency order. Each stage's output SHA-256 values were compared with the preserved baseline before proceeding; `dvc.lock` stayed byte-identical throughout execution. Only after all artifact, prediction and metric checks passed did `dvc commit --force` record these six verified stages. No ingestion, temporal splitting or Optuna study was run.
+
+| Reproduced stage | Deterministic files checked | Result |
+|---|---:|---|
+| `fit_preprocessing` | 4 fitted-parameter JSON files | Byte-identical |
+| `historical_features` | 2 history/metrics files | Byte-identical |
+| `model_features` | 16 matrices, schemas, sidecars and assessment files | Byte-identical |
+| `xgboost_validation_features` | 2 validation matrix/schema files | Byte-identical |
+| `xgboost_benchmark_train` | 2 model/training-record files | Byte-identical |
+| `xgboost_benchmark_evaluate` | 2 metrics/manifest files | Byte-identical |
+
+All **28 regenerated files** match exactly, including feature order, dtypes, categorical declarations, preprocessing values, training record and evaluation metrics. All 69 previously captured preservation hashes matched before the authorized lock refresh. All **88,581 regenerated validation predictions** equal the saved pre-refactor array exactly; prediction-array SHA-256 is `c78f03f03b89e2c93ae4cdafbf17e3016c9e1fae550be5c31d7ed76d105c857a`.
+
+The regenerated model SHA-256 remains `9637b9095ed27030c26b22c291e642a229e48d63644cfa12b72a7a6cd46f287a`, with best iteration 288 and 289 prediction rounds. Training AP remains 0.6189660046165506; validation AP 0.3896598104690921 and ROC-AUC 0.8540644447612659. Every other saved training/validation metric, including confusion matrices, matches exactly. No unexpected deterministic differences required acceptance.
+
+Expected volatile provenance is separate: MLflow run `4a33e8bee8314360b53e93f45e736f6c` records source commit `0aa6f56039e8c2ee7b05faee7e29e8e4359a0b67`, clean working tree, 16.96 s training runtime and 636.59 MB peak process RSS. The ignored latest-run sidecar advances to this run; historical experiment records and notebook outputs are retained. Runtime/memory and run ID are not deterministic benchmark outputs.
+
+The refreshed lock changes only eight source dependency hash/size entries across the six stages. Semantic comparison confirms unchanged commands, parameters, output hashes and upstream stage records. DVC-generated trailing whitespace was removed after confirming identical parsed YAML. A subsequent `dvc repro --single-item` targeting all six stages skipped every stage, and `dvc status` reported **Data and pipelines are up to date**.
+
+Final checks: **167 Pytest tests passed**, with the existing MLflow/SQLAlchemy deprecation warning; Ruff lint/format, pre-commit and `git diff --check` passed. All 70 internal documentation links/anchors resolve, and all 13 Markdown documents remain below 250 lines. The five previously reviewed advisory complexity findings are unchanged. The existing Git stash object is unchanged. No held-out internal-test transaction data was opened; only chronological train/validation artifacts supplied reproduction inputs.
+
+Only `dvc.lock` and this audit are changed by final verification. No model configuration, feature definition, validation threshold, notebook, source code or dependency lock changed.
 
 ## Remaining risks and readiness
 
 All 15 model risks remain open. Validation-used early stopping, temporal performance decline, one local CPU environment, unverified serving availability, masked semantics, sampler resumption duplicates and missing historical Phase 5D metadata remain documented. Calibration, thresholds, independent internal-test evaluation and promotion belong to later phases.
 
-The repository is ready to plan Phase 6 against the existing conditional feature contracts and frozen benchmark. Graph schema, time-available neighborhoods, unknown entities and hub policy still need their Phase 6 decisions and tests. This cleanup does not approve production use. The remaining DVC source invalidation must be carried explicitly until intentional reproduction.
+The repository is ready to plan Phase 6 against the existing conditional feature contracts and frozen benchmark. Graph schema, time-available neighborhoods, unknown entities and hub policy still need their Phase 6 decisions and tests. This cleanup does not approve production use. The DVC source invalidation is now resolved through verified reproduction; Phase 6 remains unstarted.
