@@ -14,7 +14,7 @@ Entity nodes are proposed to use learnable embeddings $E_t\in\mathbb R^{M_t\time
 
 ## 3. Heterogeneous graph contract
 
-Use PyTorch Geometric `HeteroData`. The proposed schema has 15 node types: `txn`; `card1`–`card6`; `addr1`, `addr2`; `p_email`, `r_email`; `device`, `devtype`; `os`, `browser`. Forward and reverse edges such as `("txn", "has_card1", "card1")` and `("card1", "rev_has_card1", "txn")` imply 28 directed relation types. Validate the final schema from data; do not invent a 29th relation to match the prior project's inconsistent count.
+Use PyTorch Geometric `HeteroData`. The [Phase 6A contract](phase_6a_graph_architecture.md) validates 15 proposed node types: `txn`; `card1`–`card6`; `addr1`, `addr2`; `p_email`, `r_email`; `device`, `devtype`; `os`, `browser`. Forward and reverse edges such as `("txn", "has_card1", "card1")` and `("card1", "rev_has_card1", "txn")` imply 28 directed relation types. Validate actual graph counts from data; do not invent a 29th relation to match the prior project's inconsistent count.
 
 | Tensor/interface | Contract |
 |---|---|
