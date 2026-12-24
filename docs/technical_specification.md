@@ -24,7 +24,7 @@ Use PyTorch Geometric `HeteroData`. The [Phase 6A contract](phase_6a_graph_archi
 | Transaction labels | $N_{txn}$ |
 | Heterogeneous inputs | `x_dict`, `edge_index_dict` |
 
-Check node indices, duplicate edges, reverse-edge consistency, degrees, connectivity and isolated nodes. Use point-in-time graph snapshots or equivalent temporal sampling so future transactions or relationships cannot affect historical predictions. Shared categories do not establish a person or fraud ring. Define unknown-entity and missing-context behavior.
+Check node indices, duplicate edges and reverse-edge consistency; [Phase 6D diagnostics](phase_6d_graph_analytics.md) report training-only degrees, connectivity, isolates, hubs and retrospective lift. Use point-in-time graph snapshots or equivalent temporal sampling so future transactions or relationships cannot affect historical predictions. Shared categories do not establish a person or fraud ring. Define unknown-entity and missing-context behavior.
 
 ## 4. XGBoost benchmark
 
