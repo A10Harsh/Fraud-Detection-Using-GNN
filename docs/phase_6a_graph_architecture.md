@@ -2,6 +2,8 @@
 
 Phase 6A defines and validates an **offline experimental contract**. It does not fit a vocabulary, assign node indices, create edges, build `HeteroData`, run graph EDA or train a graph model. The [Phase 4 feature contracts](phase_4a_feature_contracts.md) still control source eligibility; no graph source or vector is approved for production.
 
+The executed [architecture notebook](../notebooks/graph/01_graph_architecture.ipynb) explains the mathematics, feature rationale, synthetic diagrams and validator behavior without reading transaction data.
+
 ## Typed schema
 
 [`architecture.yaml`](../configs/graph/architecture.yaml) declares 14 independent entity namespaces. The `txn` type brings the total to **15 node types**. Each entity type has `("txn", "has_<type>", "<type>")` and `("<type>", "rev_has_<type>", "txn")`, giving **28 directed relation types**. These string triples match PyTorch Geometric `HeteroData` edge keys; no PyG dependency is needed to validate the contract on CPU.
