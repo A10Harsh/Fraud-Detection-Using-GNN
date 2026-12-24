@@ -89,7 +89,7 @@ Use REJECTED for unsuitable alternatives. Administrative and routine engineering
 - Phase 6A decision: Validate `txn` plus 14 typed entity namespaces and 28 directed relation triples against Phase 4 contracts and ingestion types; the prior report's 29-relation claim has no matching 15-node/14-entity schema. See [Phase 6A contract](phase_6a_graph_architecture.md).
 - Entity policy: Fit independent sorted-token, zero-based vocabularies from training only; skip missing and unseen edges separately, preserving their distinct diagnostic states. This is a contract, not a fitted graph or production fallback.
 - Temporal policy: Per-seed, strictly earlier raw-offset context at every message-passing hop; tied rows are batch-before-update. Exclude labels and direct time/ID inputs. No hub pruning or sampling threshold is selected.
-- Evidence/status: Phase 6A synthetic contract tests and [Phase 6B train-only indices](phase_6b_node_construction.md) verify typed vocabularies and feature alignment; edges, graph statistics and embedding/training choices remain OPEN. All 15 model risks remain open.
+- Phase 6C decision/evidence: Build deterministic typed forward arrays, derive exact reverse tensors, and share one [structural PyG topology](phase_6c_edge_assembly.md) between six- and ten-feature views. Record raw edge offsets but prohibit using the full graph for historical message passing. Causal sampling, graph EDA and embedding/training choices remain OPEN; all 15 model risks remain open.
 
 ### TD-04 — Temporal Splitting and Graph Availability
 

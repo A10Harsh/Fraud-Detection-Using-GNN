@@ -1,7 +1,7 @@
 schema: '2.0'
 stages:
   ingest:
-    cmd: uv run --group ingestion python -m fraud_detection.ingestion.pipeline
+    cmd: uv run --group ingestion python -m fraud_detection.ingestion.pipeline 
       --params params.yaml
     deps:
     - path: data/raw
@@ -92,7 +92,7 @@ stages:
       md5: 46a18e78b5a32f1a9bab84559870c23b
       size: 11249115
   fit_preprocessing:
-    cmd: uv run --locked --group feature-engineering python -m
+    cmd: uv run --locked --group feature-engineering python -m 
       fraud_detection.features.fit_pipeline
     deps:
     - path: configs/features/feature_contract.yaml
@@ -189,7 +189,7 @@ stages:
       md5: f0265eb8f4ecc0db335f3ace52127f9c
       size: 1410
   historical_features:
-    cmd: uv run --locked --group feature-engineering python -m
+    cmd: uv run --locked --group feature-engineering python -m 
       fraud_detection.features.historical_pipeline
     deps:
     - path: configs/features/feature_contract.yaml
@@ -282,7 +282,7 @@ stages:
       md5: 52fad91e6c8626e409e37f5e7367a188
       size: 3043
   model_features:
-    cmd: uv run --locked --group feature-engineering python -m
+    cmd: uv run --locked --group feature-engineering python -m 
       fraud_detection.features.assembly_pipeline
     deps:
     - path: artifacts/feature_engineering/categorical/fitted_categories.json
@@ -408,7 +408,7 @@ stages:
       size: 14891041
       nfiles: 16
   xgboost_validation_features:
-    cmd: uv run --locked --no-sync python -m
+    cmd: uv run --locked --no-sync python -m 
       fraud_detection.models.benchmark_pipeline validation
     deps:
     - path: artifacts/feature_engineering/categorical/fitted_categories.json
@@ -527,7 +527,7 @@ stages:
       md5: 55548423ee121b5121b0dcd5f15ead9e
       size: 1186
   xgboost_benchmark_train:
-    cmd: uv run --locked --no-sync python -m
+    cmd: uv run --locked --no-sync python -m 
       fraud_detection.models.benchmark_pipeline train
     deps:
     - path: artifacts/feature_engineering/categorical/fitted_categories.json
@@ -658,7 +658,7 @@ stages:
       md5: 9c4780267f9cbd73264e72979e772c49
       size: 1560
   xgboost_benchmark_evaluate:
-    cmd: uv run --locked --no-sync python -m
+    cmd: uv run --locked --no-sync python -m 
       fraud_detection.models.benchmark_pipeline evaluate
     deps:
     - path: artifacts/feature_engineering/categorical/fitted_categories.json
@@ -843,9 +843,9 @@ stages:
       nfiles: 14
     - path: src/fraud_detection/graph
       hash: md5
-      md5: ed4778ff3a0220820538676810d7304d.dir
-      size: 22117
-      nfiles: 4
+      md5: f0da5946a2cf9772bdfc8fc976bb6b72.dir
+      size: 41631
+      nfiles: 7
     - path: src/fraud_detection/ingestion/schema.py
       hash: md5
       md5: 2bc791f01e313150c351758d7ec10fe9
