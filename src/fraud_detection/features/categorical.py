@@ -152,22 +152,13 @@ def _state(token: str | None, counts: dict[str, int], indices: dict[str, int]) -
     return RARE if token in counts else UNKNOWN
 
 
-def transform_categorical(
-    frame: pl.DataFrame,
+def _output_spec(
     fitted: FittedCategorical,
     plan: PreprocessingPlan,
-    *,
     strategy: str,
-    model: str | None = None,
-) -> CategoricalOutput:
-    """Apply frozen native, frequency, index or HGNN indicator mappings."""
-    if fitted.manifest["config_sha256"] != _config_hash(
-        plan
-    ) or fitted.source_columns != tuple(plan.categorical["sources"]):
-        raise CategoricalPreprocessingError(
-            "Fitted categorical mapping does not match plan"
-        )
-    _check_frame(frame, fitted.source_columns)
+    model: str | None,
+) -> tuple[list[str], list[str], tuple[str, ...]]:
+    """Resolve allowed strategy/model pairs and their ordered output schema."""
     if strategy == "native":
         if model != "xgboost":
             raise CategoricalPreprocessingError(
@@ -197,6 +188,55 @@ def transform_categorical(
         types = ("q",)
     else:
         raise CategoricalPreprocessingError(f"Unknown categorical strategy: {strategy}")
+    return selected, names, types
+
+
+def _frequency_values(
+    tokens: list[str | None],
+    codes: list[int],
+    fitted: FittedCategorical,
+    source: str,
+    plan: PreprocessingPlan,
+) -> pl.Series:
+    """Use frozen support, pooling rare categories but keeping unseen support zero."""
+    counts = fitted.counts[source]
+    indices = fitted.frequent_indices[source]
+    rare_count = sum(count for token, count in counts.items() if token not in indices)
+    frequencies = []
+    for token, code in zip(tokens, codes, strict=True):
+        if code == MISSING:
+            count = fitted.missing_counts[source]
+        elif code == UNKNOWN:
+            count = 0
+        elif code == RARE:
+            count = rare_count
+        else:
+            count = counts[token]
+        frequencies.append(count)
+    if plan.categorical["frequency"]["normalized"]:
+        output = [count / fitted.training_rows for count in frequencies]
+    else:
+        output = [float(count) for count in frequencies]
+    return pl.Series(output, dtype=pl.Float64)
+
+
+def transform_categorical(
+    frame: pl.DataFrame,
+    fitted: FittedCategorical,
+    plan: PreprocessingPlan,
+    *,
+    strategy: str,
+    model: str | None = None,
+) -> CategoricalOutput:
+    """Apply frozen native, frequency, index or HGNN indicator mappings."""
+    if fitted.manifest["config_sha256"] != _config_hash(
+        plan
+    ) or fitted.source_columns != tuple(plan.categorical["sources"]):
+        raise CategoricalPreprocessingError(
+            "Fitted categorical mapping does not match plan"
+        )
+    _check_frame(frame, fitted.source_columns)
+    selected, names, types = _output_spec(fitted, plan, strategy, model)
     values: dict[str, pl.Series] = {}
     states: dict[str, pl.Series] = {}
     for source, name in zip(selected, names, strict=True):
@@ -207,24 +247,7 @@ def transform_categorical(
         codes = [_state(token, counts, indices) for token in tokens]
         states[f"{source}__state"] = pl.Series(codes, dtype=pl.Int32)
         if strategy == "frequency":
-            rare_count = sum(
-                count for token, count in counts.items() if token not in indices
-            )
-            frequencies = [
-                fitted.missing_counts[source]
-                if code == MISSING
-                else 0
-                if code == UNKNOWN
-                else rare_count
-                if code == RARE
-                else counts[token]
-                for token, code in zip(tokens, codes, strict=True)
-            ]
-            if plan.categorical["frequency"]["normalized"]:
-                output = [count / fitted.training_rows for count in frequencies]
-            else:
-                output = [float(count) for count in frequencies]
-            values[name] = pl.Series(output, dtype=pl.Float64)
+            values[name] = _frequency_values(tokens, codes, fitted, source, plan)
         elif strategy == "hgnn_sixth":
             target = normalize_category(
                 plan.categorical["models"][model]["positive_category"], "string"

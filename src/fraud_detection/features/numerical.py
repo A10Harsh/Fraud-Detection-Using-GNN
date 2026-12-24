@@ -88,6 +88,26 @@ def _log_values(values: np.ndarray, source: str) -> np.ndarray:
     return np.log1p(values)
 
 
+def _prepare_column(
+    frame: pl.DataFrame,
+    source: str,
+    candidate: str,
+    plan: PreprocessingPlan,
+    config: dict[str, Any],
+) -> tuple[np.ndarray, np.ndarray]:
+    """Share domain checks and pre-imputation missingness between fit and transform."""
+    values, missing = _column(
+        frame, source, nonfinite_policy=plan.numerical["nonfinite_policy"]
+    )
+    if plan.candidates[candidate].missing_policy == "reject_unexpected" and np.any(
+        missing
+    ):
+        raise NumericalPreprocessingError(f"{source} has unexpected missing values")
+    if source in config["log_sources"]:
+        values = _log_values(values, source)
+    return values, missing
+
+
 def fit_numerical(
     frame: pl.DataFrame,
     plan: PreprocessingPlan,
@@ -105,15 +125,7 @@ def fit_numerical(
     _check_frame(frame, sources)
     params: dict[str, dict[str, float | int | bool | None]] = {}
     for candidate, source in zip(config["candidates"], sources, strict=True):
-        values, missing = _column(
-            frame, source, nonfinite_policy=plan.numerical["nonfinite_policy"]
-        )
-        if plan.candidates[candidate].missing_policy == "reject_unexpected" and np.any(
-            missing
-        ):
-            raise NumericalPreprocessingError(f"{source} has unexpected missing values")
-        if source in config["log_sources"]:
-            values = _log_values(values, source)
+        values, missing = _prepare_column(frame, source, candidate, plan, config)
         observed = values[~missing]
         all_missing = observed.size == 0
         if all_missing and plan.numerical["all_missing_policy"] == "reject":
@@ -216,15 +228,7 @@ def transform_numerical(
     for candidate, source in zip(
         fitted.candidate_names, fitted.source_columns, strict=True
     ):
-        values, missing = _column(
-            frame, source, nonfinite_policy=plan.numerical["nonfinite_policy"]
-        )
-        if plan.candidates[candidate].missing_policy == "reject_unexpected" and np.any(
-            missing
-        ):
-            raise NumericalPreprocessingError(f"{source} has unexpected missing values")
-        if source in config["log_sources"]:
-            values = _log_values(values, source)
+        values, missing = _prepare_column(frame, source, candidate, plan, config)
         params = fitted.parameters[source]
         median = params["median"]
         if median is not None:

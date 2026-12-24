@@ -162,10 +162,10 @@ Use REJECTED for unsuitable alternatives. Administrative and routine engineering
 ### TD-11 — XGBoost Benchmark
 
 - Phases: 5, 9, 11.
-- Define feature configuration, imbalance handling and search space.
-- Use comparable temporal splits and transparent computational budgets.
-- Evidence: Reproducible benchmark experiments.
-- Status: OPEN.
+- Implemented: Frozen 8/10-feature CPU experiments, train-only class weighting, temporal Optuna search and DVC/MLflow benchmark provenance; historical decisions remain in TD-02.
+- Evidence: [Frozen comparison](phase_5e_xgboost_comparison.md) and [reproduction](phase_5f_xgboost_dvc.md).
+- Remaining: Calibration, threshold selection, repeated-seed confirmation and production acceptance in later phases.
+- Status: IMPLEMENTED for the offline Phase 5 benchmark; later acceptance remains OPEN.
 
 ### TD-12 — Unseen Entities and Inference
 

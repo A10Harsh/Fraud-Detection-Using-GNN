@@ -285,3 +285,24 @@ def test_configuration_rejects_leakage_and_policy_changes() -> None:
     config["categorical"]["models"]["hgnn"]["nonpositive_policy"] = "index_as_float"
     with pytest.raises(PreprocessingPlanError, match="sixth dimension"):
         validate_preprocessing_plan(config, DEFINITIONS)
+
+
+@pytest.mark.parametrize("normalized", [False, True])
+def test_frequency_pools_multiple_rare_categories_without_refitting(
+    normalized: bool,
+) -> None:
+    plan = plan_with(minimum=3, normalized=normalized)
+    frame = pl.concat([training_frame(), training_frame().head(2)]).with_columns(
+        pl.Series("ProductCD", ["C", "C", "C", "R", "S", "S", None, None])
+    )
+    learned = fit(frame, plan)
+    held_out = frame.with_columns(
+        pl.Series("ProductCD", ["R", "S", "new", None, "C", "C", "C", "C"])
+    )
+    result = transform_categorical(held_out, learned, plan, strategy="frequency")
+    divisor = 8 if normalized else 1
+    assert result.values["ProductCD__frequency"].to_list() == pytest.approx(
+        [value / divisor for value in [3, 3, 0, 2, 3, 3, 3, 3]]
+    )
+    assert result.states["ProductCD__state"].to_list() == [2, 2, 1, 0, 3, 3, 3, 3]
+    assert learned.counts["ProductCD"] == {"s:C": 3, "s:R": 1, "s:S": 2}
