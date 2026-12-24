@@ -15,7 +15,7 @@ Validate schemas, types, identifiers, missing/duplicate/invalid values, join and
 | Temporal leakage | Chronological train-validation-test split |
 | Preprocessing leakage | Train-only fitting |
 | Feature leakage | Point-in-time computation |
-| Graph leakage | No future nodes or edges in historical predictions; time-available validation/test graphs |
+| Graph leakage | Seed-specific causal context at every message-passing hop; no same-time or future neighbor influence; time-available validation/test graphs |
 | Label leakage | Labels only for authorized training/evaluation objectives |
 | Evaluation leakage | No final-test model selection |
 | Threshold leakage | Select thresholds on validation data |

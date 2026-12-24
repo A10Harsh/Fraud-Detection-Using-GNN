@@ -10,11 +10,11 @@ Use IEEE-CIS transaction and identity data. Join on `TransactionID` while preser
 
 The current **conditional offline proposal** has six scalar HGNN transaction inputs: `log1p(TransactionAmt)`, `identity_available`, robust-scaled `C1`, `D1` and `V13`, and the binary `ProductCD=C` indicator. This is not a claim about the prior project's exact six features or an approved production vector. For sampled transaction nodes: $X_{txn}\in\mathbb R^{N_{txn}\times6}$. Phase 4B implemented the five numerical components; Phase 4C implemented the provisional categorical indicator and an explicit missing/rare/unseen state sidecar. Evaluate transaction velocity, historical transaction frequency/amount statistics, entity reuse and historical graph statistics separately under strict point-in-time controls. Track initial and expanded dimensions separately; no direct cyclical time input is currently approved.
 
-Entity nodes are proposed to use learnable embeddings $E_t\in\mathbb R^{M_t\times d_t}$, where $M_t$ is vocabulary size and $d_t$ embedding dimension. Phase 4A–4C established source contracts and training-fitted numerical/categorical experimental transforms. The categorical index mappings are not final graph vocabularies or embeddings. Phase 4D implemented offline historical state; graph construction, production scoring availability, final feature selection and production approval remain pending. See the [Phase 4 architecture](phase_4a_preprocessing_architecture.md) and [decision register](technical_decision.md).
+Entity nodes are proposed to use learnable embeddings $E_t\in\mathbb R^{M_t\times d_t}$, where $M_t$ is vocabulary size and $d_t$ embedding dimension. Phase 4A–4C established source contracts and training-fitted numerical/categorical experimental transforms; their categorical indices are not graph indices. Phase 4D implemented offline historical state. Phase 6B now fits [independent typed graph vocabularies](phase_6b_node_construction.md) on training only; embeddings, edges, production scoring availability, final feature selection and production approval remain pending. See the [Phase 4 architecture](phase_4a_preprocessing_architecture.md) and [decision register](technical_decision.md).
 
 ## 3. Heterogeneous graph contract
 
-Use PyTorch Geometric `HeteroData`. The proposed schema has 15 node types: `txn`; `card1`–`card6`; `addr1`, `addr2`; `p_email`, `r_email`; `device`, `devtype`; `os`, `browser`. Forward and reverse edges such as `("txn", "has_card1", "card1")` and `("card1", "rev_has_card1", "txn")` imply 28 directed relation types. Validate the final schema from data; do not invent a 29th relation to match the prior project's inconsistent count.
+Use PyTorch Geometric `HeteroData`. The [Phase 6A contract](phase_6a_graph_architecture.md) validates 15 proposed node types: `txn`; `card1`–`card6`; `addr1`, `addr2`; `p_email`, `r_email`; `device`, `devtype`; `os`, `browser`. Forward and reverse edges such as `("txn", "has_card1", "card1")` and `("card1", "rev_has_card1", "txn")` imply 28 directed relation types. [Phase 6C](phase_6c_edge_assembly.md) assembles this training structure with typed bounds, reverse correspondence and transaction-offset metadata. The complete graph is not a causal message-passing view. Do not invent a 29th relation to match the prior project's inconsistent count.
 
 | Tensor/interface | Contract |
 |---|---|
@@ -24,7 +24,7 @@ Use PyTorch Geometric `HeteroData`. The proposed schema has 15 node types: `txn`
 | Transaction labels | $N_{txn}$ |
 | Heterogeneous inputs | `x_dict`, `edge_index_dict` |
 
-Check node indices, duplicate edges, reverse-edge consistency, degrees, connectivity and isolated nodes. Use point-in-time graph snapshots or equivalent temporal sampling so future transactions or relationships cannot affect historical predictions. Shared categories do not establish a person or fraud ring. Define unknown-entity and missing-context behavior.
+Check node indices, duplicate edges and reverse-edge consistency; [Phase 6D diagnostics](phase_6d_graph_analytics.md) report training-only degrees, connectivity, isolates, hubs and retrospective lift. Use point-in-time graph snapshots or equivalent temporal sampling so future transactions or relationships cannot affect historical predictions. Shared categories do not establish a person or fraud ring. Define unknown-entity and missing-context behavior.
 
 ## 4. XGBoost benchmark
 

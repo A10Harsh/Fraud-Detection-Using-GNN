@@ -1,0 +1,31 @@
+# Phase 6A conditional offline schema; no graph or vocabulary is built here.
+version: 1
+status: proposed
+entities:
+  card1: {source: card1, kind: integer}
+  card2: {source: card2, kind: integer}
+  card3: {source: card3, kind: integer}
+  card4: {source: card4, kind: string}
+  card5: {source: card5, kind: integer}
+  card6: {source: card6, kind: string}
+  addr1: {source: addr1, kind: integer}
+  addr2: {source: addr2, kind: integer}
+  p_email: {source: P_emaildomain, kind: string}
+  r_email: {source: R_emaildomain, kind: string}
+  device: {source: DeviceInfo, kind: string}
+  devtype: {source: DeviceType, kind: string}
+  os: {source: id_30, kind: string}
+  browser: {source: id_31, kind: string}
+vocabulary:
+  fit: train_only
+  namespace: per_type
+  order: sorted_normalized_tokens
+  index_base: 0
+  missing: skip_edge
+  unseen: skip_edge
+temporal:
+  time_column: TransactionDT
+  context: strictly_earlier_transaction_dt
+  ties: batch_before_update
+  message_passing: per_seed_causal_snapshot
+  labels: excluded
