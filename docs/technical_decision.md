@@ -137,7 +137,7 @@ Use REJECTED for unsuitable alternatives. Administrative and routine engineering
 
 - Phases: 7, 8, 9.
 - Compare natural and balanced seed-node sampling.
-- Resolve optimizer, learning rate, epochs, update schedules, batch sizes, fanout and checkpoint selection.
+- Phase 7A [bounded temporal sampler](phase_7a_temporal_sampling.md) retains all observable seed entities, draws unique strictly earlier neighbors directly from typed CSR ranges, and keeps 5/10/20 relation-specific fanouts as unselected diagnostic proposals. Optimizer, learning rate, epochs, schedules, batch sizes, final fanout and checkpoint selection remain OPEN.
 - Evaluate regularization, initialization and hyperparameter sensitivity.
 - Evidence: Repeated-seed experiments and learning curves.
 - Status: OPEN.

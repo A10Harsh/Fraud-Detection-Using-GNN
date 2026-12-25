@@ -66,7 +66,7 @@ Confirm intended-objective gradients for Generator and attention parameters, gra
 
 For binary target $y$ and predicted probability $p$, let $p_t=yp+(1-y)(1-p)$. Binary cross-entropy is $L_{BCE}=-\log(p_t)$; alpha-balanced Focal Loss is $L_{Focal}=-\alpha_t(1-p_t)^\gamma\log(p_t)$ with $\alpha_t=\alpha y+(1-\alpha)(1-y)$. Evaluate class weighting, $\alpha$, $\gamma$ and reduction strategy.
 
-Use `NeighborLoader` for scalable subgraph training. Compare natural and balanced seed-node sampling; apply supervised loss only to designated seed transactions, not incidental neighbors. Preserve natural validation/test class distributions and use global entity IDs for embedding lookup.
+Use the [Phase 7A bounded temporal sampler](phase_7a_temporal_sampling.md) for seed-specific strictly prior graph views; validate actual HGNN message flow before training. Compare natural and balanced seed-node sampling; apply supervised loss only to designated seed transactions, not incidental neighbors. Preserve natural validation/test class distributions and use global entity IDs for embedding lookup. PyG `NeighborLoader` integration remains a later training choice.
 
 ## 8. Training and optimization
 
