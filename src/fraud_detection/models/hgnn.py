@@ -15,7 +15,7 @@ from torch_geometric.nn import HeteroConv, SAGEConv
 
 from fraud_detection.errors import DataValidationError
 from fraud_detection.features.contracts import read_unique_yaml
-from fraud_detection.graph.architecture import GraphArchitecture
+from fraud_detection.graph.architecture import EdgeType, GraphArchitecture
 from fraud_detection.graph.temporal import TemporalNeighborhood
 
 if TYPE_CHECKING:
@@ -140,16 +140,28 @@ def validate_hgnn_input(
     feature_dim: int,
 ) -> None:
     """Reject full-graph use, feature leakage and malformed local typed indices."""
+    scope = graph.graph_scope
+    batched = (
+        isinstance(scope, list)
+        and bool(scope)
+        and all(item == "seed_local_temporal_only" for item in scope)
+    )
     if (
-        graph.graph_scope != "seed_local_temporal_only"
+        scope != "seed_local_temporal_only"
+        and not batched
+        or batched
+        and len(scope) != graph.num_graphs
         or set(graph.node_types) != set(architecture.node_types)
         or set(graph.edge_types) != set(architecture.edge_types)
         or set(entity_counts) != set(architecture.node_types) - {"txn"}
     ):
         raise HGNNContractError("HGNN requires the complete seed-local typed schema")
     transaction = graph["txn"]
+    transaction_keys = (
+        {"x", "num_nodes", "batch", "ptr"} if batched else {"x", "num_nodes"}
+    )
     if (
-        set(transaction.keys()) != {"x", "num_nodes"}
+        set(transaction.keys()) != transaction_keys
         or transaction.x.dtype != torch.float32
         or transaction.x.ndim != 2
         or transaction.x.shape != (transaction.num_nodes, feature_dim)
@@ -157,12 +169,32 @@ def validate_hgnn_input(
         or not torch.isfinite(transaction.x).all()
     ):
         raise HGNNContractError("Transaction inputs must contain only finite features")
+    if batched and (
+        transaction.ptr.shape != (graph.num_graphs + 1,)
+        or transaction.ptr[0] != 0
+        or transaction.ptr[-1] != transaction.num_nodes
+        or torch.any(transaction.ptr[1:] <= transaction.ptr[:-1])
+        or transaction.batch.shape != (transaction.num_nodes,)
+        or not torch.equal(
+            transaction.batch,
+            torch.repeat_interleave(
+                torch.arange(graph.num_graphs, device=transaction.batch.device),
+                transaction.ptr[1:] - transaction.ptr[:-1],
+            ),
+        )
+    ):
+        raise HGNNContractError("Batch transaction components changed")
     for entity in architecture.entities:
         name = entity.node_type
         store = graph[name]
         indices = store.node_index
+        entity_keys = (
+            {"node_index", "num_nodes", "batch", "ptr"}
+            if batched
+            else {"node_index", "num_nodes"}
+        )
         if (
-            set(store.keys()) != {"node_index", "num_nodes"}
+            set(store.keys()) != entity_keys
             or indices.dtype != torch.long
             or indices.ndim != 1
             or indices.numel() != store.num_nodes
@@ -172,6 +204,21 @@ def validate_hgnn_input(
             )
         ):
             raise HGNNContractError(f"{name}: global entity embedding indices changed")
+        if batched and (
+            store.ptr.shape != (graph.num_graphs + 1,)
+            or store.ptr[0] != 0
+            or store.ptr[-1] != store.num_nodes
+            or torch.any(store.ptr[1:] < store.ptr[:-1])
+            or store.batch.shape != (store.num_nodes,)
+            or not torch.equal(
+                store.batch,
+                torch.repeat_interleave(
+                    torch.arange(graph.num_graphs, device=store.batch.device),
+                    store.ptr[1:] - store.ptr[:-1],
+                ),
+            )
+        ):
+            raise HGNNContractError(f"{name}: batch component indices changed")
         forward = graph[("txn", f"has_{name}", name)].edge_index
         reverse = graph[(name, f"rev_has_{name}", "txn")].edge_index
         if (
@@ -193,6 +240,51 @@ def validate_hgnn_input(
             raise HGNNContractError(
                 f"{name}: local edge bounds or reverse relation changed"
             )
+        if (
+            batched
+            and forward.numel()
+            and not torch.equal(transaction.batch[forward[0]], store.batch[forward[1]])
+        ):
+            raise HGNNContractError(f"{name}: cross-seed message-passing edge")
+
+
+def _aggregate_relations(
+    convolution: HeteroConv,
+    features: dict[str, torch.Tensor],
+    edges: dict[EdgeType, torch.Tensor],
+    graph: HeteroData,
+    aggregation: str,
+) -> dict[str, torch.Tensor]:
+    """Reduce stacked PyG relation outputs within each independent seed component."""
+    outputs = convolution(features, edges) if edges else {}
+    messages = {}
+    for name, values in outputs.items():
+        if not isinstance(graph.graph_scope, list):
+            messages[name] = (
+                values.mean(dim=1) if aggregation == "mean" else values.sum(dim=1)
+            )
+            continue
+        relations = [
+            relation
+            for relation, _ in convolution.convs.items()
+            if relation in edges and relation[2] == name
+        ]
+        activity_by_relation = []
+        for relation in relations:
+            source_components = graph[relation[0]].batch[edges[relation][0]]
+            activity = torch.zeros(
+                graph.num_graphs, dtype=torch.bool, device=source_components.device
+            )
+            activity[source_components] = True
+            activity_by_relation.append(activity[graph[name].batch])
+        mask = torch.stack(activity_by_relation, dim=1)
+        summed = (values * mask.unsqueeze(-1)).sum(dim=1)
+        messages[name] = (
+            summed / mask.sum(dim=1).clamp_min(1).unsqueeze(-1)
+            if aggregation == "mean"
+            else summed
+        )
+    return messages
 
 
 class HGNN(nn.Module):
@@ -230,7 +322,9 @@ class HGNN(nn.Module):
                         )
                         for relation in architecture.edge_types
                     },
-                    aggr=config.relation_aggregation,
+                    # Stack relation outputs so batched views can mask relations
+                    # absent from one component before the configured reduction.
+                    aggr=None,
                 )
                 for _ in range(config.layers)
             ]
@@ -265,7 +359,13 @@ class HGNN(nn.Module):
         for convolution, normalizations in zip(
             self.convolutions, self.normalizations, strict=True
         ):
-            messages = convolution(x_dict, active_edges) if active_edges else {}
+            messages = _aggregate_relations(
+                convolution,
+                x_dict,
+                active_edges,
+                graph,
+                self.config.relation_aggregation,
+            )
             x_dict = {
                 name: self.dropout(
                     F.elu(

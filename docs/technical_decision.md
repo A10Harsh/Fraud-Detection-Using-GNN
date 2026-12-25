@@ -113,7 +113,7 @@ Use REJECTED for unsuitable alternatives. Administrative and routine engineering
 
 - Phase: 7.
 - Phase 7B [experimental architecture](phase_7b_hgnn_architecture.md): two typed HeteroConv/SAGEConv layers, width-64 transaction projection and independent typed embeddings, mean neighbor and provisional mean active-relation aggregation, residual LayerNorm–ELU–dropout 0.2 blocks, and raw seed logits. Synthetic and bounded CPU passes verify tensor/gradient plumbing, not trained performance.
-- Activation and relation aggregation are provisional; initialization, entity-state policy, model-level temporal leakage, training and architecture comparisons remain OPEN.
+- Phase 7C [mini-batch validation](phase_7c_minibatch_and_leakage.md) preserves disjoint seed components and masks absent per-component relation outputs before the provisional mean. Synthetic and bounded real-graph fixed-weight logits agree within `atol=1e-6`, `rtol=1e-5`; this does not select batch size or establish training/serving safety. Activation, relation aggregation, initialization, entity-state policy, optimization and architecture comparisons remain OPEN.
 - Evidence: Tensor tests, learning curves and architecture comparisons.
 - Status: PROPOSED.
 

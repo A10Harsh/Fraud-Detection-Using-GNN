@@ -74,7 +74,7 @@ def test_default_architecture_contains_all_typed_relations_and_parameters() -> N
     assert len(model.entity_embeddings) == 14
     assert len(model.convolutions) == 2
     assert all(
-        isinstance(layer, HeteroConv) and layer.aggr == "mean"
+        isinstance(layer, HeteroConv) and layer.aggr is None
         for layer in model.convolutions
     )
     assert all(len(layer.convs) == 28 for layer in model.convolutions)
