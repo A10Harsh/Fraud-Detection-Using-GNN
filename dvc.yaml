@@ -274,6 +274,63 @@ stages:
       - src/fraud_detection/errors.py
     outs:
       - artifacts/graph/portable/manifest.json
+  hgnn_validation_features:
+    cmd: uv run --locked --group feature-engineering python -m fraud_detection.models.hgnn_validation_pipeline
+    deps:
+      - pyproject.toml
+      - uv.lock
+      - data/splits/train.parquet
+      - data/splits/validation.parquet
+      - data/splits/split_metrics.json
+      - configs/graph/architecture.yaml
+      - configs/features/feature_contract.yaml
+      - configs/features/preprocessing.yaml
+      - configs/features/historical.yaml
+      - configs/features/model_features.yaml
+      - artifacts/feature_engineering/numerical/hgnn_fitted.json
+      - artifacts/feature_engineering/categorical/fitted_categories.json
+      - artifacts/feature_engineering/historical/historical_features.parquet
+      - src/fraud_detection/errors.py
+      - src/fraud_detection/eda/access.py
+      - src/fraud_detection/splitting/pipeline.py
+      - src/fraud_detection/ingestion/schema.py
+      - src/fraud_detection/features/assembly.py
+      - src/fraud_detection/features/availability.py
+      - src/fraud_detection/features/categorical.py
+      - src/fraud_detection/features/contracts.py
+      - src/fraud_detection/features/historical.py
+      - src/fraud_detection/features/numerical.py
+      - src/fraud_detection/features/preprocessing.py
+      - src/fraud_detection/features/preprocessing_candidates.py
+      - src/fraud_detection/features/preprocessing_config.py
+      - src/fraud_detection/graph/architecture.py
+      - src/fraud_detection/models/hgnn_validation_pipeline.py
+    outs:
+      - artifacts/hgnn/validation
+  hgnn_remote_bundle:
+    cmd: uv run --locked --no-sync python -m fraud_detection.models.hgnn_remote_bundle
+    deps:
+      - artifacts/graph/portable/manifest.json
+      - artifacts/graph/nodes
+      - artifacts/graph/edges
+      - artifacts/feature_engineering/model_features/hgnn_initial.parquet
+      - artifacts/feature_engineering/model_features/hgnn_expanded.parquet
+      - artifacts/feature_engineering/numerical/hgnn_fitted.json
+      - artifacts/feature_engineering/categorical/fitted_categories.json
+      - artifacts/hgnn/validation
+      - configs/graph/architecture.yaml
+      - configs/features/feature_contract.yaml
+      - configs/features/preprocessing.yaml
+      - configs/features/model_features.yaml
+      - configs/features/historical.yaml
+      - configs/models/hgnn.yaml
+      - configs/hgnn/temporal_sampling.yaml
+      - configs/hgnn/training.yaml
+      - pyproject.toml
+      - uv.lock
+      - src/fraud_detection/models/hgnn_remote_bundle.py
+    outs:
+      - artifacts/hgnn/kaggle_bundle
   xgboost_validation_features:
     cmd: uv run --locked --no-sync python -m fraud_detection.models.benchmark_pipeline validation
     deps:

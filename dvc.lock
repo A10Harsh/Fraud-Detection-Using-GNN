@@ -1371,3 +1371,214 @@ stages:
       hash: md5
       md5: 7e6fcf6ddf0bd323e3d297fb9b9dc7ae
       size: 9419
+  hgnn_validation_features:
+    cmd: uv run --locked --group feature-engineering python -m
+      fraud_detection.models.hgnn_validation_pipeline
+    deps:
+    - path: artifacts/feature_engineering/categorical/fitted_categories.json
+      hash: md5
+      md5: 9383b9cd844fdce9adba22c31db663aa
+      size: 381276
+    - path: artifacts/feature_engineering/historical/historical_features.parquet
+      hash: md5
+      md5: 6f6f6440ec6fc43c766f0d16e3fb0942
+      size: 23267647
+    - path: artifacts/feature_engineering/numerical/hgnn_fitted.json
+      hash: md5
+      md5: 256f41309f5bf16001fe2d9e1e77d233
+      size: 1428
+    - path: configs/features/feature_contract.yaml
+      hash: md5
+      md5: 652db73a709d5d16a9cde4ee62d55a4f
+      size: 147427
+    - path: configs/features/historical.yaml
+      hash: md5
+      md5: 06eb635620a9ea34f0c39aa8a7ff8e86
+      size: 198
+    - path: configs/features/model_features.yaml
+      hash: md5
+      md5: 5da87fc9a40c97213eaf4c478d51be8e
+      size: 1374
+    - path: configs/features/preprocessing.yaml
+      hash: md5
+      md5: 4bfce81a9d0ef23ec1c2e497d83c9566
+      size: 10905
+    - path: configs/graph/architecture.yaml
+      hash: md5
+      md5: 55283573edcabfa49dfd08cdac899f89
+      size: 1015
+    - path: data/splits/split_metrics.json
+      hash: md5
+      md5: 562ac768ae247546255f404c1d14ed5a
+      size: 2136
+    - path: data/splits/train.parquet
+      hash: md5
+      md5: 8df69488454344bb7d51795ae523d2e0
+      size: 53949445
+    - path: data/splits/validation.parquet
+      hash: md5
+      md5: 46a18e78b5a32f1a9bab84559870c23b
+      size: 11249115
+    - path: pyproject.toml
+      hash: md5
+      md5: a025d2d0ee13d19877d75c22453aceaf
+      size: 1293
+    - path: src/fraud_detection/eda/access.py
+      hash: md5
+      md5: 137dedbb657fb004016b0ee947cd91fe
+      size: 1966
+    - path: src/fraud_detection/errors.py
+      hash: md5
+      md5: d8f59e36c24d0c0cdfe165ead4986df6
+      size: 400
+    - path: src/fraud_detection/features/assembly.py
+      hash: md5
+      md5: 0470c6ff2780de768d29738eafbb724a
+      size: 10576
+    - path: src/fraud_detection/features/availability.py
+      hash: md5
+      md5: d207a71f97dddb5af8f33afa02d5386e
+      size: 4492
+    - path: src/fraud_detection/features/categorical.py
+      hash: md5
+      md5: 5407bedf753fb086c3f5a893e16c995c
+      size: 14580
+    - path: src/fraud_detection/features/contracts.py
+      hash: md5
+      md5: 7ab7b80379a67de3568211d181b72d55
+      size: 18506
+    - path: src/fraud_detection/features/historical.py
+      hash: md5
+      md5: 838b9f47bc61ebbf3a26b5f119a9b058
+      size: 13543
+    - path: src/fraud_detection/features/numerical.py
+      hash: md5
+      md5: a8fc2f2d811f24b233a9453a9a0fc45f
+      size: 12895
+    - path: src/fraud_detection/features/preprocessing.py
+      hash: md5
+      md5: 25836352e693de6916ded64af2f3c6d9
+      size: 13699
+    - path: src/fraud_detection/features/preprocessing_candidates.py
+      hash: md5
+      md5: c67154bc351d5368ed18b0b65dd015cf
+      size: 8918
+    - path: src/fraud_detection/features/preprocessing_config.py
+      hash: md5
+      md5: f300bd49d48934ca1f93822953266c21
+      size: 11004
+    - path: src/fraud_detection/graph/architecture.py
+      hash: md5
+      md5: 7f898fc4e2bfe839a5c776d07376cc71
+      size: 7382
+    - path: src/fraud_detection/ingestion/schema.py
+      hash: md5
+      md5: 2bc791f01e313150c351758d7ec10fe9
+      size: 3695
+    - path: src/fraud_detection/models/hgnn_validation_pipeline.py
+      hash: md5
+      md5: 45b9e745635668172dc5950cc1bf7574
+      size: 9115
+    - path: src/fraud_detection/splitting/pipeline.py
+      hash: md5
+      md5: 71713b569b0ad72959fb70ca411e2742
+      size: 6809
+    - path: uv.lock
+      hash: md5
+      md5: b9fbe5427d3d528b5fb24c7cdaf8afaf
+      size: 930345
+    outs:
+    - path: artifacts/hgnn/validation
+      hash: md5
+      md5: 2dcf5581efa1c78eaf9fec372676b60b.dir
+      size: 2265784
+      nfiles: 5
+  hgnn_remote_bundle:
+    cmd: uv run --locked --no-sync python -m
+      fraud_detection.models.hgnn_remote_bundle
+    deps:
+    - path: artifacts/feature_engineering/categorical/fitted_categories.json
+      hash: md5
+      md5: 9383b9cd844fdce9adba22c31db663aa
+      size: 381276
+    - path: artifacts/feature_engineering/model_features/hgnn_expanded.parquet
+      hash: md5
+      md5: dc30f2907ff532ed7563bbb16ada8b62
+      size: 3560834
+    - path: artifacts/feature_engineering/model_features/hgnn_initial.parquet
+      hash: md5
+      md5: e0523589e15d5f07dd6e40333966144b
+      size: 2141059
+    - path: artifacts/feature_engineering/numerical/hgnn_fitted.json
+      hash: md5
+      md5: 256f41309f5bf16001fe2d9e1e77d233
+      size: 1428
+    - path: artifacts/graph/edges
+      hash: md5
+      md5: 1defb140aa7cc85f1def7cb51f82ee43.dir
+      size: 67634522
+      nfiles: 16
+    - path: artifacts/graph/nodes
+      hash: md5
+      md5: aee27dc8642fcbbe80dbb359b0cd85ae.dir
+      size: 3231836
+      nfiles: 17
+    - path: artifacts/graph/portable/manifest.json
+      hash: md5
+      md5: 7e6fcf6ddf0bd323e3d297fb9b9dc7ae
+      size: 9419
+    - path: artifacts/hgnn/validation
+      hash: md5
+      md5: 2dcf5581efa1c78eaf9fec372676b60b.dir
+      size: 2265784
+      nfiles: 5
+    - path: configs/features/feature_contract.yaml
+      hash: md5
+      md5: 652db73a709d5d16a9cde4ee62d55a4f
+      size: 147427
+    - path: configs/features/historical.yaml
+      hash: md5
+      md5: 06eb635620a9ea34f0c39aa8a7ff8e86
+      size: 198
+    - path: configs/features/model_features.yaml
+      hash: md5
+      md5: 5da87fc9a40c97213eaf4c478d51be8e
+      size: 1374
+    - path: configs/features/preprocessing.yaml
+      hash: md5
+      md5: 4bfce81a9d0ef23ec1c2e497d83c9566
+      size: 10905
+    - path: configs/graph/architecture.yaml
+      hash: md5
+      md5: 55283573edcabfa49dfd08cdac899f89
+      size: 1015
+    - path: configs/hgnn/temporal_sampling.yaml
+      hash: md5
+      md5: 6998ab7f94eef814969140c6927dc6c0
+      size: 283
+    - path: configs/hgnn/training.yaml
+      hash: md5
+      md5: be60904e33f2505a648a4a8a23320166
+      size: 434
+    - path: configs/models/hgnn.yaml
+      hash: md5
+      md5: c9b5de90dee981b555f3f3d457723f33
+      size: 259
+    - path: pyproject.toml
+      hash: md5
+      md5: a025d2d0ee13d19877d75c22453aceaf
+      size: 1293
+    - path: src/fraud_detection/models/hgnn_remote_bundle.py
+      hash: md5
+      md5: 08aee40a3b04a2b9b0bf518b98920e6d
+      size: 5061
+    - path: uv.lock
+      hash: md5
+      md5: b9fbe5427d3d528b5fb24c7cdaf8afaf
+      size: 930345
+    outs:
+    - path: artifacts/hgnn/kaggle_bundle
+      hash: md5
+      md5: 1127dd27683225affc745d0a4ade44c9.dir
+      size: 77007386
+      nfiles: 51
