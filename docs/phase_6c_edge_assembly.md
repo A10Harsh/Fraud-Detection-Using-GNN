@@ -24,4 +24,4 @@ Runtime and process RSS are machine-dependent. The notebook RSS includes PyTorch
 
 Both directions carry the source transaction's raw offset as `edge_time`; transaction nodes carry `transaction_dt`. A full bidirectional graph can pass a future or tied transaction's state through a shared entity in two hops. The graph is explicitly marked `full_training_structure_only`. Later seed-specific sampling and learned-state controls must enforce strictly earlier context at **every hop** and score tied offsets before updates. The structural validator checks types, dimensions, bounds, labels, reverse equality and time correspondence; it does not certify causal message passing.
 
-Phase 6C adds no DVC stage, model, threshold or feature approval. The ignored edge artifacts are manually reproducible via `uv run --no-sync python -m fraud_detection.graph.edge_pipeline`; the existing DVC pipeline remains unchanged. All 15 model risks remain open.
+Phase 6C added no DVC stage, model, threshold or feature approval. [Phase 6F](phase_6f_graph_pipeline.md) subsequently integrated the unchanged edge artifacts into DVC. All 15 model risks remain open.

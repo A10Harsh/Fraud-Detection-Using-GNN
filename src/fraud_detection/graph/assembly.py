@@ -90,9 +90,6 @@ def assemble_heterodata(
     root: Path, topology: GraphTopology, variant: str
 ) -> HeteroData:
     """Attach one validated transaction matrix to the shared 15/28 topology."""
-    import torch
-    from torch_geometric.data import HeteroData
-
     if variant not in {"initial", "expanded"}:
         raise EdgeConstructionError("Graph feature variant must be initial or expanded")
     architecture = load_graph_architecture(root)
@@ -101,9 +98,32 @@ def assemble_heterodata(
     )
     feature_info = node_manifest["features"][variant]
     matrix = pl.read_parquet(root / feature_info["matrix_path"])
+    return assemble_graph_view(
+        architecture,
+        topology,
+        matrix.to_numpy().astype(np.float32),
+        feature_info["dimensions"],
+    )
+
+
+def assemble_graph_view(
+    architecture: GraphArchitecture,
+    topology: GraphTopology,
+    matrix: np.ndarray,
+    feature_dimensions: int,
+) -> HeteroData:
+    """Build one CPU PyG view from verified portable arrays and shared topology."""
+    import torch
+    from torch_geometric.data import HeteroData
+
+    if matrix.dtype != np.float32 or matrix.shape != (
+        topology.transaction_id.numel(),
+        feature_dimensions,
+    ):
+        raise EdgeConstructionError("Transaction matrix shape or dtype changed")
     graph = HeteroData()
-    graph["txn"].x = torch.from_numpy(matrix.to_numpy().astype(np.float32))
-    graph["txn"].num_nodes = node_manifest["transaction_nodes"]
+    graph["txn"].x = torch.from_numpy(matrix)
+    graph["txn"].num_nodes = topology.transaction_id.numel()
     graph["txn"].transaction_id = topology.transaction_id
     graph["txn"].transaction_dt = topology.transaction_dt
     for name, indices in topology.entity_indices.items():
@@ -114,7 +134,7 @@ def assemble_heterodata(
         graph[edge_type].edge_time = topology.edge_times[edge_type]
     graph.graph_scope = "full_training_structure_only"
     graph.temporal_rule = "strictly_earlier_per_seed_at_every_hop"
-    validate_heterodata(graph, architecture, topology, feature_info["dimensions"])
+    validate_heterodata(graph, architecture, topology, feature_dimensions)
     return graph
 
 

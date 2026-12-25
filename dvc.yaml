@@ -122,22 +122,158 @@ stages:
     deps:
       - pyproject.toml
       - uv.lock
-      - params.yaml
       - data/splits/train.parquet
       - data/splits/split_metrics.json
       - configs/graph/architecture.yaml
       - configs/features/feature_contract.yaml
       - configs/features/preprocessing.yaml
       - configs/features/model_features.yaml
-      - artifacts/feature_engineering/model_features
-      - src/fraud_detection/graph
-      - src/fraud_detection/features
+      - artifacts/feature_engineering/model_features/transaction_ids.parquet
+      - artifacts/feature_engineering/model_features/hgnn_initial.parquet
+      - artifacts/feature_engineering/model_features/hgnn_initial_schema.json
+      - artifacts/feature_engineering/model_features/agaep_hgnn_initial_schema.json
+      - artifacts/feature_engineering/model_features/hgnn_expanded.parquet
+      - artifacts/feature_engineering/model_features/hgnn_expanded_schema.json
+      - artifacts/feature_engineering/model_features/agaep_hgnn_expanded_schema.json
+      - src/fraud_detection/graph/architecture.py
+      - src/fraud_detection/graph/nodes.py
+      - src/fraud_detection/graph/node_pipeline.py
+      - src/fraud_detection/features/assembly.py
+      - src/fraud_detection/features/availability.py
+      - src/fraud_detection/features/categorical.py
+      - src/fraud_detection/features/contracts.py
+      - src/fraud_detection/features/inventory.py
+      - src/fraud_detection/features/preprocessing.py
+      - src/fraud_detection/features/preprocessing_config.py
       - src/fraud_detection/eda/access.py
       - src/fraud_detection/splitting/pipeline.py
       - src/fraud_detection/ingestion/schema.py
       - src/fraud_detection/errors.py
     outs:
       - artifacts/graph/nodes
+  graph_edges:
+    cmd: uv run --locked --no-sync python -m fraud_detection.graph.edge_pipeline
+    deps:
+      - pyproject.toml
+      - uv.lock
+      - data/splits/train.parquet
+      - data/splits/split_metrics.json
+      - configs/graph/architecture.yaml
+      - configs/features/feature_contract.yaml
+      - configs/features/preprocessing.yaml
+      - configs/features/model_features.yaml
+      - artifacts/graph/nodes
+      - src/fraud_detection/graph/architecture.py
+      - src/fraud_detection/graph/nodes.py
+      - src/fraud_detection/graph/node_pipeline.py
+      - src/fraud_detection/graph/edges.py
+      - src/fraud_detection/graph/edge_pipeline.py
+      - src/fraud_detection/features/assembly.py
+      - src/fraud_detection/features/availability.py
+      - src/fraud_detection/features/categorical.py
+      - src/fraud_detection/features/contracts.py
+      - src/fraud_detection/features/inventory.py
+      - src/fraud_detection/features/preprocessing.py
+      - src/fraud_detection/features/preprocessing_config.py
+      - src/fraud_detection/eda/access.py
+      - src/fraud_detection/splitting/pipeline.py
+      - src/fraud_detection/ingestion/schema.py
+      - src/fraud_detection/errors.py
+    outs:
+      - artifacts/graph/edges
+  graph_analytics:
+    cmd: uv run --locked --no-sync python -m fraud_detection.graph.analytics_pipeline
+    deps:
+      - pyproject.toml
+      - uv.lock
+      - data/splits/train.parquet
+      - configs/graph/architecture.yaml
+      - configs/features/feature_contract.yaml
+      - configs/features/preprocessing.yaml
+      - configs/features/model_features.yaml
+      - artifacts/graph/nodes
+      - artifacts/graph/edges
+      - src/fraud_detection/graph/architecture.py
+      - src/fraud_detection/graph/nodes.py
+      - src/fraud_detection/graph/node_pipeline.py
+      - src/fraud_detection/graph/edges.py
+      - src/fraud_detection/graph/edge_pipeline.py
+      - src/fraud_detection/graph/analytics.py
+      - src/fraud_detection/graph/analytics_pipeline.py
+      - src/fraud_detection/features/assembly.py
+      - src/fraud_detection/features/availability.py
+      - src/fraud_detection/features/categorical.py
+      - src/fraud_detection/features/contracts.py
+      - src/fraud_detection/features/preprocessing.py
+      - src/fraud_detection/features/preprocessing_config.py
+      - src/fraud_detection/ingestion/schema.py
+      - src/fraud_detection/errors.py
+    outs:
+      - artifacts/graph/analytics/summary.json
+  graph_temporal:
+    cmd: uv run --locked --no-sync python -m fraud_detection.graph.temporal_pipeline
+    deps:
+      - pyproject.toml
+      - uv.lock
+      - data/splits/train.parquet
+      - data/splits/validation.parquet
+      - data/splits/split_metrics.json
+      - configs/graph/architecture.yaml
+      - configs/features/feature_contract.yaml
+      - configs/features/preprocessing.yaml
+      - configs/features/model_features.yaml
+      - artifacts/graph/nodes
+      - artifacts/graph/edges
+      - src/fraud_detection/graph/architecture.py
+      - src/fraud_detection/graph/nodes.py
+      - src/fraud_detection/graph/node_pipeline.py
+      - src/fraud_detection/graph/edges.py
+      - src/fraud_detection/graph/edge_pipeline.py
+      - src/fraud_detection/graph/temporal.py
+      - src/fraud_detection/graph/temporal_replay.py
+      - src/fraud_detection/graph/temporal_pipeline.py
+      - src/fraud_detection/features/assembly.py
+      - src/fraud_detection/features/availability.py
+      - src/fraud_detection/features/categorical.py
+      - src/fraud_detection/features/contracts.py
+      - src/fraud_detection/features/preprocessing.py
+      - src/fraud_detection/features/preprocessing_config.py
+      - src/fraud_detection/eda/access.py
+      - src/fraud_detection/splitting/pipeline.py
+      - src/fraud_detection/ingestion/schema.py
+      - src/fraud_detection/errors.py
+    outs:
+      - artifacts/graph/temporal/summary.json
+  graph_portable:
+    cmd: uv run --locked --no-sync python -m fraud_detection.graph.serialization
+    deps:
+      - pyproject.toml
+      - uv.lock
+      - data/splits/train.parquet
+      - configs/graph/architecture.yaml
+      - configs/features/feature_contract.yaml
+      - configs/features/preprocessing.yaml
+      - configs/features/model_features.yaml
+      - artifacts/graph/nodes
+      - artifacts/graph/edges
+      - src/fraud_detection/graph/architecture.py
+      - src/fraud_detection/graph/nodes.py
+      - src/fraud_detection/graph/node_pipeline.py
+      - src/fraud_detection/graph/edges.py
+      - src/fraud_detection/graph/edge_pipeline.py
+      - src/fraud_detection/graph/assembly.py
+      - src/fraud_detection/graph/serialization.py
+      - src/fraud_detection/graph/temporal.py
+      - src/fraud_detection/features/assembly.py
+      - src/fraud_detection/features/availability.py
+      - src/fraud_detection/features/categorical.py
+      - src/fraud_detection/features/contracts.py
+      - src/fraud_detection/features/preprocessing.py
+      - src/fraud_detection/features/preprocessing_config.py
+      - src/fraud_detection/ingestion/schema.py
+      - src/fraud_detection/errors.py
+    outs:
+      - artifacts/graph/portable/manifest.json
   xgboost_validation_features:
     cmd: uv run --locked --no-sync python -m fraud_detection.models.benchmark_pipeline validation
     deps:
