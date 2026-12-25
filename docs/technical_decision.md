@@ -112,8 +112,8 @@ Use REJECTED for unsuitable alternatives. Administrative and routine engineering
 ### TD-05 — HGNN Architecture
 
 - Phase: 7.
-- Initial architecture: two HeteroConv/SAGEConv layers, hidden dimension 64, residuals, LayerNorm and dropout 0.2.
-- Resolve activation, initialization, entity dimensions and relation aggregation.
+- Phase 7B [experimental architecture](phase_7b_hgnn_architecture.md): two typed HeteroConv/SAGEConv layers, width-64 transaction projection and independent typed embeddings, mean neighbor and provisional mean active-relation aggregation, residual LayerNorm–ELU–dropout 0.2 blocks, and raw seed logits. Synthetic and bounded CPU passes verify tensor/gradient plumbing, not trained performance.
+- Activation and relation aggregation are provisional; initialization, entity-state policy, model-level temporal leakage, training and architecture comparisons remain OPEN.
 - Evidence: Tensor tests, learning curves and architecture comparisons.
 - Status: PROPOSED.
 

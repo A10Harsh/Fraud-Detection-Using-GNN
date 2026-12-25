@@ -1,0 +1,290 @@
+"""Experimental seed-local heterogeneous GraphSAGE fraud architecture."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+import numpy as np
+import torch
+from torch import nn
+from torch.nn import functional as F
+from torch_geometric.data import HeteroData
+from torch_geometric.nn import HeteroConv, SAGEConv
+
+from fraud_detection.errors import DataValidationError
+from fraud_detection.features.contracts import read_unique_yaml
+from fraud_detection.graph.architecture import GraphArchitecture
+from fraud_detection.graph.temporal import TemporalNeighborhood
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+
+class HGNNContractError(DataValidationError):
+    """Raised when a model configuration or seed-local graph violates its contract."""
+
+
+@dataclass(frozen=True)
+class HGNNConfig:
+    """Provisional two-layer architecture settings, independent of training."""
+
+    hidden_dim: int
+    layers: int
+    neighbor_aggregation: str
+    relation_aggregation: str
+    activation: str
+    normalization: str
+    residual: bool
+    dropout: float
+
+
+@dataclass(frozen=True)
+class HGNNOutput:
+    """Raw seed logits and all local transaction embeddings for later reuse."""
+
+    logits: torch.Tensor
+    transaction_embeddings: torch.Tensor
+
+
+def validate_hgnn_config(raw: object) -> HGNNConfig:
+    """Validate an untrained proposal while permitting controlled dimension changes."""
+    keys = {
+        "version",
+        "status",
+        "hidden_dim",
+        "layers",
+        "neighbor_aggregation",
+        "relation_aggregation",
+        "activation",
+        "normalization",
+        "residual",
+        "dropout",
+    }
+    if not isinstance(raw, dict) or set(raw) != keys:
+        raise HGNNContractError("HGNN configuration keys changed")
+    if raw["version"] != 1 or raw["status"] != "experimental_untrained":
+        raise HGNNContractError("HGNN configuration must remain an untrained proposal")
+    if (
+        not isinstance(raw["hidden_dim"], int)
+        or isinstance(raw["hidden_dim"], bool)
+        or raw["hidden_dim"] <= 0
+        or not isinstance(raw["layers"], int)
+        or isinstance(raw["layers"], bool)
+        or raw["layers"] <= 0
+        or raw["neighbor_aggregation"] != "mean"
+        or raw["relation_aggregation"] not in {"mean", "sum"}
+        or raw["activation"] != "elu"
+        or raw["normalization"] != "layernorm"
+        or raw["residual"] is not True
+        or not isinstance(raw["dropout"], (int, float))
+        or isinstance(raw["dropout"], bool)
+        or not 0 <= raw["dropout"] < 1
+    ):
+        raise HGNNContractError("HGNN dimensions, aggregation or layer policy changed")
+    return HGNNConfig(
+        raw["hidden_dim"],
+        raw["layers"],
+        raw["neighbor_aggregation"],
+        raw["relation_aggregation"],
+        raw["activation"],
+        raw["normalization"],
+        raw["residual"],
+        float(raw["dropout"]),
+    )
+
+
+def load_hgnn_config(root: Path) -> HGNNConfig:
+    """Load the experimental architecture with the repository YAML validator."""
+    return validate_hgnn_config(read_unique_yaml(root / "configs/models/hgnn.yaml"))
+
+
+def build_seed_graph(
+    neighborhood: TemporalNeighborhood,
+    transaction_features: torch.Tensor,
+    architecture: GraphArchitecture,
+) -> HeteroData:
+    """Convert one Phase 7A local view to inputs with no labels, IDs or time scalars."""
+    neighborhood.validate()
+    if (
+        set(neighborhood.entity_indices) != set(architecture.node_types) - {"txn"}
+        or set(neighborhood.edge_indices) != set(architecture.edge_types)
+        or transaction_features.ndim != 2
+        or transaction_features.shape[0] != neighborhood.transaction_references.size
+        or transaction_features.shape[1] not in {6, 10}
+        or transaction_features.dtype != torch.float32
+        or not torch.isfinite(transaction_features).all()
+    ):
+        raise HGNNContractError("Seed-local features or graph types changed")
+    graph = HeteroData()
+    graph["txn"].x = transaction_features
+    graph["txn"].num_nodes = transaction_features.shape[0]
+    for name, indices in neighborhood.entity_indices.items():
+        graph[name].node_index = torch.from_numpy(
+            indices.astype(np.int64, copy=False)
+        ).to(transaction_features.device)
+        graph[name].num_nodes = indices.size
+    for relation, edge_index in neighborhood.edge_indices.items():
+        graph[relation].edge_index = torch.from_numpy(edge_index).to(
+            transaction_features.device
+        )
+    graph.graph_scope = "seed_local_temporal_only"
+    return graph
+
+
+def validate_hgnn_input(
+    graph: HeteroData,
+    architecture: GraphArchitecture,
+    entity_counts: Mapping[str, int],
+    feature_dim: int,
+) -> None:
+    """Reject full-graph use, feature leakage and malformed local typed indices."""
+    if (
+        graph.graph_scope != "seed_local_temporal_only"
+        or set(graph.node_types) != set(architecture.node_types)
+        or set(graph.edge_types) != set(architecture.edge_types)
+        or set(entity_counts) != set(architecture.node_types) - {"txn"}
+    ):
+        raise HGNNContractError("HGNN requires the complete seed-local typed schema")
+    transaction = graph["txn"]
+    if (
+        set(transaction.keys()) != {"x", "num_nodes"}
+        or transaction.x.dtype != torch.float32
+        or transaction.x.ndim != 2
+        or transaction.x.shape != (transaction.num_nodes, feature_dim)
+        or transaction.num_nodes < 1
+        or not torch.isfinite(transaction.x).all()
+    ):
+        raise HGNNContractError("Transaction inputs must contain only finite features")
+    for entity in architecture.entities:
+        name = entity.node_type
+        store = graph[name]
+        indices = store.node_index
+        if (
+            set(store.keys()) != {"node_index", "num_nodes"}
+            or indices.dtype != torch.long
+            or indices.ndim != 1
+            or indices.numel() != store.num_nodes
+            or (
+                indices.numel()
+                and (indices.min() < 0 or indices.max() >= entity_counts[name])
+            )
+        ):
+            raise HGNNContractError(f"{name}: global entity embedding indices changed")
+        forward = graph[("txn", f"has_{name}", name)].edge_index
+        reverse = graph[(name, f"rev_has_{name}", "txn")].edge_index
+        if (
+            forward.dtype != torch.long
+            or forward.ndim != 2
+            or forward.shape[0] != 2
+            or reverse.dtype != torch.long
+            or reverse.shape != forward.shape
+            or not torch.equal(reverse, forward.flip(0))
+            or (
+                forward.numel()
+                and (
+                    forward.min() < 0
+                    or forward[0].max() >= transaction.num_nodes
+                    or forward[1].max() >= store.num_nodes
+                )
+            )
+        ):
+            raise HGNNContractError(
+                f"{name}: local edge bounds or reverse relation changed"
+            )
+
+
+class HGNN(nn.Module):
+    """Two-layer typed GraphSAGE with independent entity embeddings and seed logits."""
+
+    def __init__(
+        self,
+        architecture: GraphArchitecture,
+        entity_counts: Mapping[str, int],
+        transaction_feature_dim: int,
+        config: HGNNConfig,
+    ) -> None:
+        super().__init__()
+        if transaction_feature_dim not in {6, 10}:
+            raise HGNNContractError("Transaction inputs must have six or ten features")
+        if set(entity_counts) != set(architecture.node_types) - {"txn"} or any(
+            count < 0 for count in entity_counts.values()
+        ):
+            raise HGNNContractError("HGNN needs all 14 nonnegative typed cardinalities")
+        self.architecture = architecture
+        self.entity_counts = dict(entity_counts)
+        self.feature_dim = transaction_feature_dim
+        self.config = config
+        hidden = config.hidden_dim
+        self.transaction_projection = nn.Linear(transaction_feature_dim, hidden)
+        self.entity_embeddings = nn.ModuleDict(
+            {name: nn.Embedding(count, hidden) for name, count in entity_counts.items()}
+        )
+        self.convolutions = nn.ModuleList(
+            [
+                HeteroConv(
+                    {
+                        relation: SAGEConv(
+                            (hidden, hidden), hidden, aggr=config.neighbor_aggregation
+                        )
+                        for relation in architecture.edge_types
+                    },
+                    aggr=config.relation_aggregation,
+                )
+                for _ in range(config.layers)
+            ]
+        )
+        self.normalizations = nn.ModuleList(
+            [
+                nn.ModuleDict(
+                    {name: nn.LayerNorm(hidden) for name in architecture.node_types}
+                )
+                for _ in range(config.layers)
+            ]
+        )
+        self.dropout = nn.Dropout(config.dropout)
+        self.classifier = nn.Linear(hidden, 1)
+
+    def forward(
+        self, graph: HeteroData, seed_indices: torch.Tensor | None = None
+    ) -> HGNNOutput:
+        """Return raw logits for designated seeds and all local transaction states."""
+        validate_hgnn_input(
+            graph, self.architecture, self.entity_counts, self.feature_dim
+        )
+        x_dict = {"txn": self.transaction_projection(graph["txn"].x)}
+        for name, embedding in self.entity_embeddings.items():
+            x_dict[name] = embedding(graph[name].node_index)
+        # Empty relations are omitted so they cannot dilute active relation means.
+        active_edges = {
+            relation: edge_index
+            for relation, edge_index in graph.edge_index_dict.items()
+            if edge_index.shape[1] > 0
+        }
+        for convolution, normalizations in zip(
+            self.convolutions, self.normalizations, strict=True
+        ):
+            messages = convolution(x_dict, active_edges) if active_edges else {}
+            x_dict = {
+                name: self.dropout(
+                    F.elu(
+                        normalizations[name](
+                            features + messages.get(name, torch.zeros_like(features))
+                        )
+                    )
+                )
+                for name, features in x_dict.items()
+            }
+        if seed_indices is None:
+            seed_indices = torch.zeros(1, dtype=torch.long, device=x_dict["txn"].device)
+        if (
+            seed_indices.dtype != torch.long
+            or seed_indices.ndim != 1
+            or seed_indices.numel() == 0
+            or seed_indices.min() < 0
+            or seed_indices.max() >= x_dict["txn"].shape[0]
+        ):
+            raise HGNNContractError("Seed indices must name local transaction rows")
+        logits = self.classifier(x_dict["txn"][seed_indices]).squeeze(-1)
+        return HGNNOutput(logits, x_dict["txn"])
