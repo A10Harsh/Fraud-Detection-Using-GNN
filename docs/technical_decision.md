@@ -120,15 +120,15 @@ Use REJECTED for unsuitable alternatives. Administrative and routine engineering
 ### TD-06 — AGAEP Generator
 
 - Phase: 8.
-- Phase 8A [proposal](phase_8a_agaep_architecture.md), after reviewing the uploaded report §§3.2–4.3: use present-forward-type attention and paired gates on existing historical edges; retain current associations, strict-prior eligibility and disconnected seed components. [Phase 8B](phase_8b_agaep_generator.md) implements provisional 64-wide ELU attention/edge-score MLPs with null context and neutral temperature 1.0; current-batch fraud labels remain excluded. Budget and adversarial objectives remain unselected.
+- Phase 8A [proposal](phase_8a_agaep_architecture.md), after reviewing the uploaded report §§3.2–4.3: use present-forward-type attention and paired gates on existing historical edges; retain current associations, strict-prior eligibility and disconnected seed components. [Phase 8B](phase_8b_agaep_generator.md) implements provisional 64-wide ELU attention/edge-score MLPs with null context and neutral temperature 1.0. [Phase 8C](phase_8c_differentiable_perturbation.md) applies a per-seed hard cap to Bernoulli drops, restoring excess drops by lowest keep-probability rank before the same straight-through surrogate. This projection biases the draw; final budget and adversarial objectives remain unselected.
 - Evaluate legal graph modifications in controlled offline experiments.
 - Evidence: Context, attention, perturbation and graph integrity tests.
-- Status: PROPOSED; implementation and empirical validation OPEN.
+- Status: PROPOSED; bounded scoring/gating implemented, empirical validation OPEN.
 
 ### TD-07 — Adversarial Losses and Gradient Flow
 
 - Phase: 8.
-- Phase 8A proposes seed-only BCE objectives with clean and adversarial terms; numerical weights remain unset. The report inconsistently describes a fraud-only versus additional real/fake head; do not add an unjustified head. Standard `SAGEConv` cannot backpropagate through integer edge filtering, so a matching differentiable weighted message path and full gradient checks are required before training. Focal Loss remains a later controlled comparison.
+- Phase 8A specifies seed-only clean and adversarial objectives; the report's extra real/fake head remains unjustified. [Phase 8C](phase_8c_differentiable_perturbation.md) preserves vanilla `SAGEConv` and adds compatible weighted mean aggregation. [Phase 8D](phase_8d_adversarial_training.md) implements bounded alternating updates: negative perturbed loss for Generator, clean plus weighted perturbed loss for discriminator, and a provisional squared expected-budget excess penalty alongside the hard cap. Natural BCE/Focal seeds, separate optimizers, frozen phases and E1 provenance are checked synthetically. Numerical settings, gradient variance, full training, Focal comparison and all 15 model risks remain OPEN.
 - Verify intended Generator gradients independently from auxiliary regularizers.
 - Evidence: Gradient checks, numerical stability tests and ablation studies.
 - Status: OPEN.

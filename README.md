@@ -2,7 +2,7 @@
 
 A production-oriented financial fraud detection project combining machine learning, heterogeneous graph neural networks, adversarial robustness, Model Risk Management and MLOps.
 
-Phases 1–6 and Phase 7A–7E.2 technical work are complete as an offline experimental system using the IEEE-CIS dataset. XGBoost and the HGNN architecture, temporal sampling, training pipeline and bounded CUDA verification are implemented. Phase 7E.3, 7E.4 and 7F are deferred. [Phase 8A](docs/phase_8a_agaep_architecture.md) specifies AGAEP-HGNN, and [Phase 8B](docs/phase_8b_agaep_generator.md) implements continuous edge-type attention and eligible edge scores. Differentiable perturbation and adversarial training are pending. No full HGNN training or graph model selection has occurred.
+Phases 1–6 and Phase 7A–7E.2 technical work are complete as an offline experimental system using the IEEE-CIS dataset. XGBoost and the HGNN architecture, temporal sampling, training pipeline and bounded CUDA verification are implemented. Phase 7E.3, 7E.4 and 7F are deferred. [Phase 8A](docs/phase_8a_agaep_architecture.md) specifies AGAEP-HGNN; [Phase 8B](docs/phase_8b_agaep_generator.md) implements edge-type scores, [Phase 8C](docs/phase_8c_differentiable_perturbation.md) adds paired budgeted gates, and [Phase 8D](docs/phase_8d_adversarial_training.md) implements bounded alternating training. No full HGNN/AGAEP training or graph model selection has occurred.
 
 The [project overview](docs/project_overview.md) owns the architecture, stack and approved 18-phase roadmap. The [validation policy](docs/project_validation_policy.md) owns evaluation and promotion gates. No feature, threshold or model is approved for production, and all 15 model risks remain open.
 

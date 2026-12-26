@@ -152,7 +152,7 @@ The approved 18 phases remain the project structure. Phase 3A delivered chronolo
 
 Computational constraints motivate postponing standalone full HGNN training until AGAEP-HGNN development is complete. The shared supervised discriminator pretraining run will be checkpointed as the HGNN baseline **before** adversarial updates. Adversarial training then starts from that preserved checkpoint; Phase 9 compares both under consistent feature, temporal, sampling and evaluation controls. This scheduling decision does not approve a model or close any of the 15 open model risks.
 
-Phase 8A has a validated proposal and executed synthetic notebook. [Phase 8B](phase_8b_agaep_generator.md) adds attention and candidate edge scores with structural and gradient checks. The revised experiment plan retains E1, E3 and optional E4; E2 and E5 are retired as standalone runs. Differentiable perturbation, adversarial training and full-data experiments remain pending; the adversarial budget and objective weights are unset.
+Phase 8A has a validated proposal and executed synthetic notebook. [Phase 8B](phase_8b_agaep_generator.md) adds attention and candidate edge scores; [Phase 8C](phase_8c_differentiable_perturbation.md) adds paired budgeted straight-through gates and weighted HGNN aggregation; [Phase 8D](phase_8d_adversarial_training.md) adds bounded alternating optimization and checkpoint recovery. The experiment plan retains E1, E3 and optional E4; E2 and E5 are retired as standalone runs. Full-data experiments and final budget/objective selection remain pending.
 
 Production cloud hosting is deferred until the complete system is validated; bounded remote GPU experiments are development evidence.
 

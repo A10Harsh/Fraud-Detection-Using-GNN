@@ -33,6 +33,7 @@ class SeedBatch:
     seed_references: tuple[int, ...]
     labels: torch.Tensor | None
     component_references: tuple[tuple[int, ...], ...]
+    samples: tuple[SampledNeighborhood, ...]  # provenance for typed temporal candidates
 
 
 def _assemble_batch(
@@ -81,7 +82,12 @@ def _assemble_batch(
     ):
         raise HGNNContractError("Seed labels must be binary int64 sidecar values")
     return SeedBatch(
-        graph, seed_indices, tuple(references), seed_labels, tuple(components)
+        graph,
+        seed_indices,
+        tuple(references),
+        seed_labels,
+        tuple(components),
+        tuple(samples),
     )
 
 

@@ -1,6 +1,6 @@
 # Phase 8A — AGAEP-HGNN architecture proposal
 
-**Status:** specified and synthetically demonstrated; [Phase 8B](phase_8b_agaep_generator.md) implements continuous Generator scores. Weighted message passing and adversarial training remain unimplemented and unapproved. See the [executed notebook](../notebooks/agaep/01_architecture_and_mathematics.ipynb), [configuration](../configs/models/agaep_hgnn.yaml), [HGNN architecture](phase_7b_hgnn_architecture.md) and [validation policy](project_validation_policy.md).
+**Status:** specified and synthetically demonstrated; [Phase 8B](phase_8b_agaep_generator.md) implements continuous Generator scores, [Phase 8C](phase_8c_differentiable_perturbation.md) adds budgeted paired gates and weighted HGNN aggregation, and [Phase 8D](phase_8d_adversarial_training.md) verifies bounded alternating updates. Full-data adversarial training remains pending. See the [executed notebook](../notebooks/agaep/01_architecture_and_mathematics.ipynb), [configuration](../configs/models/agaep_hgnn.yaml), [HGNN architecture](phase_7b_hgnn_architecture.md) and [validation policy](project_validation_policy.md).
 
 ## Source boundary
 
@@ -64,4 +64,4 @@ Failure modes requiring later tests include zero/near-zero gate denominators, hi
 
 ## Phase boundary
 
-The YAML deliberately leaves budget, adversarial weights and update ratio `null`. Its validator checks the graph/HGNN contract and rejects changes to temporal, reverse and label-sensitive policy fields. The neutral score temperature and continuous scoring MLP are implemented in [Phase 8B](phase_8b_agaep_generator.md). Mask sampling, weighted adapter, gradient verification through the full discriminator, adversarial training, tuning and full-data performance remain later work.
+The YAML deliberately leaves budget, adversarial weights and update ratio `null`. Its validator checks the graph/HGNN contract and rejects changes to temporal, reverse and label-sensitive policy fields. The neutral score temperature and continuous scoring MLP are implemented in [Phase 8B](phase_8b_agaep_generator.md); [Phase 8C](phase_8c_differentiable_perturbation.md) adds mask sampling, budget projection, weighted aggregation and a synthetic discriminator-to-Generator gradient check. The alternating training loop, tuning and full-data performance remain later work.

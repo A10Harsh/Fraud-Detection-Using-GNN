@@ -22,6 +22,9 @@ class GeneratorCandidates:
     """Candidate positions in forward edge arrays, aligned to disjoint components."""
 
     seed_indices: torch.Tensor  # [B], local transaction rows
+    seed_references: tuple[int, ...]  # stable global references for RNG isolation
+    seed_offsets: torch.Tensor  # raw int64 [B]
+    transaction_offsets: torch.Tensor  # raw int64 [N], aligned with local rows
     relation_present: torch.Tensor  # bool [B, 14]
     edge_positions: dict[str, torch.Tensor]  # int64 [C_r]
     edge_components: dict[str, torch.Tensor]  # int64 [C_r]
@@ -87,11 +90,17 @@ def build_generator_candidates(
     positions: dict[str, list[torch.Tensor]] = {name: [] for name in names}
     components: dict[str, list[torch.Tensor]] = {name: [] for name in names}
     cursors = {name: 0 for name in names}
+    offsets = []
+    seed_references = []
+    seed_offsets = []
     for component, sample in enumerate(samples):
         sample.graph.validate()
         local_count = sample.graph.transaction_references.size
         if graph["txn"].ptr[component + 1] - graph["txn"].ptr[component] != local_count:
             raise AGAEPContractError("Sampled transaction rows do not align with Batch")
+        offsets.append(torch.as_tensor(sample.graph.transaction_offsets, device=device))
+        seed_references.append(int(sample.graph.seed_reference))
+        seed_offsets.append(int(sample.graph.seed_offset))
         for relation_index, name in enumerate(names):
             count, historical = _validate_sample_slice(
                 graph, sample, component, name, cursors[name]
@@ -123,8 +132,16 @@ def build_generator_candidates(
             if components[name]
             else torch.empty(0, dtype=torch.long, device=device)
         )
+    if len(set(seed_references)) != len(seed_references):
+        raise AGAEPContractError("Generator seed references must be unique")
     return GeneratorCandidates(
-        graph["txn"].ptr[:-1].clone(), presence, edge_positions, edge_components
+        graph["txn"].ptr[:-1].clone(),
+        tuple(seed_references),
+        torch.tensor(seed_offsets, dtype=torch.long, device=device),
+        torch.cat(offsets).to(torch.long),
+        presence,
+        edge_positions,
+        edge_components,
     )
 
 
@@ -174,6 +191,9 @@ class EdgeTypeAttentionGenerator(nn.Module):
             or not torch.isfinite(transaction_states).all()
             or candidates.relation_present.shape != (graph.num_graphs, 14)
             or candidates.relation_present.dtype != torch.bool
+            or len(candidates.seed_references) != graph.num_graphs
+            or candidates.seed_offsets.shape != (graph.num_graphs,)
+            or candidates.transaction_offsets.shape != (nodes,)
             or graph["txn"].x.device != transaction_states.device
             or candidates.seed_indices.device != transaction_states.device
             or not torch.equal(candidates.seed_indices, graph["txn"].ptr[:-1])
