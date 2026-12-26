@@ -1,0 +1,14 @@
+# Diagnostic proposals only; no fanout is selected for HGNN training.
+version: 1
+status: proposed_unselected
+random_seed: 42
+profiles:
+  fanout_5:
+    default: 5
+    per_relation: {}
+  fanout_10:
+    default: 10
+    per_relation: {}
+  fanout_20:
+    default: 20
+    per_relation: {}

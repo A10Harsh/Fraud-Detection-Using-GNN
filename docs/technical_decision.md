@@ -50,7 +50,7 @@ Use REJECTED for unsuitable alternatives. Administrative and routine engineering
 - Decision: Adopt the 18-phase roadmap in project_overview.md.
 - Requirement: Maintain consistent phase dependencies and documentation.
 - Status: Approved project direction; verify repository alignment.
-- Phase 5A approved strategy: Optimize XGBoost locally on Mac M2 CPU in Phase 5; use approximately 3–5 targeted Kaggle/Colab CUDA HGNN trials in Phase 7 and approximately 2–3 AGAEP-specific CUDA trials reusing HGNN parameters in Phase 8. Phase 9 handles comparative evaluation, calibration, thresholds and candidate selection. Trial budgets remain provisional pending compute benchmarks; remote GPUs wait for graph phases.
+- Revised Phase 7/8 sequencing: Computational constraints postpone standalone full HGNN training until AGAEP-HGNN technical development is complete. Phase 7A–7E.2 technical gates are complete; 7E.3, 7E.4 and 7F are deferred, not completed. After AGAEP architecture and gradient controls are implemented, pretrain the shared discriminator under supervision, preserve an immutable baseline checkpoint and provenance before adversarial updates, then perform controlled adversarial training. Phase 9 compares the supervised and adversarial candidates under matched chronological controls. Earlier trial ranges are provisional and no model is selected.
 
 ### TD-01 — Dataset and Validation
 
@@ -112,8 +112,8 @@ Use REJECTED for unsuitable alternatives. Administrative and routine engineering
 ### TD-05 — HGNN Architecture
 
 - Phase: 7.
-- Initial architecture: two HeteroConv/SAGEConv layers, hidden dimension 64, residuals, LayerNorm and dropout 0.2.
-- Resolve activation, initialization, entity dimensions and relation aggregation.
+- Phase 7B [experimental architecture](phase_7b_hgnn_architecture.md): two typed HeteroConv/SAGEConv layers, width-64 transaction projection and independent typed embeddings, mean neighbor and provisional mean active-relation aggregation, residual LayerNorm–ELU–dropout 0.2 blocks, and raw seed logits. Synthetic and bounded CPU passes verify tensor/gradient plumbing, not trained performance.
+- Phase 7C [mini-batch validation](phase_7c_minibatch_and_leakage.md) preserves disjoint seed components and masks absent per-component relation outputs before the provisional mean. Synthetic and bounded real-graph fixed-weight logits agree within `atol=1e-6`, `rtol=1e-5`; this does not select batch size or establish training/serving safety. Activation, relation aggregation, initialization, entity-state policy, optimization and architecture comparisons remain OPEN.
 - Evidence: Tensor tests, learning curves and architecture comparisons.
 - Status: PROPOSED.
 
@@ -137,7 +137,7 @@ Use REJECTED for unsuitable alternatives. Administrative and routine engineering
 
 - Phases: 7, 8, 9.
 - Compare natural and balanced seed-node sampling.
-- Resolve optimizer, learning rate, epochs, update schedules, batch sizes, fanout and checkpoint selection.
+- Phase 7A [bounded temporal sampler](phase_7a_temporal_sampling.md), 7B [HGNN architecture](phase_7b_hgnn_architecture.md), 7C [disconnected batches/leakage checks](phase_7c_minibatch_and_leakage.md), 7D [training pipeline](phase_7d_hgnn_training.md), 7E.1 [portable Kaggle preparation](phase_7e1_kaggle_preparation.md) and 7E.2 [bounded T4 CUDA/recovery/transfer verification](phase_7e2_cuda_verification.md) are technically complete. Phase 7E.3, 7E.4 and 7F remain deferred. The clean-commit transfer verifies permanent checkpoint recovery, not full-data performance. Preserve the supervised discriminator checkpoint as the HGNN baseline before adversarial updates; loss, seed policy, learning rate, batch size, fanout and model selection remain OPEN.
 - Evaluate regularization, initialization and hyperparameter sensitivity.
 - Evidence: Repeated-seed experiments and learning curves.
 - Status: OPEN.
@@ -145,7 +145,7 @@ Use REJECTED for unsuitable alternatives. Administrative and routine engineering
 ### TD-09 — Runtime and Resources
 
 - Phases: 1, 7, 8, 14, 18.
-- Define compatible Python, PyTorch, PyG and CUDA environments.
+- Define compatible Python, PyTorch, PyG and CUDA environments; Phase 7E.2 observed one Kaggle T4 with locked PyTorch 2.15.0+cu132, while future Kaggle image/device compatibility remains OPEN.
 - Separate local development, remote training and serving dependencies.
 - Evidence: Compatibility tests and CPU/GPU resource benchmarks.
 - Status: OPEN.

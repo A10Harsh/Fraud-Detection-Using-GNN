@@ -29,14 +29,19 @@ class EntityAdjacency:
     transactions: np.ndarray
     offsets: np.ndarray
 
-    def prior(self, entity_index: int, seed_offset: int) -> np.ndarray:
-        """Return only transaction references with offset strictly below the seed."""
+    def eligible_range(self, entity_index: int, seed_offset: int) -> tuple[int, int]:
+        """Return CSR positions before a raw seed offset without copying rows."""
         if entity_index < 0 or entity_index + 1 >= self.indptr.size:
             raise TemporalGraphError("Entity index is outside its typed vocabulary")
         start, end = self.indptr[entity_index : entity_index + 2]
         stop = start + np.searchsorted(
             self.offsets[start:end], seed_offset, side="left"
         )
+        return int(start), int(stop)
+
+    def prior(self, entity_index: int, seed_offset: int) -> np.ndarray:
+        """Return only transaction references with offset strictly below the seed."""
+        start, stop = self.eligible_range(entity_index, seed_offset)
         return self.transactions[start:stop]
 
     def total_degree(self, entity_index: int) -> int:

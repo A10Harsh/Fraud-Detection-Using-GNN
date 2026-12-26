@@ -10,7 +10,7 @@ Use IEEE-CIS transaction and identity data. Join on `TransactionID` while preser
 
 The current **conditional offline proposal** has six scalar HGNN transaction inputs: `log1p(TransactionAmt)`, `identity_available`, robust-scaled `C1`, `D1` and `V13`, and the binary `ProductCD=C` indicator. This is not a claim about the prior project's exact six features or an approved production vector. For sampled transaction nodes: $X_{txn}\in\mathbb R^{N_{txn}\times6}$. Phase 4B implemented the five numerical components; Phase 4C implemented the provisional categorical indicator and an explicit missing/rare/unseen state sidecar. Evaluate transaction velocity, historical transaction frequency/amount statistics, entity reuse and historical graph statistics separately under strict point-in-time controls. Track initial and expanded dimensions separately; no direct cyclical time input is currently approved.
 
-Entity nodes are proposed to use learnable embeddings $E_t\in\mathbb R^{M_t\times d_t}$, where $M_t$ is vocabulary size and $d_t$ embedding dimension. Phase 4A–4C established source contracts and training-fitted numerical/categorical experimental transforms; their categorical indices are not graph indices. Phase 4D implemented offline historical state. Phase 6B now fits [independent typed graph vocabularies](phase_6b_node_construction.md) on training only; embeddings, edges, production scoring availability, final feature selection and production approval remain pending. See the [Phase 4 architecture](phase_4a_preprocessing_architecture.md) and [decision register](technical_decision.md).
+Entity nodes use learnable embeddings $E_t\in\mathbb R^{M_t\times d_t}$, where $M_t$ is vocabulary size and $d_t$ embedding dimension. Phase 4A–4C established source contracts and training-fitted numerical/categorical experimental transforms; their categorical indices are not graph indices. Phase 4D implemented offline historical state. Phase 6B fits [independent typed graph vocabularies](phase_6b_node_construction.md) on training only; Phase 7B adds [experimental typed embedding tables](phase_7b_hgnn_architecture.md). Production scoring availability, final feature selection and approval remain pending. See the [Phase 4 architecture](phase_4a_preprocessing_architecture.md) and [decision register](technical_decision.md).
 
 ## 3. Heterogeneous graph contract
 
@@ -24,7 +24,7 @@ Use PyTorch Geometric `HeteroData`. The [Phase 6A contract](phase_6a_graph_archi
 | Transaction labels | $N_{txn}$ |
 | Heterogeneous inputs | `x_dict`, `edge_index_dict` |
 
-Check node indices, duplicate edges and reverse-edge consistency; [Phase 6D diagnostics](phase_6d_graph_analytics.md) report training-only structure, [Phase 6E retrieval](phase_6e_temporal_validation.md) supplies seed-specific strict-prior neighborhoods, and [Phase 6F serialization](phase_6f_graph_pipeline.md) reconstructs portable CPU PyG views. Verify actual model message passing separately before historical predictions. Shared categories do not establish a person or fraud ring. Define unknown-entity and missing-context behavior.
+Check node indices, duplicate edges and reverse-edge consistency; [Phase 6D diagnostics](phase_6d_graph_analytics.md) report training-only structure, [Phase 6E retrieval](phase_6e_temporal_validation.md) supplies seed-specific strict-prior neighborhoods, and [Phase 6F serialization](phase_6f_graph_pipeline.md) reconstructs portable CPU PyG views. [Phase 7B](phase_7b_hgnn_architecture.md) accepts seed-local feature-only views; [Phase 7C](phase_7c_minibatch_and_leakage.md) checks model-level seed isolation on synthetic and bounded training graph batches. Full-training behavior and production-time safety remain unresolved. Shared categories do not establish a person or fraud ring. Define unknown-entity and missing-context behavior.
 
 ## 4. XGBoost benchmark
 
@@ -40,7 +40,7 @@ Phase 5D used three complete-timestamp expanding folds within original training,
 
 | Initial parameter | Value |
 |---|---|
-| Transaction input / projection | 6; Linear $6\to64$ |
+| Transaction input / projection | 6 or 10; Linear $F\to64$ |
 | Hidden dimension / layers | 64; two graph convolutions |
 | Operator / wrapper / within-relation aggregation | `SAGEConv`; `HeteroConv`; mean |
 | Residual / normalization / dropout | Enabled; `LayerNorm`; 0.2 |
@@ -66,13 +66,13 @@ Confirm intended-objective gradients for Generator and attention parameters, gra
 
 For binary target $y$ and predicted probability $p$, let $p_t=yp+(1-y)(1-p)$. Binary cross-entropy is $L_{BCE}=-\log(p_t)$; alpha-balanced Focal Loss is $L_{Focal}=-\alpha_t(1-p_t)^\gamma\log(p_t)$ with $\alpha_t=\alpha y+(1-\alpha)(1-y)$. Evaluate class weighting, $\alpha$, $\gamma$ and reduction strategy.
 
-Use `NeighborLoader` for scalable subgraph training. Compare natural and balanced seed-node sampling; apply supervised loss only to designated seed transactions, not incidental neighbors. Preserve natural validation/test class distributions and use global entity IDs for embedding lookup.
+Use the [Phase 7A bounded temporal sampler](phase_7a_temporal_sampling.md) for seed-specific strictly prior graph views. [Phase 7C](phase_7c_minibatch_and_leakage.md) builds disconnected PyG batches and checks fixed-weight logit invariance; [Phase 7D](phase_7d_hgnn_training.md) adds seed-only training, frozen initial-feature validation replay and controlled training-mode isolation tests. [Phase 7E.1](phase_7e1_kaggle_preparation.md) adds full frozen initial/expanded validation artifacts and a portable remote bundle; [Phase 7E.2](phase_7e2_cuda_verification.md) verifies bounded T4 CUDA recovery and experiment transfer. These stages are technically complete; 7E.3, 7E.4 and 7F are deferred. Compare natural and balanced seed sampling and loss choices only in later controlled runs. Preserve natural validation/test distributions and global entity IDs for embedding lookup. PyG `NeighborLoader` integration remains an unresolved choice.
 
 ## 8. Training and optimization
 
-Train and optimize XGBoost locally in Phase 5, then develop supervised HGNN with approximately 3–5 targeted Kaggle/Colab CUDA trials in Phase 7. Initialize the AGAEP Generator/discriminator, conduct pretraining, controlled adversarial training and fine-tuning, then reuse selected HGNN parameters with approximately 2–3 adversarial-specific CUDA trials in Phase 8. These trial ranges remain provisional until compute benchmarking. Phase 9 compares candidates, calibrates probabilities, optimizes thresholds and freezes configurations before final evaluation. Monitor train/validation loss and AP, under/overfitting, dropout/weight decay/early stopping, initialization/activation, exploding/vanishing gradients, non-finite values and adversarial stability.
+XGBoost's offline Phase 5 experiments are complete. Computational constraints defer standalone full HGNN training until AGAEP-HGNN technical development and gradient checks are complete. Then perform supervised pretraining of the shared discriminator, preserve its baseline checkpoint and provenance before adversarial updates, and train the adversarial model from that checkpoint. Phase 9 compares the supervised baseline and adversarial candidate on consistent chronological periods before calibration, threshold choice or candidate selection. Trial budgets and final training settings remain unselected. Monitor train/validation loss and AP, overfitting, gradient norms, non-finite values and adversarial stability.
 
-Use Optuna and MLflow with phase-specific search budgets and chronological validation. Evaluate learning rate, optimizer, weight decay, hidden/embedding dimensions, dropout, Focal Loss parameters, batch size, neighbor fanout, XGBoost depth/regularization/class weighting and approved AGAEP parameters. Assess sensitivity and repeated-seed stability. Never use final test data for optimization; remote GPU setup waits until graph development.
+Continue MLflow provenance for bounded development runs; reserve Optuna and full-run comparisons for resumed compute stages with phase-specific budgets and chronological validation. Evaluate learning rate, optimizer, weight decay, hidden/embedding dimensions, dropout, Focal Loss parameters, batch size, neighbor fanout and justified AGAEP parameters. Assess sensitivity and repeated-seed stability. Never use final test data for optimization. Bounded CUDA verification does not select training settings or authorize full-data runs.
 
 ## 9. Evaluation and production
 

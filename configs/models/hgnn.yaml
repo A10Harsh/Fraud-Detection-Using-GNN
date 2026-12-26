@@ -1,0 +1,11 @@
+# Experimental Phase 7B architecture; no training or model approval.
+version: 1
+status: experimental_untrained
+hidden_dim: 64
+layers: 2
+neighbor_aggregation: mean
+relation_aggregation: mean
+activation: elu
+normalization: layernorm
+residual: true
+dropout: 0.2

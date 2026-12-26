@@ -104,10 +104,24 @@ class TemporalValidationReplay:
 
     def prior(self, name: str, entity_index: int, seed_offset: int) -> np.ndarray:
         """Binary-search committed validation rows strictly before the seed."""
-        times = self._times[name].get(entity_index, [])
         references = self._references[name].get(entity_index, [])
-        stop = bisect.bisect_left(times, seed_offset)
+        stop = self.prior_count(name, entity_index, seed_offset)
         return np.asarray(references[:stop], dtype=np.int64)
+
+    def prior_count(self, name: str, entity_index: int, seed_offset: int) -> int:
+        """Count eligible committed rows without materializing their references."""
+        return bisect.bisect_left(self._times[name].get(entity_index, []), seed_offset)
+
+    def take_prior_positions(
+        self, name: str, entity_index: int, positions: np.ndarray
+    ) -> np.ndarray:
+        """Take only requested positions in a committed typed history list."""
+        references = self._references[name].get(entity_index, [])
+        return np.fromiter(
+            (references[int(position)] for position in positions),
+            dtype=np.int64,
+            count=positions.size,
+        )
 
     def diagnose_seed(self, seed: ValidationSeed) -> dict[str, int]:
         """Count structural versus eligible two-hop context before committing."""

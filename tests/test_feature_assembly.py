@@ -24,7 +24,10 @@ from fraud_detection.features.historical import (
     transform_historical,
 )
 from fraud_detection.features.numerical import FittedNumerical, fit_numerical
-from fraud_detection.features.preprocessing import validate_preprocessing_plan
+from fraud_detection.features.preprocessing import (
+    PreprocessingPlanError,
+    validate_preprocessing_plan,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 HASH = "a" * 64
@@ -236,3 +239,34 @@ def test_serialization_readback_and_determinism(tmp_path: Path) -> None:
     )
     with pytest.raises(FeatureAssemblyError, match="row counts"):
         save_assembled(tmp_path, bad, spec, {"training_sha256": HASH})
+
+
+def test_validation_graph_features_reuse_frozen_training_fit() -> None:
+    """Phase 7C validation rows may transform but cannot refit statistics."""
+    frame, history, categorical, fitted = fitted_inputs()
+    numerical = fitted["hgnn"]
+    parameters_before = deepcopy(numerical.parameters)
+    counts_before = deepcopy(categorical.counts)
+    validation = frame.head(1).with_columns(
+        pl.lit(100).alias("TransactionID"),
+        pl.lit(1e8).alias("TransactionAmt"),
+        pl.lit("new_product").alias("ProductCD"),
+    )
+    result = assemble_model_features(
+        validation, history, PLAN, numerical, categorical, SPECS["hgnn_initial"]
+    )
+    assert result.values.shape == (1, 6)
+    assert result.values.select(pl.all().is_finite().all()).row(0) == (True,) * 6
+    assert result.transaction_ids.to_list() == [100]
+    assert numerical.parameters == parameters_before
+    assert categorical.counts == counts_before
+    with pytest.raises(PreprocessingPlanError, match="training split"):
+        fit_numerical(
+            validation.select(numerical.source_columns),
+            PLAN,
+            "hgnn",
+            split="validation",
+            actual_sha256=HASH,
+            manifest_train_sha256=HASH,
+            contract_sha256=CONTRACT_HASH,
+        )
