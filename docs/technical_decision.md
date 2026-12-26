@@ -120,15 +120,15 @@ Use REJECTED for unsuitable alternatives. Administrative and routine engineering
 ### TD-06 — AGAEP Generator
 
 - Phase: 8.
-- Define context encoding, EdgeTypeAttention, scoring and perturbation constraints.
+- Phase 8A [proposal](phase_8a_agaep_architecture.md), after reviewing the uploaded report §§3.2–4.3: use present-forward-type attention and paired gates on existing historical edges; retain current associations, strict-prior eligibility and disconnected seed components. The report's current-batch fraud context requires verified prior label release; use a null context where unavailable. Budget and scoring architecture remain unselected.
 - Evaluate legal graph modifications in controlled offline experiments.
 - Evidence: Context, attention, perturbation and graph integrity tests.
-- Status: OPEN.
+- Status: PROPOSED; implementation and empirical validation OPEN.
 
 ### TD-07 — Adversarial Losses and Gradient Flow
 
 - Phase: 8.
-- Define Generator/discriminator objectives, Focal Loss configuration and differentiable message passing.
+- Phase 8A proposes seed-only BCE objectives with clean and adversarial terms; numerical weights remain unset. The report inconsistently describes a fraud-only versus additional real/fake head; do not add an unjustified head. Standard `SAGEConv` cannot backpropagate through integer edge filtering, so a matching differentiable weighted message path and full gradient checks are required before training. Focal Loss remains a later controlled comparison.
 - Verify intended Generator gradients independently from auxiliary regularizers.
 - Evidence: Gradient checks, numerical stability tests and ablation studies.
 - Status: OPEN.

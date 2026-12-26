@@ -54,9 +54,11 @@ Within-relation neighbor and cross-relation aggregations are distinct. The head 
 
 ## 6. AGAEP-HGNN framework
 
+The [Phase 8A architecture and mathematics](phase_8a_agaep_architecture.md) specifies a proposed paired-edge perturbation mechanism, generator/discriminator objectives and training sequence. Its configuration is a validated, untrained contract with unset adversarial controls; differentiable weighted message passing remains a later implementation gate.
+
 Attention-Guided Adaptive Edge Perturbation trains a comparable HGNN discriminator on original and controlled perturbed graphs. Components: Generator for structural perturbations; fraud-context encoder; relation-specific `EdgeTypeAttention`; valid perturbation mechanism; and fraud discriminator. Keep the Generator outside ordinary serving unless experiments justify it.
 
-For nonempty available fraud-context set $F$, $c=\frac{1}{|F|}\sum_{i\in F}h_i$. Define label availability, embedding detachment and empty-context behavior; held-out labels are forbidden during ordinary inference. Relation attention uses $a=f_\theta(c)$ and $\alpha_r=e^{a_r}/\sum_{q=1}^{R}e^{a_q}$ for validated relation count $R$. Evaluate attention architecture and normalization; attention is not automatically causal importance.
+For nonempty available fraud-context set $F$, $c=\frac{1}{|F|}\sum_{i\in F}h_i$. Label release must precede the seed; without evidence use a learned null context, and never use validation or held-out labels as inputs. Phase 8A proposes attention normalized across the forward relation types **present in each seed view**, with reverse types tied to their corresponding forward type. Evaluate attention architecture and normalization; attention is not automatically causal importance.
 
 Run controlled offline perturbations with documented candidate sets, probability functions, graph constraints, budgets, mask semantics and reverse-edge synchronization. Reference Bernoulli mask: $m_e\sim\operatorname{Bernoulli}(p_e)$. A straight-through surrogate is $\widetilde m=\operatorname{stopgrad}(m-p)+p$: the forward mask is discrete while its surrogate derivative with respect to $p$ is one. Boolean indexing of integer edge indices alone cannot carry a differentiable Generator-to-discriminator path. Standard `SAGEConv` has no direct edge-weight argument; verify a compatible differentiable message-passing implementation before adversarial training.
 

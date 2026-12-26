@@ -1,0 +1,34 @@
+# Phase 8A proposal only. Null training controls require later experimental selection.
+version: 1
+status: proposed_untrained
+discriminator:
+  config: configs/models/hgnn.yaml
+  feature_dimensions: [6, 10]
+  reuse: shared_hgnn_weights
+generator:
+  hidden_dim: 64
+  context: available_prior_training_fraud_or_null
+  historical_embeddings_detached: true
+  empty_context: learned_null
+attention:
+  scope: present_forward_types
+  reverse_policy: tied
+  normalization: softmax
+  score_inputs: [seed_embedding, relation_embedding, fraud_context]
+perturbation:
+  candidates: existing_historical_edges
+  current_seed_edges: always_keep
+  temporal_policy: strictly_earlier
+  mask: straight_through_bernoulli
+  reverse_policy: tied
+  max_removed_fraction: null
+objectives:
+  supervised: bce_with_logits
+  generator: maximize_perturbed_seed_loss_with_budget_penalty
+  discriminator: clean_plus_weighted_perturbed_seed_loss
+  adversarial_weight: null
+  budget_penalty_weight: null
+training:
+  pretrain: supervised_then_preserve_baseline_checkpoint
+  adversarial: alternating_generator_discriminator
+  generator_steps_per_batch: null
