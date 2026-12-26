@@ -120,7 +120,7 @@ Use REJECTED for unsuitable alternatives. Administrative and routine engineering
 ### TD-06 — AGAEP Generator
 
 - Phase: 8.
-- Phase 8A [proposal](phase_8a_agaep_architecture.md), after reviewing the uploaded report §§3.2–4.3: use present-forward-type attention and paired gates on existing historical edges; retain current associations, strict-prior eligibility and disconnected seed components. The report's current-batch fraud context requires verified prior label release; use a null context where unavailable. Budget and scoring architecture remain unselected.
+- Phase 8A [proposal](phase_8a_agaep_architecture.md), after reviewing the uploaded report §§3.2–4.3: use present-forward-type attention and paired gates on existing historical edges; retain current associations, strict-prior eligibility and disconnected seed components. [Phase 8B](phase_8b_agaep_generator.md) implements provisional 64-wide ELU attention/edge-score MLPs with null context and neutral temperature 1.0; current-batch fraud labels remain excluded. Budget and adversarial objectives remain unselected.
 - Evaluate legal graph modifications in controlled offline experiments.
 - Evidence: Context, attention, perturbation and graph integrity tests.
 - Status: PROPOSED; implementation and empirical validation OPEN.
@@ -137,7 +137,7 @@ Use REJECTED for unsuitable alternatives. Administrative and routine engineering
 
 - Phases: 7, 8, 9.
 - Compare natural and balanced seed-node sampling.
-- Phase 7A [bounded temporal sampler](phase_7a_temporal_sampling.md), 7B [HGNN architecture](phase_7b_hgnn_architecture.md), 7C [disconnected batches/leakage checks](phase_7c_minibatch_and_leakage.md), 7D [training pipeline](phase_7d_hgnn_training.md), 7E.1 [portable Kaggle preparation](phase_7e1_kaggle_preparation.md) and 7E.2 [bounded T4 CUDA/recovery/transfer verification](phase_7e2_cuda_verification.md) are technically complete. Phase 7E.3, 7E.4 and 7F remain deferred. The clean-commit transfer verifies permanent checkpoint recovery, not full-data performance. Preserve the supervised discriminator checkpoint as the HGNN baseline before adversarial updates; loss, seed policy, learning rate, batch size, fanout and model selection remain OPEN.
+- Phase 7A [bounded temporal sampler](phase_7a_temporal_sampling.md), 7B [HGNN architecture](phase_7b_hgnn_architecture.md), 7C [disconnected batches/leakage checks](phase_7c_minibatch_and_leakage.md), 7D [training pipeline](phase_7d_hgnn_training.md), 7E.1 [portable Kaggle preparation](phase_7e1_kaggle_preparation.md) and 7E.2 [bounded T4 CUDA/recovery/transfer verification](phase_7e2_cuda_verification.md) are technically complete. Phase 7E.3, 7E.4 and 7F remain deferred. The clean-commit transfer verifies permanent checkpoint recovery, not full-data performance. Preserve the supervised discriminator checkpoint as the HGNN baseline before adversarial updates. The [Phase 8B experiment plan](phase_8b_agaep_generator.md) retains E1, E3 and optional E4; E2/E5 are no longer standalone runs. Loss, seed policy, learning rate, batch size, fanout and model selection remain OPEN.
 - Evaluate regularization, initialization and hyperparameter sensitivity.
 - Evidence: Repeated-seed experiments and learning curves.
 - Status: OPEN.

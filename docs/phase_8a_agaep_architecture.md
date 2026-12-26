@@ -1,6 +1,6 @@
 # Phase 8A — AGAEP-HGNN architecture proposal
 
-**Status:** specified and synthetically demonstrated; generator, weighted message path and adversarial training are not implemented or approved. See the [executed notebook](../notebooks/agaep/01_architecture_and_mathematics.ipynb), [configuration](../configs/models/agaep_hgnn.yaml), [HGNN architecture](phase_7b_hgnn_architecture.md) and [validation policy](project_validation_policy.md).
+**Status:** specified and synthetically demonstrated; [Phase 8B](phase_8b_agaep_generator.md) implements continuous Generator scores. Weighted message passing and adversarial training remain unimplemented and unapproved. See the [executed notebook](../notebooks/agaep/01_architecture_and_mathematics.ipynb), [configuration](../configs/models/agaep_hgnn.yaml), [HGNN architecture](phase_7b_hgnn_architecture.md) and [validation policy](project_validation_policy.md).
 
 ## Source boundary
 
@@ -58,10 +58,10 @@ For seed labels $y_s$ and logits $\ell_s$, $L_{sup}(\ell,y)=B^{-1}\sum_s\operato
 
 ## Cost and failure modes
 
-For $K=2$ layers, $R=28$ directed relations, hidden width $H=64$, $E=\sum_r E_r$, and local nodes $V=N+\sum_t M_t$, a weighted sparse pass is approximately $O(K(EH+RVH+VH^2))$ time and $O(VH+E)$ activation/edge memory, before optimizer states. Attention and edge scoring add approximately $O(BR H+E_cH)$ for $E_c$ eligible historical forward edges. Unrestricted hub neighborhoods increase $E_c$ and edge-gate memory; existing bounded sampling limits growth without deleting topology. Alternating updates require extra discriminator passes and optimizer state. Actual resources depend on batch, fanout, precision and hardware and are not measured by this architecture phase.
+For $K=2$ layers, $R=28$ directed relations, hidden width $H=64$, $E=\sum_r E_r$, and local nodes $V=N+\sum_t M_t$, a weighted sparse pass is approximately $O(K(EH+RVH+VH^2))$ time and $O(VH+E)$ activation/edge memory, before optimizer states. The provisional Phase 8B dense attention and edge MLPs add $O((14B+E_c)H^2)$ arithmetic and $O(14BH+E_cH)$ temporary activations for $E_c$ historical forward candidates. Unrestricted hub neighborhoods increase $E_c$ and edge-gate memory; existing bounded sampling limits growth without deleting topology. Alternating updates require extra discriminator passes and optimizer state. Actual resources depend on batch, fanout, precision and hardware; the bounded Phase 8B measurement is not full-training throughput.
 
 Failure modes requiring later tests include zero/near-zero gate denominators, high-variance straight-through estimates, saturated probabilities, collapsed all-keep/all-drop policies, attention overfitting to rare relations, fraud-context label delay, validation/serving context mismatch, reverse-mask asymmetry, active-relation mismatch, nondeterministic Bernoulli draws, oversized hubs, non-finite gradients and generator gradients flowing only through a regularizer. Model-level temporal and cross-seed invariance must be repeated with the weighted adapter. All 15 model risks remain open.
 
 ## Phase boundary
 
-The YAML deliberately leaves budget, adversarial weights and update ratio `null`. Its validator checks the graph/HGNN contract and rejects changes to temporal, reverse and label-sensitive policy fields. Notebook gates demonstrate only synthetic math and configuration loading. Generator implementation, weighted adapter, gradient verification through the full discriminator, adversarial training, tuning and full-data performance belong to later Phase 8 work.
+The YAML deliberately leaves budget, adversarial weights and update ratio `null`. Its validator checks the graph/HGNN contract and rejects changes to temporal, reverse and label-sensitive policy fields. The neutral score temperature and continuous scoring MLP are implemented in [Phase 8B](phase_8b_agaep_generator.md). Mask sampling, weighted adapter, gradient verification through the full discriminator, adversarial training, tuning and full-data performance remain later work.

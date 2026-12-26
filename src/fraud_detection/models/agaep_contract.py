@@ -1,4 +1,4 @@
-"""Phase 8A AGAEP proposal validation; no generator or training implementation."""
+"""Validate the Phase 8A contract and Phase 8B score temperature."""
 
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ class AGAEPConfig:
     """Validated proposal with deliberately unresolved training controls."""
 
     hidden_dim: int
+    score_temperature: float
     feature_dimensions: tuple[int, int]
     relation_count: int
     max_removed_fraction: float | None
@@ -105,7 +106,7 @@ def validate_agaep_config(
             "historical_embeddings_detached": True,
             "empty_context": "learned_null",
         },
-        {"hidden_dim"},
+        {"hidden_dim", "score_temperature"},
     )
     _fixed_section(
         raw,
@@ -160,6 +161,9 @@ def validate_agaep_config(
     fraction = _optional_nonnegative(
         perturb["max_removed_fraction"], "max_removed_fraction", upper=1
     )
+    temperature = _optional_nonnegative(gen["score_temperature"], "score_temperature")
+    if temperature is None or temperature <= 0:
+        raise AGAEPContractError("score_temperature must be positive")
     adversarial_weight = _optional_nonnegative(
         objectives["adversarial_weight"], "adversarial_weight"
     )
@@ -175,6 +179,7 @@ def validate_agaep_config(
         )
     return AGAEPConfig(
         discriminator.hidden_dim,
+        temperature,
         (6, 10),
         28,
         fraction,

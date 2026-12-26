@@ -31,6 +31,7 @@ def test_default_proposal_reuses_graph_and_hgnn_contracts() -> None:
     config = load_agaep_config(ROOT)
     assert config.feature_dimensions == (6, 10)
     assert config.hidden_dim == 64
+    assert config.score_temperature == 1.0
     assert config.relation_count == 28
     assert config.max_removed_fraction is None
     assert config.adversarial_weight is None
@@ -44,6 +45,9 @@ def test_default_proposal_reuses_graph_and_hgnn_contracts() -> None:
         ("discriminator", "feature_dimensions", [10]),
         ("generator", "context", "validation_fraud_labels"),
         ("generator", "historical_embeddings_detached", False),
+        ("generator", "score_temperature", 0),
+        ("generator", "score_temperature", float("nan")),
+        ("generator", "score_temperature", True),
         ("attention", "reverse_policy", "independent"),
         ("attention", "scope", "all_including_missing"),
         ("perturbation", "candidates", "all_possible_edges"),

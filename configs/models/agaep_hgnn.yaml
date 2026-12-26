@@ -1,4 +1,4 @@
-# Phase 8A proposal only. Null training controls require later experimental selection.
+# Phase 8A contract with Phase 8B scoring; null training controls remain unselected.
 version: 1
 status: proposed_untrained
 discriminator:
@@ -7,6 +7,7 @@ discriminator:
   reuse: shared_hgnn_weights
 generator:
   hidden_dim: 64
+  score_temperature: 1.0  # Neutral sigmoid scale; provisional, not tuned.
   context: available_prior_training_fraud_or_null
   historical_embeddings_detached: true
   empty_context: learned_null

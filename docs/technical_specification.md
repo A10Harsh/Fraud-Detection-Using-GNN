@@ -54,7 +54,7 @@ Within-relation neighbor and cross-relation aggregations are distinct. The head 
 
 ## 6. AGAEP-HGNN framework
 
-The [Phase 8A architecture and mathematics](phase_8a_agaep_architecture.md) specifies a proposed paired-edge perturbation mechanism, generator/discriminator objectives and training sequence. Its configuration is a validated, untrained contract with unset adversarial controls; differentiable weighted message passing remains a later implementation gate.
+The [Phase 8A architecture and mathematics](phase_8a_agaep_architecture.md) specifies a proposed paired-edge perturbation mechanism, generator/discriminator objectives and training sequence. [Phase 8B](phase_8b_agaep_generator.md) implements continuous attention and eligible edge scores. Its configuration remains untrained with unset adversarial controls; differentiable weighted message passing is a later gate.
 
 Attention-Guided Adaptive Edge Perturbation trains a comparable HGNN discriminator on original and controlled perturbed graphs. Components: Generator for structural perturbations; fraud-context encoder; relation-specific `EdgeTypeAttention`; valid perturbation mechanism; and fraud discriminator. Keep the Generator outside ordinary serving unless experiments justify it.
 
