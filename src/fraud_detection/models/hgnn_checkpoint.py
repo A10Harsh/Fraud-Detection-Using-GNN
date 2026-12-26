@@ -85,5 +85,7 @@ def load_checkpoint(
     scheduler.load_state_dict(state["scheduler"])
     torch.set_rng_state(state["torch_rng"].cpu())
     if device.type == "cuda" and state["cuda_rng"]:
-        torch.cuda.set_rng_state_all(state["cuda_rng"])
+        # map_location can move saved CUDA RNG byte tensors onto the model device.
+        # PyTorch's CUDA RNG setter requires CPU byte tensors in the same device order.
+        torch.cuda.set_rng_state_all([rng.cpu() for rng in state["cuda_rng"]])
     return state

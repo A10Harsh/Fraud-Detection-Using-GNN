@@ -137,7 +137,7 @@ Use REJECTED for unsuitable alternatives. Administrative and routine engineering
 
 - Phases: 7, 8, 9.
 - Compare natural and balanced seed-node sampling.
-- Phase 7A [bounded temporal sampler](phase_7a_temporal_sampling.md) retains observable seed entities, samples strictly earlier CSR neighbors and leaves 5/10/20 fanouts unselected. Phase 7D [training pipeline](phase_7d_hgnn_training.md) adds seed-only BCE/weighted BCE/Focal Loss, natural/balanced seed policies, AdamW, AP-based scheduling/early stopping and resumable checkpoints. [Phase 7E.1](phase_7e1_kaggle_preparation.md) prepares full frozen ten-feature validation replay and a private, checksummed Kaggle bundle; the remote CUDA runtime and full training remain unverified. Local and future bounded smokes are interface evidence only; loss, seed policy, learning rate, batch size, final fanout and model selection remain OPEN.
+- Phase 7A [bounded temporal sampler](phase_7a_temporal_sampling.md) retains observable seed entities, samples strictly earlier CSR neighbors and leaves 5/10/20 fanouts unselected. Phase 7D [training pipeline](phase_7d_hgnn_training.md) adds seed-only BCE/weighted BCE/Focal Loss, natural/balanced seed policies, AdamW, AP-based scheduling/early stopping and resumable checkpoints. [Phase 7E.1](phase_7e1_kaggle_preparation.md) prepares full frozen validation replay and a private, checksummed Kaggle bundle; [Phase 7E.2](phase_7e2_cuda_verification.md) records bounded T4 CUDA smoke/recovery and 12 single-pass benchmarks. The equivalent permanent CUDA RNG restoration fix needs remote re-verification after commit. Bounded smokes are interface evidence only; loss, seed policy, learning rate, batch size, fanout and model selection remain OPEN.
 - Evaluate regularization, initialization and hyperparameter sensitivity.
 - Evidence: Repeated-seed experiments and learning curves.
 - Status: OPEN.
@@ -145,7 +145,7 @@ Use REJECTED for unsuitable alternatives. Administrative and routine engineering
 ### TD-09 — Runtime and Resources
 
 - Phases: 1, 7, 8, 14, 18.
-- Define compatible Python, PyTorch, PyG and CUDA environments.
+- Define compatible Python, PyTorch, PyG and CUDA environments; Phase 7E.2 observed one Kaggle T4 with locked PyTorch 2.15.0+cu132, while future Kaggle image/device compatibility remains OPEN.
 - Separate local development, remote training and serving dependencies.
 - Evidence: Compatibility tests and CPU/GPU resource benchmarks.
 - Status: OPEN.
