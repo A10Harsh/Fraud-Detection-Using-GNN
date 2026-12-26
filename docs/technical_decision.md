@@ -50,7 +50,7 @@ Use REJECTED for unsuitable alternatives. Administrative and routine engineering
 - Decision: Adopt the 18-phase roadmap in project_overview.md.
 - Requirement: Maintain consistent phase dependencies and documentation.
 - Status: Approved project direction; verify repository alignment.
-- Phase 5A approved strategy: Optimize XGBoost locally on Mac M2 CPU in Phase 5; use approximately 3–5 targeted Kaggle/Colab CUDA HGNN trials in Phase 7 and approximately 2–3 AGAEP-specific CUDA trials reusing HGNN parameters in Phase 8. Phase 9 handles comparative evaluation, calibration, thresholds and candidate selection. Trial budgets remain provisional pending compute benchmarks; remote GPUs wait for graph phases.
+- Revised Phase 7/8 sequencing: Computational constraints postpone standalone full HGNN training until AGAEP-HGNN technical development is complete. Phase 7A–7E.2 technical gates are complete; 7E.3, 7E.4 and 7F are deferred, not completed. After AGAEP architecture and gradient controls are implemented, pretrain the shared discriminator under supervision, preserve an immutable baseline checkpoint and provenance before adversarial updates, then perform controlled adversarial training. Phase 9 compares the supervised and adversarial candidates under matched chronological controls. Earlier trial ranges are provisional and no model is selected.
 
 ### TD-01 — Dataset and Validation
 
@@ -137,7 +137,7 @@ Use REJECTED for unsuitable alternatives. Administrative and routine engineering
 
 - Phases: 7, 8, 9.
 - Compare natural and balanced seed-node sampling.
-- Phase 7A [bounded temporal sampler](phase_7a_temporal_sampling.md) retains observable seed entities, samples strictly earlier CSR neighbors and leaves 5/10/20 fanouts unselected. Phase 7D [training pipeline](phase_7d_hgnn_training.md) adds seed-only BCE/weighted BCE/Focal Loss, natural/balanced seed policies, AdamW, AP-based scheduling/early stopping and resumable checkpoints. [Phase 7E.1](phase_7e1_kaggle_preparation.md) prepares full frozen validation replay and a private, checksummed Kaggle bundle; [Phase 7E.2](phase_7e2_cuda_verification.md) records bounded T4 CUDA smoke/recovery and 12 single-pass benchmarks. The equivalent permanent CUDA RNG restoration fix needs remote re-verification after commit. Bounded smokes are interface evidence only; loss, seed policy, learning rate, batch size, fanout and model selection remain OPEN.
+- Phase 7A [bounded temporal sampler](phase_7a_temporal_sampling.md), 7B [HGNN architecture](phase_7b_hgnn_architecture.md), 7C [disconnected batches/leakage checks](phase_7c_minibatch_and_leakage.md), 7D [training pipeline](phase_7d_hgnn_training.md), 7E.1 [portable Kaggle preparation](phase_7e1_kaggle_preparation.md) and 7E.2 [bounded T4 CUDA/recovery/transfer verification](phase_7e2_cuda_verification.md) are technically complete. Phase 7E.3, 7E.4 and 7F remain deferred. The clean-commit transfer verifies permanent checkpoint recovery, not full-data performance. Preserve the supervised discriminator checkpoint as the HGNN baseline before adversarial updates; loss, seed policy, learning rate, batch size, fanout and model selection remain OPEN.
 - Evaluate regularization, initialization and hyperparameter sensitivity.
 - Evidence: Repeated-seed experiments and learning curves.
 - Status: OPEN.

@@ -2,7 +2,7 @@
 
 A production-oriented financial fraud detection project combining machine learning, heterogeneous graph neural networks, adversarial robustness, Model Risk Management and MLOps.
 
-Phases 1–5 are complete as an offline experimental system using the IEEE-CIS dataset. XGBoost is implemented; HGNN and AGAEP-HGNN (Attention-Guided Adaptive Edge Perturbation) remain planned. Phase 6 is heterogeneous graph construction.
+Phases 1–6 and Phase 7A–7E.2 technical work are complete as an offline experimental system using the IEEE-CIS dataset. XGBoost and the HGNN architecture, temporal sampling, training pipeline and bounded CUDA verification are implemented. Phase 7E.3, 7E.4 and 7F are deferred; Phase 8 AGAEP-HGNN (Attention-Guided Adaptive Edge Perturbation) development is next. No full HGNN training or graph model selection has occurred.
 
 The [project overview](docs/project_overview.md) owns the architecture, stack and approved 18-phase roadmap. The [validation policy](docs/project_validation_policy.md) owns evaluation and promotion gates. No feature, threshold or model is approved for production, and all 15 model risks remain open.
 
@@ -28,7 +28,7 @@ Prerequisites:
 Install development dependencies:
 
 ```bash
-uv sync --locked --group dev --group ingestion --group eda --group feature-engineering --group xgboost-cpu
+uv sync --locked --group dev --group ingestion --group eda --group feature-engineering --group xgboost-cpu --group training
 ```
 
 Run tests and code quality checks:
@@ -39,7 +39,7 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
-This installs the CPU test and XGBoost environment without the separate Torch/PyG training group. Use the locked environment for the commands below; notebook execution is optional. Local MLflow SQLite databases and artifacts belong under ignored `models/` or an external directory.
+This installs the locked CPU development, XGBoost and Torch/PyG graph-test environment. Use the locked environment for the commands below; notebook execution is optional. Local MLflow SQLite databases and artifacts belong under ignored `models/` or an external directory.
 
 ## Phase 2 data ingestion
 
@@ -85,9 +85,9 @@ The stages fit numerical/category parameters on training only, compute strictly 
 
 ## Continuous integration
 
-[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests and pushes to `main` or `feature/**`. One Ubuntu AMD64 CPU job installs Python 3.11 and the locked development, ingestion, EDA, feature and `xgboost-cpu` groups with uv cache reuse; it runs Ruff lint/format and all Pytest tests, including schema, leakage and synthetic DVC checks. The runner uses a writable temporary DVC site cache. The job also checks XGBoost and Optuna imports. No IEEE-CIS data, DVC remote, GPU or Torch/PyG training group is needed.
+[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests and pushes to `main` or `feature/**`. One Ubuntu AMD64 CPU job installs Python 3.11 and the locked development, ingestion, EDA, feature, `xgboost-cpu` and `training` groups with uv cache reuse; it runs Ruff lint/format and all Pytest tests, including graph leakage and synthetic DVC checks. The runner uses a writable temporary DVC site cache. The job also checks XGBoost and Optuna imports. No IEEE-CIS data, DVC remote or GPU is needed.
 
-Run the same gates locally with `uv sync --locked --group ingestion --group eda --group feature-engineering --group xgboost-cpu`, `uv run --no-sync ruff check .`, `uv run --no-sync ruff format --check .` and `uv run --no-sync pytest -q`. Local macOS and CI Linux use the same lockfile but platform-specific wheels. Pytest prints test counts; line coverage reporting awaits an approved coverage dependency. Full-data DVC reproduction, security checks and deployment automation remain outside CI.
+Run the same gates locally with `uv sync --locked --group ingestion --group eda --group feature-engineering --group xgboost-cpu --group training`, `uv run --no-sync ruff check .`, `uv run --no-sync ruff format --check .` and `uv run --no-sync pytest -q`. Local macOS and CI Linux use the same lockfile but platform-specific wheels. Pytest prints test counts; line coverage reporting awaits an approved coverage dependency. Full-data DVC reproduction, security checks and deployment automation remain outside CI.
 
 ## Phase 5 XGBoost benchmark
 
@@ -106,9 +106,9 @@ These commands require the locked CPU environment and their prior phase artifact
 
 ## Current status and maintenance
 
-Use the [project overview](docs/project_overview.md#7-development-roadmap) for current phase progress and [AGENTS.md](AGENTS.md) for engineering workflow. Phase documents and executed notebooks preserve evidence from their named stage; earlier statements about pending work must be read in that historical context.
+Use the [project overview](docs/project_overview.md#7-development-roadmap) for the Phase 7 status and deferred compute strategy, and [AGENTS.md](AGENTS.md) for engineering workflow. Phase documents and executed notebooks preserve evidence from their named stage; earlier statements about pending work must be read in that historical context.
 
-The [pre-Phase 6 audit](docs/pre_phase_6_audit.md) records cleanup, regression checks and deferred concerns. Full graph training will use a compatible remote GPU environment; no graph implementation or deployment is included in this cleanup.
+The [Phase 7E.2 verification](docs/phase_7e2_cuda_verification.md) records bounded T4 recovery and experiment transfer. Computational constraints defer standalone full HGNN training until AGAEP-HGNN development is complete. The planned sequence is supervised discriminator pretraining, preservation of its baseline checkpoint, adversarial training from that checkpoint, then comparative evaluation under matched chronological controls. All 15 model risks remain open.
 
 ## Intended Use
 

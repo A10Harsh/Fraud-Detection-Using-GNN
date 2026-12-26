@@ -7,6 +7,7 @@ import tomllib
 import zipfile
 from pathlib import Path
 
+import mlflow
 import polars as pl
 import pytest
 
@@ -16,6 +17,7 @@ from fraud_detection.models.hgnn_experiment_transfer import (
     EXPORT_NAMES,
     export_experiment,
     import_experiment,
+    import_to_mlflow,
 )
 from fraud_detection.models.hgnn_remote_bundle import (
     CONFIG_PATHS,
@@ -171,6 +173,80 @@ def test_experiment_export_import_retains_provenance(tmp_path: Path) -> None:
         output.writestr("extra.txt", "unapproved")
     with pytest.raises(HGNNContractError, match="members"):
         import_experiment(archive, tmp_path / "tampered")
+
+
+def test_mlflow_import_records_verified_metrics_and_artifacts(tmp_path: Path) -> None:
+    run = tmp_path / "run"
+    run.mkdir()
+    for name in ("best.pt", "latest.pt"):
+        (run / name).write_bytes(name.encode())
+    (run / "summary.json").write_text(
+        json.dumps(
+            {
+                "mlflow_run_id": "remote-456",
+                "best_epoch": 2,
+                "best_validation_ap": 0.25,
+                "training_seeds": 8,
+                "validation_rows": 4,
+                "runtime_seconds": 1.5,
+                "peak_rss_bytes": 1024,
+            }
+        )
+    )
+    (run / "history.json").write_text(
+        json.dumps(
+            [
+                {
+                    "epoch": step,
+                    "train": {"average_precision": 0.3},
+                    "validation": {"average_precision": value},
+                }
+                for step, value in ((1, 0.2), (2, 0.25))
+            ]
+        )
+    )
+    (run / "provenance.json").write_text(
+        json.dumps(
+            {
+                "mlflow_run_id": "remote-456",
+                "bundle_manifest_sha256": "a" * 64,
+                "git_commit": "b" * 40,
+                "training_sha256": "c" * 64,
+                "validation_sha256": "d" * 64,
+                "config": {"feature_variant": "expanded"},
+            }
+        )
+    )
+    archive = tmp_path / "experiment.zip"
+    export_experiment(run, archive)
+    tracking_uri = f"sqlite:///{tmp_path / 'mlflow.db'}"
+    original_uri = mlflow.get_tracking_uri()
+    try:
+        imported = import_to_mlflow(archive, tmp_path / "imported", tracking_uri)
+        client = mlflow.tracking.MlflowClient(tracking_uri=tracking_uri)
+        experiment = client.get_experiment_by_name("phase7e1_hgnn_imports")
+        assert experiment is not None
+        runs = client.search_runs([experiment.experiment_id])
+        assert len(runs) == 1
+        recorded = runs[0]
+        assert imported["source_mlflow_run_id"] == "remote-456"
+        assert recorded.data.tags["source_git_commit"] == "b" * 40
+        assert recorded.data.metrics["best_validation_ap"] == 0.25
+        assert recorded.data.metrics["validation_average_precision"] == 0.25
+        assert recorded.data.params["feature_variant"] == "expanded"
+        assert {item.path for item in client.list_artifacts(recorded.info.run_id)} == {
+            *EXPORT_NAMES,
+            "export_manifest.json",
+        }
+        changed_summary = json.loads((run / "summary.json").read_text())
+        changed_summary["best_validation_ap"] = 0.9
+        (run / "summary.json").write_text(json.dumps(changed_summary))
+        changed_archive = tmp_path / "inconsistent.zip"
+        export_experiment(run, changed_archive)
+        with pytest.raises(HGNNContractError, match="metrics"):
+            import_to_mlflow(changed_archive, tmp_path / "inconsistent", tracking_uri)
+    finally:
+        mlflow.set_tracking_uri(original_uri)
 
 
 def test_locked_linux_amd64_remote_stack() -> None:

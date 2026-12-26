@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -87,20 +88,75 @@ def import_experiment(archive: Path, destination: Path) -> dict[str, Any]:
 def import_to_mlflow(
     archive: Path, destination: Path, tracking_uri: str
 ) -> dict[str, Any]:
-    """Record imported artifacts in local MLflow with the original run ID as a tag."""
+    """Record checked artifacts, metrics and source identity in local MLflow."""
     import mlflow
 
     manifest = import_experiment(archive, destination)
+    summary = json.loads((destination / "summary.json").read_text())
+    history = json.loads((destination / "history.json").read_text())
+    provenance = json.loads((destination / "provenance.json").read_text())
+    epochs = [record["epoch"] for record in history]
+    best = next(
+        (record for record in history if record["epoch"] == summary["best_epoch"]),
+        None,
+    )
+    if (
+        summary["mlflow_run_id"] != manifest["source_mlflow_run_id"]
+        or provenance["mlflow_run_id"] != manifest["source_mlflow_run_id"]
+        or not provenance.get("git_commit")
+        or not history
+        or epochs != list(range(1, len(history) + 1))
+        or best is None
+        or not math.isfinite(summary["best_validation_ap"])
+        or best["validation"]["average_precision"] != summary["best_validation_ap"]
+    ):
+        raise HGNNContractError("Experiment metrics or source provenance disagree")
     mlflow.set_tracking_uri(tracking_uri)
+    client = mlflow.tracking.MlflowClient()
+    if client.get_experiment_by_name("phase7e1_hgnn_imports") is None:
+        client.create_experiment(
+            "phase7e1_hgnn_imports",
+            artifact_location=(destination.parent / "mlflow_artifacts")
+            .resolve()
+            .as_uri(),
+        )
     mlflow.set_experiment("phase7e1_hgnn_imports")
     with mlflow.start_run(run_name="imported_hgnn_remote"):
         mlflow.set_tags(
             {
                 "source_mlflow_run_id": manifest["source_mlflow_run_id"],
+                "source_git_commit": provenance["git_commit"],
                 "bundle_manifest_sha256": manifest["bundle_manifest_sha256"],
+                "training_sha256": provenance["training_sha256"],
+                "validation_sha256": provenance["validation_sha256"],
                 "scope": "imported_remote_experiment",
             }
         )
+        mlflow.log_params(provenance["config"])
+        mlflow.log_metrics(
+            {
+                name: summary[name]
+                for name in (
+                    "best_epoch",
+                    "best_validation_ap",
+                    "training_seeds",
+                    "validation_rows",
+                    "runtime_seconds",
+                    "peak_rss_bytes",
+                )
+            }
+        )
+        for record in history:
+            step = record["epoch"]
+            for split in ("train", "validation"):
+                mlflow.log_metrics(
+                    {
+                        f"{split}_{name}": value
+                        for name, value in record[split].items()
+                        if type(value) in (int, float)
+                    },
+                    step=step,
+                )
         for name in (*EXPORT_NAMES, "export_manifest.json"):
             mlflow.log_artifact(str(destination / name))
     return manifest

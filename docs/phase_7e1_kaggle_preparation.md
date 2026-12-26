@@ -51,7 +51,7 @@ Use `--settings /kaggle/working/experiment-settings.json` to override any other 
 
 ## Limitations and open decisions
 
-- Phase 7E.2 observed CUDA backward, bounded GPU smoke, bounded checkpoint recovery and single-pass batch/fanout benchmarks on one T4. Full-data resource behavior and remote MLflow export/import remain unverified.
+- Phase 7E.2 observed CUDA backward, bounded GPU smoke, bounded checkpoint recovery, single-pass batch/fanout benchmarks and verified remote experiment export/local MLflow import. Full-data resource behavior and training remain unverified.
 - Training/validation feature availability for real-time serving remains conditional; this preparation does not approve those features or close any of the **15 open model risks**.
 - Checksum verification detects accidental changes but does not prove source authenticity. Keep the Kaggle dataset private and pin the source commit.
 - Full training, Optuna, adversarial training and held-out evaluation remain outside this phase.
