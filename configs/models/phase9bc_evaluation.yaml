@@ -1,0 +1,13 @@
+version: 1
+status: provisional_offline_evaluation
+calibration_fraction: 0.3333333333333333
+selection_fraction: 0.3333333333333333
+ece_bins: 10
+constraints:
+  max_false_positive_rate: 0.01
+  max_review_rate: 0.02
+  min_recall_for_precision: 0.20
+hypothetical_costs:
+  review_per_alert: 5.0
+  missed_fraud: 100.0
+deployment_intent: E4

@@ -152,7 +152,13 @@ The approved 18 phases remain the project structure. Phase 3A delivered chronolo
 
 Computational constraints motivate postponing standalone full HGNN training until AGAEP-HGNN development is complete. The shared supervised discriminator pretraining run will be checkpointed as the HGNN baseline **before** adversarial updates. Adversarial training then starts from that preserved checkpoint; Phase 9 compares both under consistent feature, temporal, sampling and evaluation controls. This scheduling decision does not approve a model or close any of the 15 open model risks.
 
-Phase 8A has a validated proposal and executed synthetic notebook. [Phase 8B](phase_8b_agaep_generator.md) adds attention and candidate edge scores; [Phase 8C](phase_8c_differentiable_perturbation.md) adds paired budgeted straight-through gates and weighted HGNN aggregation; [Phase 8D](phase_8d_adversarial_training.md) adds bounded alternating optimization and checkpoint recovery. The experiment plan retains E1, E3 and optional E4; E2 and E5 are retired as standalone runs. Full-data experiments and final budget/objective selection remain pending.
+Phase 8A has a validated proposal and executed synthetic notebook. [Phase 8B](phase_8b_agaep_generator.md) adds attention and candidate edge scores; [Phase 8C](phase_8c_differentiable_perturbation.md) adds paired budgeted gates and weighted HGNN aggregation; [Phase 8D](phase_8d_adversarial_training.md) adds bounded alternating optimization; [Phase 8E–8G](phase_8eg_gpu_readiness.md) verifies local E1/E3/E4 handoff, DVC lineage, MLflow transfer and guarded Kaggle readiness. E2/E5 are retired as standalone runs. CUDA AGAEP verification, full-data experiments and final setting selection remain pending.
+
+[Phase 9A](phase_9a_local_inference.md) verifies downloaded E1/E3/E4 checkpoints and implements standalone-compatible, bounded local validation inference; full 88,581-row inference is prepared for manual execution. All 15 model risks remain open.
+
+[Phase 9B/9C](phase_9bc_comparative_evaluation.md) compares four verified models on separate chronological calibration, selection and final-validation subsets. E4 is the intended candidate with frozen Platt calibration and threshold, but XGBoost leads final-period AP; model promotion remains gated by later evidence and approval.
+
+[Phase 9D](phase_9d_heldout_evaluation.md) scored the 88,581 internal held-out rows with frozen E4 preprocessing, strict-prior graph replay, Platt calibration and threshold. AP was 0.26739; ROC-AUC fell to 0.76553 and the frozen FPR/review limits were breached. E4 remains unpromoted and all 15 model risks remain open.
 
 Production cloud hosting is deferred until the complete system is validated; bounded remote GPU experiments are development evidence.
 

@@ -324,8 +324,10 @@ stages:
       - configs/features/model_features.yaml
       - configs/features/historical.yaml
       - configs/models/hgnn.yaml
+      - configs/models/agaep_hgnn.yaml
       - configs/hgnn/temporal_sampling.yaml
       - configs/hgnn/training.yaml
+      - configs/agaep/training.yaml
       - pyproject.toml
       - uv.lock
       - src/fraud_detection/models/hgnn_remote_bundle.py

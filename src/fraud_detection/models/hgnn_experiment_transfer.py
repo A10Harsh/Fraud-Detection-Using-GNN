@@ -103,6 +103,8 @@ def import_to_mlflow(
     if (
         summary["mlflow_run_id"] != manifest["source_mlflow_run_id"]
         or provenance["mlflow_run_id"] != manifest["source_mlflow_run_id"]
+        or summary.get("experiment") != provenance.get("experiment")
+        or summary.get("baseline_best_sha256") != provenance.get("baseline_best_sha256")
         or not provenance.get("git_commit")
         or not history
         or epochs != list(range(1, len(history) + 1))
@@ -113,15 +115,20 @@ def import_to_mlflow(
         raise HGNNContractError("Experiment metrics or source provenance disagree")
     mlflow.set_tracking_uri(tracking_uri)
     client = mlflow.tracking.MlflowClient()
-    if client.get_experiment_by_name("phase7e1_hgnn_imports") is None:
+    experiment_name = (
+        "phase8_agaep_imports"
+        if provenance.get("experiment") in {"E3", "E4"}
+        else "phase7e1_hgnn_imports"
+    )
+    if client.get_experiment_by_name(experiment_name) is None:
         client.create_experiment(
-            "phase7e1_hgnn_imports",
+            experiment_name,
             artifact_location=(destination.parent / "mlflow_artifacts")
             .resolve()
             .as_uri(),
         )
-    mlflow.set_experiment("phase7e1_hgnn_imports")
-    with mlflow.start_run(run_name="imported_hgnn_remote"):
+    mlflow.set_experiment(experiment_name)
+    with mlflow.start_run(run_name="imported_remote_experiment"):
         mlflow.set_tags(
             {
                 "source_mlflow_run_id": manifest["source_mlflow_run_id"],
@@ -130,6 +137,9 @@ def import_to_mlflow(
                 "training_sha256": provenance["training_sha256"],
                 "validation_sha256": provenance["validation_sha256"],
                 "scope": "imported_remote_experiment",
+                "experiment": provenance.get("experiment", "E1"),
+                "baseline_best_sha256": provenance.get("baseline_best_sha256", ""),
+                "baseline_mlflow_run_id": provenance.get("baseline_mlflow_run_id", ""),
             }
         )
         mlflow.log_params(provenance["config"])

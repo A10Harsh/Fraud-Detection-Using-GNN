@@ -93,7 +93,7 @@ def _synthetic_remote(root: Path) -> Path:
 
 def test_remote_bundle_replay_and_checksum_guard(tmp_path: Path) -> None:
     copied = _synthetic_remote(tmp_path)
-    assert len(verify_remote_bundle(copied)["files"]) == 50
+    assert len(verify_remote_bundle(copied)["files"]) == 52
     graph = load_portable_views(copied)
     validation = load_remote_validation(copied, graph, "expanded")
     assert validation.feature_rows.shape == (6, 10)
