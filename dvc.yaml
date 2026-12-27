@@ -437,3 +437,31 @@ stages:
     metrics:
       - artifacts/xgboost/benchmark/metrics.json:
           cache: false
+  e4_inference_bundle:
+    cmd: python -m fraud_detection.models.phase14_bundle
+    deps:
+      - artifacts/kaggle_training/fraud_preprocessed.zip
+      - artifacts/kaggle_training/e4_training.zip
+      - data/splits/train.parquet
+      - data/splits/validation.parquet
+      - models/phase9bc/evaluation/e4_frozen_inference.json
+      - models/phase9a/full_validation/evidence.json
+      - models/phase9bc/evaluation/mlflow_runs.json
+      - models/phase9d/heldout/evaluation/metrics.json
+      - uv.lock
+      - src/fraud_detection/models/phase14_bundle.py
+      - src/fraud_detection/models/phase9a_standalone.py
+    outs:
+      - artifacts/phase14/e4_inference_bundle.zip
+  e4_inference_verify:
+    cmd: python -m fraud_detection.models.phase14_verify
+    deps:
+      - artifacts/phase14/e4_inference_bundle.zip
+      - models/phase9a/full_validation/e4_validation.parquet
+      - src/fraud_detection/models/phase14_bundle.py
+      - src/fraud_detection/models/phase14_verify.py
+      - src/fraud_detection/models/phase14_inference.py
+      - src/fraud_detection/models/phase9bc_metrics.py
+      - src/fraud_detection/models/phase9a_standalone.py
+    outs:
+      - artifacts/phase14/verification.json

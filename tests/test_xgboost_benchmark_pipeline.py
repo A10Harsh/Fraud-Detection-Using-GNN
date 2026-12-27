@@ -128,12 +128,15 @@ def test_validation_feature_artifact_rejects_tampering(tmp_path: Path) -> None:
 def test_dvc_stage_order_and_data_access() -> None:
     stages = yaml.safe_load((ROOT / "dvc.yaml").read_text())["stages"]
     names = list(stages)
-    assert names[-3:] == [
+    benchmark_names = [
         "xgboost_validation_features",
         "xgboost_benchmark_train",
         "xgboost_benchmark_evaluate",
     ]
-    validation, training, evaluation = (stages[name] for name in names[-3:])
+    # Later phases append their own stages; preserve this benchmark's exact sequence.
+    start = names.index(benchmark_names[0])
+    assert names[start : start + len(benchmark_names)] == benchmark_names
+    validation, training, evaluation = (stages[name] for name in benchmark_names)
     assert set(validation["outs"]) <= set(training["deps"])
     assert set(training["outs"]) <= set(evaluation["deps"])
     assert "data/splits/train.parquet" in training["deps"]
