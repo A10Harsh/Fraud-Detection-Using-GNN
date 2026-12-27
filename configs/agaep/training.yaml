@@ -1,0 +1,23 @@
+# Bounded Phase 8D proposal only; no final hyperparameters are selected.
+version: 1
+status: experimental_unselected
+feature_variant: initial
+fanout_profile: fanout_5
+hops: 2
+batch_size: 2
+epochs: 2
+seed_strategy: natural
+loss: bce  # optional controlled E4 uses focal
+focal_alpha: 0.25
+focal_gamma: 2.0
+discriminator_learning_rate: 0.001
+generator_learning_rate: 0.001
+weight_decay: 0.01
+gradient_clip_norm: 1.0
+adversarial_weight: 0.5
+budget_penalty_weight: 0.1
+max_removed_fraction: 0.2
+generator_steps_per_batch: 1
+early_stopping_patience: 2
+random_seed: 42
+device: cpu

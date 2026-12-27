@@ -254,9 +254,29 @@ def _aggregate_relations(
     edges: dict[EdgeType, torch.Tensor],
     graph: HeteroData,
     aggregation: str,
+    edge_weights: Mapping[EdgeType, torch.Tensor] | None = None,
 ) -> dict[str, torch.Tensor]:
     """Reduce stacked PyG relation outputs within each independent seed component."""
-    outputs = convolution(features, edges) if edges else {}
+    if edge_weights is None:
+        outputs = convolution(features, edges) if edges else {}
+    else:
+        by_destination: dict[str, list[torch.Tensor]] = {}
+        for relation, operator in convolution.convs.items():
+            if relation not in edges:
+                continue
+            source, _, destination = relation
+            message = _weighted_sage(
+                operator,
+                features[source],
+                features[destination],
+                edges[relation],
+                edge_weights[relation],
+            )
+            by_destination.setdefault(destination, []).append(message)
+        outputs = {
+            destination: torch.stack(messages, dim=1)
+            for destination, messages in by_destination.items()
+        }
     messages = {}
     for name, values in outputs.items():
         if not isinstance(graph.graph_scope, list):
@@ -285,6 +305,72 @@ def _aggregate_relations(
             else summed
         )
     return messages
+
+
+def _weighted_sage(
+    operator: SAGEConv,
+    source_states: torch.Tensor,
+    destination_states: torch.Tensor,
+    edge_index: torch.Tensor,
+    edge_weights: torch.Tensor,
+) -> torch.Tensor:
+    """Match SAGEConv's mean/root transforms with a differentiable weighted mean."""
+    if operator.project and hasattr(operator, "lin"):
+        source_states = operator.lin(source_states).relu()
+    source, destination = edge_index
+    weighted = source_states[source] * edge_weights.unsqueeze(-1)
+    sums = source_states.new_zeros(
+        (destination_states.shape[0], source_states.shape[1])
+    )
+    sums = sums.index_add(0, destination, weighted)
+    denominators = source_states.new_zeros(destination_states.shape[0])
+    denominators = denominators.index_add(0, destination, edge_weights)
+    means = sums / denominators.clamp_min(torch.finfo(sums.dtype).eps).unsqueeze(-1)
+    output = operator.lin_l(means)
+    if operator.root_weight:
+        output = output + operator.lin_r(destination_states)
+    if operator.normalize:
+        output = F.normalize(output, p=2.0, dim=-1)
+    return output
+
+
+def validate_hgnn_edge_weights(
+    graph: HeteroData,
+    architecture: GraphArchitecture,
+    edge_weights: Mapping[EdgeType, torch.Tensor],
+) -> None:
+    """Reject malformed, asymmetric or seed-removing weighted graph inputs."""
+    if set(edge_weights) != set(architecture.edge_types):
+        raise HGNNContractError("Weighted graph requires all 28 typed relations")
+    for entity in architecture.entities:
+        name = entity.node_type
+        forward_type = ("txn", f"has_{name}", name)
+        reverse_type = (name, f"rev_has_{name}", "txn")
+        forward = graph[forward_type].edge_index
+        weights = edge_weights[forward_type]
+        if (
+            weights.ndim != 1
+            or weights.shape[0] != forward.shape[1]
+            or weights.dtype != graph["txn"].x.dtype
+            or weights.device != forward.device
+            or edge_weights[reverse_type] is not weights
+            or not torch.isfinite(weights).all()
+            or torch.any((weights < 0) | (weights > 1))
+        ):
+            raise HGNNContractError(f"{name}: invalid or unpaired edge weights")
+        if forward.shape[1]:
+            components = (
+                graph["txn"].batch[forward[0]]
+                if isinstance(graph.graph_scope, list)
+                else torch.zeros_like(forward[0])
+            )
+            seeds = (
+                graph["txn"].ptr[:-1]
+                if isinstance(graph.graph_scope, list)
+                else torch.zeros(1, dtype=torch.long, device=forward.device)
+            )
+            if torch.any(weights[forward[0] == seeds[components]] != 1):
+                raise HGNNContractError(f"{name}: current seed association was removed")
 
 
 class HGNN(nn.Module):
@@ -341,12 +427,18 @@ class HGNN(nn.Module):
         self.classifier = nn.Linear(hidden, 1)
 
     def forward(
-        self, graph: HeteroData, seed_indices: torch.Tensor | None = None
+        self,
+        graph: HeteroData,
+        seed_indices: torch.Tensor | None = None,
+        *,
+        edge_weights: Mapping[EdgeType, torch.Tensor] | None = None,
     ) -> HGNNOutput:
         """Return raw logits for designated seeds and all local transaction states."""
         validate_hgnn_input(
             graph, self.architecture, self.entity_counts, self.feature_dim
         )
+        if edge_weights is not None:
+            validate_hgnn_edge_weights(graph, self.architecture, edge_weights)
         x_dict = {"txn": self.transaction_projection(graph["txn"].x)}
         for name, embedding in self.entity_embeddings.items():
             x_dict[name] = embedding(graph[name].node_index)
@@ -365,6 +457,7 @@ class HGNN(nn.Module):
                 active_edges,
                 graph,
                 self.config.relation_aggregation,
+                edge_weights,
             )
             x_dict = {
                 name: self.dropout(
