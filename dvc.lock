@@ -1532,6 +1532,10 @@ stages:
       md5: 2dcf5581efa1c78eaf9fec372676b60b.dir
       size: 2265784
       nfiles: 5
+    - path: configs/agaep/training.yaml
+      hash: md5
+      md5: 4c209b57d6666270d9fe8818d733df79
+      size: 573
     - path: configs/features/feature_contract.yaml
       hash: md5
       md5: 652db73a709d5d16a9cde4ee62d55a4f
@@ -1560,6 +1564,10 @@ stages:
       hash: md5
       md5: be60904e33f2505a648a4a8a23320166
       size: 434
+    - path: configs/models/agaep_hgnn.yaml
+      hash: md5
+      md5: 65fcd6a07843b37fe5c6234c875f72af
+      size: 1193
     - path: configs/models/hgnn.yaml
       hash: md5
       md5: c9b5de90dee981b555f3f3d457723f33
@@ -1570,8 +1578,8 @@ stages:
       size: 1293
     - path: src/fraud_detection/models/hgnn_remote_bundle.py
       hash: md5
-      md5: 08aee40a3b04a2b9b0bf518b98920e6d
-      size: 5061
+      md5: 39905399112c95d9423325e3c36702f4
+      size: 5134
     - path: uv.lock
       hash: md5
       md5: b9fbe5427d3d528b5fb24c7cdaf8afaf
@@ -1579,6 +1587,6 @@ stages:
     outs:
     - path: artifacts/hgnn/kaggle_bundle
       hash: md5
-      md5: 1127dd27683225affc745d0a4ade44c9.dir
-      size: 77007386
-      nfiles: 51
+      md5: 1fb30dc2813111ad49ef41dda560dd7f.dir
+      size: 77009450
+      nfiles: 53
