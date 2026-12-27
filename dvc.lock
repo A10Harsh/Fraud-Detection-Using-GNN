@@ -1590,3 +1590,91 @@ stages:
       md5: 1fb30dc2813111ad49ef41dda560dd7f.dir
       size: 77009450
       nfiles: 53
+  e4_inference_bundle:
+    cmd: python -m fraud_detection.models.phase14_bundle
+    deps:
+    - path: artifacts/kaggle_training/e4_training.zip
+      hash: md5
+      md5: dd6c087143049507535ad38fcf6d5d1e
+      size: 25670105
+    - path: artifacts/kaggle_training/fraud_preprocessed.zip
+      hash: md5
+      md5: 49093c9e5d443d3de42fb187ad00bf12
+      size: 18092474
+    - path: data/splits/train.parquet
+      hash: md5
+      md5: 8df69488454344bb7d51795ae523d2e0
+      size: 53949445
+    - path: data/splits/validation.parquet
+      hash: md5
+      md5: 46a18e78b5a32f1a9bab84559870c23b
+      size: 11249115
+    - path: models/phase9a/full_validation/evidence.json
+      hash: md5
+      md5: d770700f2b16060e96835ec2ae4612d8
+      size: 7699
+    - path: models/phase9bc/evaluation/e4_frozen_inference.json
+      hash: md5
+      md5: 82dee913db4ce6db2cb4f8ff1b8b8a79
+      size: 3207
+    - path: models/phase9bc/evaluation/mlflow_runs.json
+      hash: md5
+      md5: 6fbb8a6be4e3242ec40f85f5851f8f8e
+      size: 184
+    - path: models/phase9d/heldout/evaluation/metrics.json
+      hash: md5
+      md5: 888f79c06829e43b7a99f9b7c3a679df
+      size: 1303
+    - path: src/fraud_detection/models/phase14_bundle.py
+      hash: md5
+      md5: 26fe6a166732251129aa0d604aeed9b5
+      size: 12803
+    - path: src/fraud_detection/models/phase9a_standalone.py
+      hash: md5
+      md5: b6ee66700781cb0b4e17936f3ece790c
+      size: 11400
+    - path: uv.lock
+      hash: md5
+      md5: b9fbe5427d3d528b5fb24c7cdaf8afaf
+      size: 930345
+    outs:
+    - path: artifacts/phase14/e4_inference_bundle.zip
+      hash: md5
+      md5: 0b3b58aebd992fd8b382da0dc9b111e6
+      size: 29120938
+  e4_inference_verify:
+    cmd: python -m fraud_detection.models.phase14_verify
+    deps:
+    - path: artifacts/phase14/e4_inference_bundle.zip
+      hash: md5
+      md5: 0b3b58aebd992fd8b382da0dc9b111e6
+      size: 29120938
+    - path: models/phase9a/full_validation/e4_validation.parquet
+      hash: md5
+      md5: c62e9fa0dcf6492145abf1eb4c41b143
+      size: 829574
+    - path: src/fraud_detection/models/phase14_bundle.py
+      hash: md5
+      md5: 26fe6a166732251129aa0d604aeed9b5
+      size: 12803
+    - path: src/fraud_detection/models/phase14_inference.py
+      hash: md5
+      md5: 8c445ffcf88c2555bea9af37d4054ecb
+      size: 11322
+    - path: src/fraud_detection/models/phase14_verify.py
+      hash: md5
+      md5: ff3e57c724217b3d8a076ce85ad1348f
+      size: 4452
+    - path: src/fraud_detection/models/phase9a_standalone.py
+      hash: md5
+      md5: b6ee66700781cb0b4e17936f3ece790c
+      size: 11400
+    - path: src/fraud_detection/models/phase9bc_metrics.py
+      hash: md5
+      md5: 916f370349ba7b87a717d1b1b864baf6
+      size: 6736
+    outs:
+    - path: artifacts/phase14/verification.json
+      hash: md5
+      md5: cf8def8180ad75382cce98e212d6112d
+      size: 382

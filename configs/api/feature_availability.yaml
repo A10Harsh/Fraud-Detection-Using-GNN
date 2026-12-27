@@ -1,0 +1,38 @@
+# This declares synthetic producer availability, not production feature approval.
+version: 1
+status: experimental_portfolio_only
+evidence: synthetic_producer_contract_only
+observable_source_columns:
+  - TransactionID
+  - TransactionDT
+  - TransactionAmt
+  - identity_available
+  - ProductCD
+  - C1
+  - D1
+  - V13
+  - DeviceType
+  - card1
+  - card2
+  - card3
+  - card4
+  - card5
+  - card6
+  - addr1
+  - addr2
+  - P_emaildomain
+  - R_emaildomain
+  - DeviceInfo
+  - id_30
+  - id_31
+feature_order:
+  - amount_log1p
+  - identity_available_float
+  - c1_robust
+  - d1_robust
+  - v13_robust
+  - product_c_indicator
+  - v13_missing_flag
+  - device_mobile_indicator
+  - txn_velocity_prior
+  - card1_reuse_prior
