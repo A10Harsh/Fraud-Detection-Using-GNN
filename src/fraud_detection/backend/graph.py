@@ -37,8 +37,14 @@ def projection(records: list[dict], results: list[dict], entity_columns: dict) -
             )
     return {
         "transactions": [
-            {"transaction_id": row["TransactionID"], "offset": row["TransactionDT"]}
-            for row in records
+            {
+                "transaction_id": row["TransactionID"],
+                "offset": row["TransactionDT"],
+                "probability": result.get("fraud_probability"),
+                "review": result.get("review_recommended"),
+                "model_version": result.get("model_version"),
+            }
+            for row, result in zip(records, results, strict=True)
         ],
         "associations": associations,
     }
@@ -48,6 +54,7 @@ class Neo4jGraph:
     """Allowlisted labels/relation names, parameterized values and query timeouts."""
 
     def __init__(self, uri: str, user: str, password: str, database: str) -> None:
+        self.uri = uri
         self.driver: Driver = GraphDatabase.driver(
             uri,
             auth=(user, password),
@@ -67,6 +74,22 @@ class Neo4jGraph:
                     f"FOR (n:{kind}) REQUIRE n.{key} IS UNIQUE"
                 )
                 session.run(Query(query, timeout=5)).consume()
+                if kind != "txn":
+                    session.run(
+                        Query(
+                            f"CREATE CONSTRAINT training_index_{kind} IF NOT EXISTS "
+                            f"FOR (n:{kind}) REQUIRE n.training_node_index IS UNIQUE",
+                            timeout=5,
+                        )
+                    ).consume()
+            for name in ("offset", "review", "probability", "training_node_index"):
+                session.run(
+                    Query(
+                        f"CREATE INDEX txn_{name} IF NOT EXISTS "
+                        f"FOR (t:txn) ON (t.{name})",
+                        timeout=5,
+                    )
+                ).consume()
 
     def synchronize(self, payload: dict) -> None:
         """One Neo4j transaction projects a committed PostgreSQL scoring batch."""
@@ -76,7 +99,10 @@ class Neo4jGraph:
             tx.run(
                 "UNWIND $rows AS row "
                 "MERGE (t:txn {transaction_id: row.transaction_id}) "
-                "SET t.offset = row.offset",
+                "SET t.offset = row.offset, "
+                "t.probability = coalesce(row.probability, t.probability), "
+                "t.review = coalesce(row.review, t.review), "
+                "t.model_version = coalesce(row.model_version, t.model_version)",
                 rows=payload["transactions"],
             ).consume()
             for kind in ENTITIES:

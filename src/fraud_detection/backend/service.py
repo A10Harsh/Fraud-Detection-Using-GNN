@@ -330,7 +330,33 @@ def synchronize_pending(database: Database, graph: GraphStore, limit: int = 10) 
                 break
             row.attempts += 1
             try:
-                graph.synchronize(row.payload)
+                payload = row.payload
+                if any("probability" not in item for item in payload["transactions"]):
+                    # Upgrade pre-dashboard outbox payloads using recorded scores only.
+                    batch = session.get(ScoringBatch, row.batch_id)
+                    scores = {
+                        item["TransactionID"]: item
+                        for item in batch.response["predictions"]
+                    }
+                    payload = {
+                        **payload,
+                        "transactions": [
+                            {
+                                **item,
+                                "probability": scores[item["transaction_id"]][
+                                    "fraud_probability"
+                                ],
+                                "review": scores[item["transaction_id"]][
+                                    "review_recommended"
+                                ],
+                                "model_version": scores[item["transaction_id"]][
+                                    "model_version"
+                                ],
+                            }
+                            for item in payload["transactions"]
+                        ],
+                    }
+                graph.synchronize(payload)
             except Exception:
                 LOGGER.warning("graph_projection_deferred")
                 break

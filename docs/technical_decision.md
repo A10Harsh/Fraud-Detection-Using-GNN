@@ -185,12 +185,12 @@ Use REJECTED for unsuitable alternatives. Administrative and routine engineering
 
 ### TD-14 — MLOps and Deployment
 
-- Phases: 14–18.
 - Phase 14A–14D decision: package only frozen E4 weights, transforms, typed vocabularies and unlabeled train/validation history in a checksummed deterministic ZIP. DVC packages and checks validation parity without executing held-out evaluation. MLflow uses explicit experimental model versions; choosing an earlier version is rollback, without a production alias.
 - Stateful scoring requires complete tied-offset groups, strict-prior history updates and isolated seed components. Missing and unseen values remain distinct statuses without shared nodes. The original standalone architecture, Platt coefficients and 0.22193047404289246 threshold remain frozen.
 - Phase 15 decision: [backend contracts](phase_15_backend.md) use a single PostgreSQL session-leased writer plus an in-process lock, atomic request/prediction/outbox commits, rollback journaling and verified restart replay. Complete tied groups must arrive together; late or separately submitted tied rows are rejected. Neo4j is an idempotent investigation projection and never an inference source. This deliberately defers distributed writers and production feature availability approval.
 - Evidence and limits: [Phase 14 report](phase_14_mlops_inference.md) and [Phase 15 report](phase_15_backend.md). Operational hardening and production promotion remain OPEN. Held-out FPR/review constraints failed; all 15 model risks remain open.
-- Status: Phases 14A–14D and 15A–15E implemented as experimental infrastructure; TD-14 deployment governance OPEN.
+- Phase 16 decision: [dashboard](phase_16_dashboard.md) uses FastAPI exclusively; Neo4j stores a separate label-free historical training projection with checksummed resumable imports. Bounded structural views and local connected groups are investigation aids, not model inputs or confirmed rings. E4 review colors use recorded predictions only. Full import is manual and public demos must be synthetic. [Local startup](local_application.md) reuses existing services with a private literal environment file and a single supervised API/dashboard pair; it applies migrations but never imports or retrains. This remains Phase 15/16 maintenance, without deployment infrastructure.
+- Status: Phases 14A–14D, 15A–15E and 16A–16F implemented as experimental infrastructure; TD-14 deployment governance OPEN.
 
 ### TD-15 — Pragmatic Engineering Governance
 

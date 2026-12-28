@@ -52,6 +52,13 @@ backend = [
     "neo4j>=5.28,<7",
     "httpx>=0.28,<1",
 ]
+dashboard = [
+    "streamlit>=1.69,<2",
+    "plotly>=6,<7",
+    "pyvis>=0.3.2,<0.4",
+    "httpx>=0.28,<1",
+    "pydantic>=2,<3",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/fraud_detection"]
