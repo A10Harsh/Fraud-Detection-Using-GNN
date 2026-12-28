@@ -68,49 +68,16 @@ All routes except liveness require `X-API-Key`. Prediction routes also require `
 
 ## Minimal macOS setup and usage
 
-Use an existing local PostgreSQL service (verified with PostgreSQL 19) and a standalone Neo4j 5.26+ service. Complete Docker Compose and deployment automation remain Phase 18 work. The following commands use local socket PostgreSQL authentication and generate credentials in the current shell:
-
-```bash
-uv sync --locked --group backend
-createdb fraud_portfolio
-export FRAUD_DATABASE_URL='postgresql+psycopg:///fraud_portfolio'
-export FRAUD_API_KEY="$(uv run --no-sync python -c 'import secrets; print(secrets.token_urlsafe(32))')"
-export FRAUD_NEO4J_PASSWORD="$(uv run --no-sync python -c 'import secrets; print(secrets.token_urlsafe(32))')"
-export FRAUD_NEO4J_URI='bolt://127.0.0.1:7687'
-export FRAUD_NEO4J_USER='neo4j'
-export FRAUD_NEO4J_DATABASE='neo4j'
-export FRAUD_MODEL_BUNDLE='artifacts/phase14/e4_inference_bundle.zip'
-export FRAUD_MODEL_VERSION='E4_Experimental_Candidate/2'
-export NEO4J_AUTH="neo4j/$FRAUD_NEO4J_PASSWORD"
-docker run -d --name fraud-neo4j -p 127.0.0.1:7474:7474 -p 127.0.0.1:7687:7687 \
-  -e NEO4J_AUTH -v fraud-neo4j-data:/data neo4j:5.26-community
-uv run --no-sync alembic -c alembic_backend.ini upgrade head
-OMP_NUM_THREADS=1 uv run --no-sync uvicorn fraud_detection.backend.app:create_app \
-  --factory --host 127.0.0.1 --port 8000 --workers 1 --no-access-log
-```
-
-Retain credentials in an approved secret store for later shells/restarts; a new API key immediately invalidates previous clients. Reusing the Neo4j data volume requires its existing database password. Keep the bundle private and available at startup. Run the following in another terminal with the same API-key environment:
-
-```bash
-curl -s http://127.0.0.1:8000/health
-curl -s -H "X-API-Key: $FRAUD_API_KEY" http://127.0.0.1:8000/model
-uv run --no-sync python -m fraud_detection.backend.demo seed --batch-size 8
-curl -s -H "X-API-Key: $FRAUD_API_KEY" 'http://127.0.0.1:8000/transactions?limit=5'
-curl -s -H "X-API-Key: $FRAUD_API_KEY" http://127.0.0.1:8000/analytics
-```
-
-The seed command creates only synthetic rows with explicit nullable fields and a new complete timestamp group. Use another `--start-id` for another seed run; intentional exact retries must repeat the original body and idempotency key. Do not attach held-out or restricted data to this API. `Ctrl-C` stops the service gracefully. Start the same command against the same bundle/database to recover; replay failures block startup rather than silently changing predictions. After restoring an empty Neo4j database, run `uv run --no-sync python -m fraud_detection.backend.demo requeue-graph` and let the background worker replay SQL outbox entries.
+Use the [local application guide](local_application.md) to securely configure the existing PostgreSQL database, existing Neo4j container and frozen bundle, apply migrations and start/stop FastAPI plus Streamlit. The launcher preserves shared services and never imports historical data. Manual API and temporal/recovery contracts above remain unchanged.
 
 ## Verification and observed limits
+
+For optional live tests, follow the [isolated verification guide](local_verification.md). Never point test variables at the existing application graph or databases.
 
 Focused checks cover schemas, request bounds/authentication, idempotency, tied/future exclusion, namespace isolation, concurrent writes, rollback, lost commit acknowledgments, corrupted replay evidence, outbox retry, migration parity and restart recovery. The data-free run passed **19 tests**, with three live-service gates skipped; the separate live PostgreSQL/Neo4j run passed **all 15 tests with no skips**, including SQL-to-graph redelivery after a lost acknowledgment. SQLite is used only for unit fixtures. Live tests used PostgreSQL 19 and a temporary `neo4j:5.26-community` container (image digest `sha256:1d8d184679210c332c1ce719bc6b4d17dbed03ee80c419d0c10296fe6ecf3fd5`); its generated credentials and container were removed afterward. Scoped Ruff, formatting, pre-commit, YAML, Markdown-length, lock-consistency and Git whitespace checks passed. The subsequent repository-wide verification passed 333 tests, with three live-service tests skipped because their URLs were not configured, plus Ruff, formatting, all-files pre-commit and both Git whitespace checks. The Phase 14 notebook was corrected for annotations/strict zip and executed again; the legacy XGBoost stage-order assertion now permits appended E4 stages while preserving benchmark order, lineage and data-access checks. Hosted CI remains pending. Verification commands:
 
 ```bash
 OMP_NUM_THREADS=1 uv run --no-sync pytest -q tests/test_backend.py tests/test_backend_neo4j.py tests/test_phase14_inference.py
-createdb fraud_phase15_test
-FRAUD_TEST_DATABASE_URL='postgresql+psycopg:///fraud_phase15_test' \
-  FRAUD_TEST_NEO4J_URI="$FRAUD_NEO4J_URI" OMP_NUM_THREADS=1 \
-  uv run --no-sync pytest -q tests/test_backend.py tests/test_backend_neo4j.py
 ```
 
 For a bounded benchmark, stop any API using the benchmark database, migrate a **separate disposable PostgreSQL database**, and set `FRAUD_DATABASE_URL` to it before running `OMP_NUM_THREADS=1 uv run --no-sync python -m fraud_detection.backend.demo benchmark --requests 20 --batch-size 8`. It starts loopback Uvicorn, records one warm-up plus 20 measured requests, then shuts down. Results are written outside Git to `artifacts/phase15/benchmark.json`.

@@ -2,11 +2,24 @@
 
 A production-oriented financial fraud detection project combining machine learning, heterogeneous graph neural networks, adversarial robustness, Model Risk Management and MLOps.
 
-Phases 1–6 and Phase 7A–7E.2 technical work are complete as an offline experimental system using the IEEE-CIS dataset. XGBoost and the HGNN architecture, temporal sampling, training pipeline and bounded CUDA verification are implemented. Phase 7E.3, 7E.4 and 7F are deferred. [Phase 8A](docs/phase_8a_agaep_architecture.md) specifies AGAEP-HGNN; [Phase 8B](docs/phase_8b_agaep_generator.md) implements edge-type scores, [Phase 8C](docs/phase_8c_differentiable_perturbation.md) adds paired budgeted gates, [Phase 8D](docs/phase_8d_adversarial_training.md) implements bounded alternating training, and [Phase 8E–8G](docs/phase_8eg_gpu_readiness.md) integrates DVC, MLflow and guarded remote execution. No full HGNN/AGAEP training or graph model selection has occurred.
+Phases 1–6 and Phase 7A–7E.2 technical work are complete as an offline experimental system using the IEEE-CIS dataset. XGBoost and the HGNN architecture, temporal sampling, training pipeline and bounded CUDA verification are implemented. Phase 7E.3, 7E.4 and 7F are deferred. [Phase 8A](docs/phase_8a_agaep_architecture.md) specifies AGAEP-HGNN; [Phase 8B](docs/phase_8b_agaep_generator.md) implements edge-type scores, [Phase 8C](docs/phase_8c_differentiable_perturbation.md) adds paired budgeted gates, [Phase 8D](docs/phase_8d_adversarial_training.md) implements bounded alternating training, and [Phase 8E–8G](docs/phase_8eg_gpu_readiness.md) integrates DVC, MLflow and guarded remote execution. The production PyG architecture remains experimental; later standalone Kaggle evidence is linked below.
 
 The [project overview](docs/project_overview.md) owns the architecture, stack and approved 18-phase roadmap. The [validation policy](docs/project_validation_policy.md) owns evaluation and promotion gates. No feature, threshold or model is approved for production, and all 15 model risks remain open.
 
-Dataset files are not distributed here. Obtain the originals from the [IEEE-CIS competition](https://www.kaggle.com/competitions/ieee-fraud-detection/data); preserve raw files unchanged.
+The [Phase 16 dashboard](docs/phase_16_dashboard.md) provides five API-only Streamlit pages and an interactive heterogeneous graph explorer. It uses the [Phase 15 backend](docs/phase_15_backend.md) and frozen [Phase 14 E4 bundle](docs/phase_14_mlops_inference.md). The later standalone Kaggle checkpoints and evaluation evidence are documented in [Phase 9](docs/phase_9bc_comparative_evaluation.md); they remain separate from the PyG training architecture described above.
+
+## Local fraud intelligence dashboard
+
+With the existing PostgreSQL database, Neo4j container and frozen bundle available, configure once and launch:
+
+```bash
+.venv/bin/python scripts/local_app.py configure
+./scripts/start_local.sh
+# Later:
+./scripts/stop_local.sh
+```
+
+Open `http://127.0.0.1:8501`. See the [local application guide](docs/local_application.md) for locked dependency setup, secure credentials, logs and recovery. Startup preserves the imported graph and shared databases. Public demonstrations require separate synthetic data; model artifacts and private graph data remain outside Git.
 
 ## Project Documentation
 
@@ -28,7 +41,7 @@ Prerequisites:
 Install development dependencies:
 
 ```bash
-uv sync --locked --group dev --group ingestion --group eda --group feature-engineering --group xgboost-cpu --group training
+uv sync --locked --group dev --group ingestion --group eda --group feature-engineering --group xgboost-cpu --group training --group backend --group dashboard
 ```
 
 Run tests and code quality checks:
@@ -85,9 +98,9 @@ The stages fit numerical/category parameters on training only, compute strictly 
 
 ## Continuous integration
 
-[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests and pushes to `main` or `feature/**`. One Ubuntu AMD64 CPU job installs Python 3.11 and the locked development, ingestion, EDA, feature, `xgboost-cpu` and `training` groups with uv cache reuse; it runs Ruff lint/format and all Pytest tests, including graph leakage and synthetic DVC checks. The runner uses a writable temporary DVC site cache. The job also checks XGBoost and Optuna imports. No IEEE-CIS data, DVC remote or GPU is needed.
+[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests and pushes to `main` or `feature/**`. One Ubuntu AMD64 CPU job installs Python 3.11 and the locked development, ingestion, EDA, feature, `xgboost-cpu`, `training`, `backend` and `dashboard` groups with uv cache reuse; it runs Ruff lint/format and all Pytest tests, including graph leakage and synthetic DVC checks. The runner uses a writable temporary DVC site cache. The job also checks XGBoost and Optuna imports. No IEEE-CIS data, DVC remote or GPU is needed.
 
-Run the same gates locally with `uv sync --locked --group ingestion --group eda --group feature-engineering --group xgboost-cpu --group training`, `uv run --no-sync ruff check .`, `uv run --no-sync ruff format --check .` and `uv run --no-sync pytest -q`. Local macOS and CI Linux use the same lockfile but platform-specific wheels. Pytest prints test counts; line coverage reporting awaits an approved coverage dependency. Full-data DVC reproduction, security checks and deployment automation remain outside CI.
+Run the same gates locally with `uv sync --locked --group ingestion --group eda --group feature-engineering --group xgboost-cpu --group training --group backend --group dashboard`, `uv run --no-sync ruff check .`, `uv run --no-sync ruff format --check .` and `uv run --no-sync pytest -q`. Local macOS and CI Linux use the same lockfile but platform-specific wheels. Pytest prints test counts; line coverage reporting awaits an approved coverage dependency. Full-data DVC reproduction, security checks and deployment automation remain outside CI.
 
 ## Phase 5 XGBoost benchmark
 

@@ -16,6 +16,7 @@ from starlette.exceptions import HTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from fraud_detection.backend.config import Settings
+from fraud_detection.backend.dashboard_routes import router as dashboard_router
 from fraud_detection.backend.routes import router
 from fraud_detection.backend.runtime import Runtime, build_runtime, projection_worker
 from fraud_detection.backend.service import ServiceError
@@ -142,4 +143,5 @@ def create_app(
         return {"alive": True, "status": "experimental_portfolio_only"}
 
     application.include_router(router)
+    application.include_router(dashboard_router)
     return application
