@@ -1,0 +1,38 @@
+name: Manual protected deployment
+on:
+  workflow_dispatch:
+    inputs:
+      api_digest:
+        description: Approved GHCR API image including @sha256 digest
+        required: true
+        type: string
+      dashboard_digest:
+        description: Approved GHCR dashboard image including @sha256 digest
+        required: true
+        type: string
+      backups_verified:
+        description: Compatible migration and restorable database backups reviewed
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+concurrency:
+  group: fraud-production-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && inputs.backups_verified && vars.FRAUD_DEPLOY_ENABLED == 'true'
+    environment: fraud-production
+    runs-on: [self-hosted, linux, fraud-deploy]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Deploy approved digests with readiness checks and image rollback
+        env:
+          DEPLOY_ROOT: ${{ vars.FRAUD_DEPLOY_ROOT }}
+          API_DIGEST: ${{ inputs.api_digest }}
+          DASHBOARD_DIGEST: ${{ inputs.dashboard_digest }}
+        run: python3 scripts/deploy_compose.py --root "$DEPLOY_ROOT" --api "$API_DIGEST" --dashboard "$DASHBOARD_DIGEST"

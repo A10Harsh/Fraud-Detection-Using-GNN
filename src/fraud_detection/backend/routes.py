@@ -57,7 +57,7 @@ def ready(context: RuntimeDependency) -> dict:
             raise ServiceError(503, "inference_unavailable_restart_required") from exc
     return {
         "ready": True,
-        "graph_pending_batches": context.service.analytics()["graph_pending_batches"],
+        "graph_pending_batches": context.service.pending_graph_batches(),
         "status": "experimental_portfolio_only",
     }
 
@@ -68,6 +68,7 @@ def model_info(context: RuntimeDependency) -> dict:
     with service.lock:
         return {
             "version": service.engine.model_version,
+            "inference_mode": context.settings.inference_mode,
             "bundle_sha256": service.bundle_sha256,
             "threshold": service.engine.config["threshold"],
             "calibrator": service.engine.config["calibrator"]["method"],

@@ -1,0 +1,24 @@
+# Explicit opt-in: use existing services instead of managed database containers.
+# Stop the native API writer first. Supply the EXISTING credentials privately.
+services:
+  postgres:
+    profiles: [managed-databases]
+  neo4j:
+    profiles: [managed-databases]
+  migrate:
+    depends_on: !reset {}
+    environment:
+      FRAUD_DATABASE_HOST: host.docker.internal
+      FRAUD_DATABASE_USER: ${FRAUD_EXTERNAL_DATABASE_USER:?Set the existing PostgreSQL role}
+      FRAUD_DATABASE_NAME: fraud_detection
+  api:
+    depends_on: !override
+      migrate: {condition: service_completed_successfully}
+    environment:
+      FRAUD_DATABASE_HOST: host.docker.internal
+      FRAUD_DATABASE_USER: ${FRAUD_EXTERNAL_DATABASE_USER:?Set the existing PostgreSQL role}
+      FRAUD_DATABASE_NAME: fraud_detection
+      FRAUD_NEO4J_URI: bolt://host.docker.internal:7687
+networks:
+  data:
+    internal: false

@@ -1,0 +1,3 @@
+# Dedicated, pre-provisioned runner required by the protected manual deploy job.
+self-hosted-runner:
+  labels: [fraud-deploy]

@@ -35,3 +35,5 @@ Private logs and process records are under ignored `artifacts/local/`: `launcher
 - See [Phase 15](phase_15_backend.md) for temporal/idempotency contracts and [Phase 16](phase_16_dashboard.md) for graph semantics. AppTest does not verify browser canvas interaction or concurrent-user capacity.
 
 No notebook is required for this maintenance task. Repository-wide owner checks and hosted CI remain separate from focused local verification. This work does not begin Phase 17 or Phase 18 deployment. See the [pre-commit review](local_verification.md) for Compose applicability, dependency/DVC findings and isolated integration-test requirements.
+
+Containerized serving is now documented separately in [Phase 18](phase_18_containers.md). Native startup scripts and existing databases remain independent.

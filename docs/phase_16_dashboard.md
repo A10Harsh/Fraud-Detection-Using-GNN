@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-Five Streamlit pages use authenticated FastAPI requests exclusively. The dashboard never opens PostgreSQL, Neo4j, prediction Parquet files or model weights. The backend retains the frozen Phase 14 E4 model, Platt calibrator and **0.22193047404289246** threshold. E4 remains experimental and unapproved for financial decisioning; all 15 model risks remain open. Phases 10–13, 17 and complete Phase 18 deployment infrastructure remain deferred.
+Five Streamlit pages use authenticated FastAPI requests exclusively. The dashboard never opens PostgreSQL, Neo4j, prediction Parquet files or model weights. The backend retains the frozen Phase 14 E4 model, Platt calibrator and **0.22193047404289246** threshold. E4 remains experimental and unapproved for financial decisioning; all 15 model risks remain open. Phases 10–13 and 17 remain deferred. Container/delivery configuration is now documented in [Phase 18](phase_18_containers.md); production approval and remote deployment remain pending.
 
 | Page | Implemented behavior |
 |---|---|

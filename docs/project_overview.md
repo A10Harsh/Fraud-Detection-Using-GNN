@@ -140,7 +140,7 @@ The approved 18 phases remain the project structure. Phase 3A delivered chronolo
 | 15 | Database and API Development | [Phase 15A–15E](phase_15_backend.md) implements the experimental FastAPI service, PostgreSQL authoritative events/predictions and recoverable Neo4j projection. One leased writer preserves chronological inference, tied groups, idempotency and restart replay. Production serving approval, distributed writers and deployment automation remain pending. |
 | 16 | Investigation Dashboard | [Phase 16A–16F](phase_16_dashboard.md) adds five API-only Streamlit pages, bounded heterogeneous graph modes and an explicit resumable training-graph importer. Full historical import remains a manual operation; public demonstrations must use synthetic data. E4 remains experimental and unapproved. |
 | 17 | Model Monitoring | Monitor data, prediction and graph drift; Track delayed-label performance and calibration; Monitor unseen entities, latency and resource consumption; Define investigation, retraining and revalidation workflows. |
-| 18 | Containerization and CI/CD | Build optimized training and inference containers; Configure Docker Compose and extend GitHub Actions beyond basic CI; Implement deployment and security checks; Complete deployment documentation and reproducibility verification. |
+| 18 | Containerization and CI/CD | [Phase 18](phase_18_containers.md) adds separate locked CPU serving images, isolated Compose services, synthetic/private modes, integration/build/security CI and gated GHCR/manual deployment configuration. Hosted publishing/deployment and production approval require owner-controlled evidence; training/GPU containers remain outside this serving increment. |
 
 ### Phase 7 status and deferred compute
 

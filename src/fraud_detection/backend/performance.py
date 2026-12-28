@@ -2,17 +2,21 @@
 
 from __future__ import annotations
 
+import hashlib
+import importlib.util
 import json
 from pathlib import Path
 
 import numpy as np
-import polars as pl
-from sklearn.calibration import calibration_curve
-from sklearn.metrics import precision_recall_curve, roc_curve
 
 from fraud_detection.models.phase9bc_metrics import apply_calibrator
 from fraud_detection.models.phase14_bundle import FROZEN_E4_SHA256
-from fraud_detection.splitting.pipeline import sha256
+
+
+def sha256(path: Path) -> str:
+    """Hash aggregate evidence without importing ingestion/training dependencies."""
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def _bounded_xy(x: np.ndarray, y: np.ndarray, limit: int = 200) -> dict:
@@ -28,6 +32,11 @@ def performance_report(root: Path) -> dict:
         return {
             "available": False,
             "reason": "Verified Phase 9 evidence is not installed",
+        }
+    if any(importlib.util.find_spec(name) is None for name in ("polars", "sklearn")):
+        return {
+            "available": False,
+            "reason": "Offline performance evidence needs the native environment",
         }
     summary = json.loads(summary_path.read_text())
     evidence_path = root / "models/phase9a/full_validation/evidence.json"
@@ -47,6 +56,11 @@ def performance_report(root: Path) -> dict:
         if prediction.exists():
             if sha256(prediction) != summary["source_prediction_sha256"][name]:
                 raise ValueError(f"Verified {name} prediction checksum changed")
+            # Restricted offline curves use the native evidence environment.
+            import polars as pl
+            from sklearn.calibration import calibration_curve
+            from sklearn.metrics import precision_recall_curve, roc_curve
+
             frame = pl.read_parquet(prediction)
             split = summary["chronological_subsets"]["final_comparison"]
             frame = frame.filter(

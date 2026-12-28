@@ -1,0 +1,17 @@
+# Restricted E4 data is mounted at runtime only, never sent to Docker builds/CI.
+services:
+  api:
+    environment:
+      FRAUD_INFERENCE_MODE: e4
+      FRAUD_MODEL_VERSION: E4_Experimental_Candidate/2
+      FRAUD_MODEL_BUNDLE: /bundles/e4.zip
+      FRAUD_BUNDLE_SHA256: ${FRAUD_BUNDLE_SHA256:-abb87d650bb4d144e45158baa27b3c51014b6b43d393cfde0059ac0f47224bc5}
+    volumes:
+      - type: bind
+        source: ${FRAUD_BUNDLE_PATH:-./artifacts/phase14/e4_inference_bundle.zip}
+        target: /bundles/e4.zip
+        read_only: true
+        bind: {create_host_path: false}
+  dashboard:
+    environment:
+      FRAUD_INFERENCE_MODE: e4

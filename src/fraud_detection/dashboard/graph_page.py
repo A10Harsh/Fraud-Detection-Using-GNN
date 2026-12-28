@@ -121,7 +121,7 @@ def content(api: APIClient) -> None:
         f"{len(data['edges'])} edges · Entity degree: {data['entity_degree']}"
     )
     st.caption(
-        "Red: E4 review recommended · Green: not recommended · Gray: unscored. "
+        "Red: review recommended · Green: not recommended · Gray: unscored. "
         "This is a capped view, not a population estimate."
     )
     st.html(legend_html())

@@ -1,0 +1,40 @@
+# syntax=docker/dockerfile:1.7
+ARG PYTHON_IMAGE=python:3.11-slim-trixie@sha256:460ebf263e489b10d56154d7e3f4380623a3dbbb28c1c71d49a0a9766864801d
+ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f
+FROM ${UV_IMAGE} AS uv
+FROM ${PYTHON_IMAGE} AS builder
+COPY --from=uv /uv /usr/local/bin/uv
+ENV UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never PYTHONDONTWRITEBYTECODE=1 \
+    UV_HTTP_TIMEOUT=300 UV_CONCURRENT_DOWNLOADS=4
+WORKDIR /runtime
+COPY docker/runtime/pyproject.toml docker/runtime/uv.lock ./
+ARG UV_OFFLINE=false
+RUN uv export --locked --only-group api --no-emit-project --format requirements-txt -o requirements.txt
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=docker/wheelhouse,target=/wheelhouse \
+    UV_OFFLINE=${UV_OFFLINE} uv venv .venv && \
+    UV_OFFLINE=${UV_OFFLINE} uv pip sync --python .venv/bin/python \
+      --require-hashes --torch-backend cpu --find-links /wheelhouse requirements.txt
+RUN .venv/bin/python -c "import torch; assert torch.version.cuda is None"
+
+FROM ${PYTHON_IMAGE} AS runtime
+# Runtime uses its locked venv; remove unused base-image build tooling.
+RUN python -m pip uninstall -y pip setuptools wheel \
+    && groupadd --gid 10001 fraud && useradd --uid 10001 --gid fraud --create-home fraud
+ENV PATH="/runtime/.venv/bin:$PATH" PYTHONPATH=/app/src PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+WORKDIR /app
+COPY --from=builder /runtime/.venv /runtime/.venv
+COPY src/fraud_detection/__init__.py src/fraud_detection/logging.py src/fraud_detection/errors.py ./src/fraud_detection/
+COPY src/fraud_detection/backend ./src/fraud_detection/backend
+COPY src/fraud_detection/models/__init__.py src/fraud_detection/models/phase9a_standalone.py src/fraud_detection/models/phase9bc_metrics.py src/fraud_detection/models/phase14_bundle.py src/fraud_detection/models/phase14_inference.py ./src/fraud_detection/models/
+COPY configs/api/feature_availability.yaml ./configs/api/feature_availability.yaml
+COPY migrations/backend ./migrations/backend
+COPY alembic_backend.ini ./
+COPY docker/entrypoint.py docker/smoke.py ./docker/
+USER 10001:10001
+EXPOSE 8000
+STOPSIGNAL SIGTERM
+HEALTHCHECK --interval=10s --timeout=5s --start-period=90s --retries=6 CMD ["python", "docker/entrypoint.py", "health-api"]
+ENTRYPOINT ["python", "docker/entrypoint.py"]
+CMD ["api"]
