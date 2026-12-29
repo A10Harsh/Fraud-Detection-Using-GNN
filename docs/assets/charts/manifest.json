@@ -1,0 +1,19 @@
+{
+  "source": "docs/assets/data/portfolio-metrics.json",
+  "source_sha256": "b743df814a6a0986e31b7d809b3b0d137abdc4b8557840b1f51eee6dba0222dc",
+  "generator_sha256": "678e5c336ee3b5a64f6372d40cc529ae064bd29d84785e2930fd0d4eea56b265",
+  "python": "3.11.14",
+  "matplotlib": "3.11.2",
+  "outputs": {
+    "heldout-operating-limits.png": "b4b4b0296450f6f2d423cce2773a41cca83fb43575974881253dcc40d449142e",
+    "heldout-operating-limits.svg": "a903dca9a2af3fac6ada86460f6b75d15ffeb8903b6962f1f3352fcafc58554f",
+    "model-comparison.png": "211499970821e5b58f34e6f1be053a128b2b78d806fad7844261bdaec9166e37",
+    "model-comparison.svg": "98eb82fe87dfeacf5142525361bd81eeed481bd7cf1efdcca1de569a8ebc786d",
+    "persistence-and-projection.png": "a43af5055621ddf5f1b6354bfde04a10d2389ced6ab30c9760060f35aa34f07b",
+    "persistence-and-projection.svg": "7f2aa94670e9c37461833417df13cc02d887037276bce9faf8106fd60f941639",
+    "resource-observations.png": "8513044180949f2a82ce1e14f2bf1227093dac65a3104450756e30fa59f97d7e",
+    "resource-observations.svg": "1bbe041a84570b64bf7d3a13a7e0c6e363f8c1b3d8e2eb4f3c8a68ba0b2817ca",
+    "serving-performance.png": "46b3df21ef27d0e93f76846d9847f550fba4208b37061d8f4bb45381feef28c5",
+    "serving-performance.svg": "6792d5a250575421f9e555e23d943d688d76a9f6631299ffb7fc1e0b90272ff2"
+  }
+}
