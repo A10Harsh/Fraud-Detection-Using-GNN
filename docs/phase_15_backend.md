@@ -68,7 +68,7 @@ All routes except liveness require `X-API-Key`. Prediction routes also require `
 
 ## Minimal macOS setup and usage
 
-Use the [local application guide](local_application.md) to securely configure the existing PostgreSQL database, existing Neo4j container and frozen bundle, apply migrations and start/stop FastAPI plus Streamlit. The launcher preserves shared services and never imports historical data. Manual API and temporal/recovery contracts above remain unchanged.
+Use the [local application guide](local_application.md) to securely configure the existing PostgreSQL database, existing Neo4j container and frozen bundle, apply migrations and start/stop FastAPI plus Streamlit. The launcher preserves shared services and never imports historical data. Manual API and temporal/recovery contracts above remain unchanged. Container orchestration and gated delivery are documented separately in [Phase 18](phase_18_containers.md).
 
 ## Verification and observed limits
 

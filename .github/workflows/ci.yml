@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+  release:
+    types: [published]
   push:
     branches:
       - main
@@ -29,7 +31,10 @@ jobs:
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: latest-known
+          version: "0.14.0"
+          # SHA-256 of the uv 0.14.0 x86_64 Linux archive from the upstream release.
+          # https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz.sha256
+          checksum: "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
           require-checksums: true
           enable-cache: true
           cache-dependency-glob: uv.lock
@@ -57,3 +62,146 @@ jobs:
         env:
           DVC_SITE_CACHE_DIR: ${{ runner.temp }}/dvc-site-cache
         run: uv run --no-sync pytest -q
+
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16.16-bookworm
+        env:
+          POSTGRES_USER: fraud
+          POSTGRES_DB: fraud_ci
+          POSTGRES_PASSWORD: synthetic-ci-only
+        ports: ["15432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fraud -d fraud_ci"
+          --health-interval 5s --health-timeout 3s --health-retries 30
+      neo4j:
+        image: neo4j:5.26-community
+        env:
+          NEO4J_AUTH: neo4j/synthetic-ci-only
+          NEO4J_server_memory_heap_max__size: 256m
+          NEO4J_server_memory_pagecache_size: 128m
+        ports: ["17687:7687"]
+        options: >-
+          --health-cmd "wget --quiet --spider http://localhost:7474"
+          --health-interval 5s --health-timeout 3s --health-retries 40
+    env:
+      OMP_NUM_THREADS: "1"
+      FRAUD_TEST_DATABASE_URL: postgresql+psycopg://fraud:synthetic-ci-only@127.0.0.1:15432/fraud_ci
+      FRAUD_TEST_NEO4J_URI: bolt://127.0.0.1:17687
+      FRAUD_NEO4J_PASSWORD: synthetic-ci-only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          # Same upstream x86_64 Linux archive checksum as the checks job.
+          checksum: "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
+          require-checksums: true
+          python-version: "3.11"
+      - run: uv sync --locked --group backend --group dashboard --group ingestion
+      - name: Live synthetic integration and isolated Alembic migration checks
+        run: uv run --no-sync pytest -q -rs tests/test_backend.py tests/test_backend_neo4j.py tests/test_dashboard_backend.py tests/test_historical_import.py tests/test_containers.py tests/test_serving_optimization.py
+
+  containers:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - name: Generate disposable file secrets
+        run: python3 scripts/configure_compose.py
+      - name: Validate synthetic, private and optional MLflow configurations
+        run: |
+          docker compose --env-file .env.compose.example config --quiet
+          docker compose --env-file .env.compose.example -f compose.yaml -f compose.private.yaml config --quiet
+          docker compose --env-file .env.compose.example --profile mlflow config --quiet
+          FRAUD_EXTERNAL_DATABASE_USER=synthetic docker compose --env-file .env.compose.example -f compose.yaml -f compose.private.yaml -f compose.external.yaml config --quiet
+      - name: Build CPU runtime images
+        run: docker compose --env-file .env.compose.example --profile mlflow build api dashboard mlflow
+      - name: Scan all API HIGH/CRITICAL findings
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
+        with:
+          image-ref: fraud-api:phase18-local
+          format: json
+          output: trivy-api.json
+          scanners: vuln
+          ignore-unfixed: false
+          severity: HIGH,CRITICAL
+          exit-code: "0"
+      - name: Scan dashboard image
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
+        with:
+          image-ref: fraud-dashboard:phase18-local
+          format: json
+          output: trivy-dashboard.json
+          scanners: vuln
+          ignore-unfixed: false
+          severity: HIGH,CRITICAL
+          exit-code: "0"
+      - name: Scan optional private MLflow image
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
+        with:
+          image-ref: fraud-mlflow:phase18-local
+          format: json
+          output: trivy-mlflow.json
+          scanners: vuln
+          ignore-unfixed: false
+          severity: HIGH,CRITICAL
+          exit-code: "0"
+      - name: Gate critical/fixable HIGH findings and report unfixed HIGH risks
+        run: python3 scripts/check_image_scan.py trivy-api.json trivy-dashboard.json trivy-mlflow.json
+      - name: Data-free Compose E2E, five pages, six graph modes and persistent restart
+        run: python3 scripts/verify_containers.py --project fraud-ci
+      - name: Optional MLflow tracking health and restart persistence
+        run: python3 scripts/verify_containers.py --mlflow --project fraud-mlflow-ci
+      - name: Clean application containers (retain volumes)
+        if: always()
+        run: |
+          docker compose --env-file .env.compose.example -p fraud-ci down --timeout 45
+          docker compose --env-file .env.compose.example -p fraud-mlflow-ci --profile mlflow down --timeout 45
+
+  publish:
+    needs: [checks, integration, containers]
+    if: vars.FRAUD_PUBLISH_ENABLED == 'true' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'release')
+    runs-on: ubuntu-24.04
+    environment: ghcr-publishing
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: ghcr-${{ github.sha }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false, fetch-depth: 0}
+      - name: Authorize source and immutable version tag
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          if [ -n "$RELEASE_TAG" ]; then [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; fi
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install pinned scanner for exact publish candidates
+        uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
+        with:
+          version: v0.77.0
+      - name: Scan and publish exact images to immutable SHA and release tags
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: python3 scripts/publish_images.py

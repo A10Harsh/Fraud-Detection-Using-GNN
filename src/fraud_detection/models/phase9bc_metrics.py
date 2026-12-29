@@ -3,17 +3,16 @@
 from __future__ import annotations
 
 import numpy as np
-from sklearn.isotonic import IsotonicRegression
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import brier_score_loss, log_loss
-
-from fraud_detection.models.evaluation import evaluate_binary
 
 
 def fit_calibrators(
     raw: np.ndarray, probability: np.ndarray, labels: np.ndarray
 ) -> dict[str, dict]:
     """Fit Platt on raw margins and isotonic on probabilities, using fit rows only."""
+    # Frozen JSON calibrators need only NumPy; fitting stays in the native environment.
+    from sklearn.isotonic import IsotonicRegression
+    from sklearn.linear_model import LogisticRegression
+
     if len(np.unique(labels)) != 2:
         raise ValueError("Calibration fitting needs both classes")
     platt = LogisticRegression(C=1e6, solver="lbfgs", max_iter=1000)
@@ -66,6 +65,8 @@ def calibration_metrics(
     labels: np.ndarray, probability: np.ndarray, bins: int
 ) -> dict[str, float]:
     """Return proper scoring rules and equal-width ECE for the natural prevalence."""
+    from sklearn.metrics import brier_score_loss, log_loss
+
     edges = np.linspace(0, 1, bins + 1)
     assignments = np.minimum(
         np.searchsorted(edges, probability, side="right") - 1, bins - 1
@@ -161,6 +162,9 @@ def final_metrics(
     labels: np.ndarray, probability: np.ndarray, threshold: float, bins: int
 ) -> dict:
     """Evaluate the untouched final period at its previously selected threshold."""
+    # Plotting/evaluation dependencies are unnecessary for frozen calibration.
+    from fraud_detection.models.evaluation import evaluate_binary
+
     result = evaluate_binary(labels, probability, threshold=threshold)
     result.update(calibration_metrics(labels, probability, bins))
     result["threshold"] = threshold

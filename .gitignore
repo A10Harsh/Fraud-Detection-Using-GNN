@@ -23,3 +23,10 @@ models/**
 mlruns/
 mlflow.db*
 logs/
+# Phase 18: independent Compose configuration and file secrets.
+.env.compose
+.env.compose.*
+!.env.compose.example
+docker/secrets/*
+docker/wheelhouse/*
+!docker/wheelhouse/.gitkeep

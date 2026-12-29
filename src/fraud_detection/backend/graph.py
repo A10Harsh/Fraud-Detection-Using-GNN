@@ -21,6 +21,7 @@ class GraphStore(Protocol):
 def projection(records: list[dict], results: list[dict], entity_columns: dict) -> dict:
     """Skip missing values; hash typed attribute values without asserting identity."""
     associations = {kind: [] for kind in ENTITIES}
+    keys: dict[str, str] = {}
     for row, result in zip(records, results, strict=True):
         for kind in ENTITIES:
             value = row[entity_columns[kind]]
@@ -28,10 +29,12 @@ def projection(records: list[dict], results: list[dict], entity_columns: dict) -
                 continue
             # The type is part of the namespace; no null/OOV shared placeholder exists.
             token = json.dumps([kind, value], separators=(",", ":"), ensure_ascii=True)
+            if token not in keys:
+                keys[token] = hashlib.sha256(token.encode()).hexdigest()
             associations[kind].append(
                 {
                     "transaction_id": row["TransactionID"],
-                    "entity_key": hashlib.sha256(token.encode()).hexdigest(),
+                    "entity_key": keys[token],
                     "lookup_status": result["entity_status"][kind],
                 }
             )
@@ -106,6 +109,8 @@ class Neo4jGraph:
                 rows=payload["transactions"],
             ).consume()
             for kind in ENTITIES:
+                if not payload["associations"][kind]:
+                    continue
                 query = (
                     "UNWIND $rows AS row "
                     "MATCH (t:txn {transaction_id: row.transaction_id}) "

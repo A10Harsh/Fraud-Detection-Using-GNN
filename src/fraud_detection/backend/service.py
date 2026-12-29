@@ -6,14 +6,14 @@ import hashlib
 import json
 import logging
 import math
-from datetime import UTC, datetime
-from threading import RLock
+from threading import Event, RLock
 
-from sqlalchemy import func, select
+from sqlalchemy import func, insert, select
 from sqlalchemy.orm import Session
 
 from fraud_detection.backend.database import Database
-from fraud_detection.backend.graph import GraphStore, projection
+from fraud_detection.backend.graph import projection
+from fraud_detection.backend.outbox import synchronize_pending as synchronize_pending
 from fraud_detection.backend.state import StateJournal
 from fraud_detection.backend.tables import (
     GraphOutbox,
@@ -49,6 +49,7 @@ class InferenceService:
         self.bundle_sha256 = bundle_sha256
         self.availability = availability
         self.lock = RLock()
+        self.projection_requested = Event()
         self.ready = False
 
     def recover(self) -> None:
@@ -165,6 +166,8 @@ class InferenceService:
                         "status": "experimental_portfolio_only",
                     }
                     self._persist_batch(session, key, request_hash, records, response)
+                # A hint only: SQL remains authoritative if notification is lost.
+                self.projection_requested.set()
                 return response
             except ServiceError:
                 if journal is not None:
@@ -202,30 +205,34 @@ class InferenceService:
         )
         session.add(batch)
         session.flush()
-        session.add_all(
+        # Bulk mappings avoid per-row ORM construction and eager returned defaults.
+        # The compiled INSERT is reused; psycopg batches the bound parameter sets.
+        # Keep foreign-key order and both tables inside the same request transaction.
+        session.execute(
+            insert(Transaction),
             [
-                Transaction(
-                    transaction_id=record["TransactionID"],
-                    offset=record["TransactionDT"],
-                    batch_id=batch.id,
-                    position=position,
-                    payload=record,
-                )
+                {
+                    "transaction_id": record["TransactionID"],
+                    "offset": record["TransactionDT"],
+                    "batch_id": batch.id,
+                    "position": position,
+                    "payload": record,
+                }
                 for position, record in enumerate(records)
-            ]
+            ],
         )
-        session.flush()
-        session.add_all(
+        session.execute(
+            insert(Prediction),
             [
-                Prediction(
-                    transaction_id=result["TransactionID"],
-                    model_sha256=self.bundle_sha256,
-                    raw_score=result["raw_score"],
-                    probability=result["fraud_probability"],
-                    review_recommended=result["review_recommended"],
-                )
+                {
+                    "transaction_id": result["TransactionID"],
+                    "model_sha256": self.bundle_sha256,
+                    "raw_score": result["raw_score"],
+                    "probability": result["fraud_probability"],
+                    "review_recommended": result["review_recommended"],
+                }
                 for result in response["predictions"]
-            ]
+            ],
         )
         session.add(
             GraphOutbox(
@@ -264,6 +271,15 @@ class InferenceService:
                 }
                 for transaction, prediction in session.execute(query)
             ]
+
+    def pending_graph_batches(self) -> int:
+        """Read delivery backlog without scanning prediction statistics for health."""
+        with self.database.read_session() as session:
+            return session.scalar(
+                select(func.count())
+                .select_from(GraphOutbox)
+                .where(GraphOutbox.synchronized_at.is_(None))
+            )
 
     def analytics(self) -> dict:
         with self.database.read_session() as session:
@@ -312,54 +328,3 @@ def _same_prediction(left: dict, right: dict) -> bool:
         math.isclose(left[name], right[name], rel_tol=0, abs_tol=1e-6)
         for name in ("raw_score", "fraud_probability")
     )
-
-
-def synchronize_pending(database: Database, graph: GraphStore, limit: int = 10) -> int:
-    """At-least-once outbox delivery; MERGE tolerates crash after Neo4j commit."""
-    completed = 0
-    for _ in range(limit):
-        with database.read_session() as session, session.begin():
-            row = session.scalar(
-                select(GraphOutbox)
-                .where(GraphOutbox.synchronized_at.is_(None))
-                .order_by(GraphOutbox.batch_id)
-                .with_for_update(skip_locked=True)
-                .limit(1)
-            )
-            if row is None:
-                break
-            row.attempts += 1
-            try:
-                payload = row.payload
-                if any("probability" not in item for item in payload["transactions"]):
-                    # Upgrade pre-dashboard outbox payloads using recorded scores only.
-                    batch = session.get(ScoringBatch, row.batch_id)
-                    scores = {
-                        item["TransactionID"]: item
-                        for item in batch.response["predictions"]
-                    }
-                    payload = {
-                        **payload,
-                        "transactions": [
-                            {
-                                **item,
-                                "probability": scores[item["transaction_id"]][
-                                    "fraud_probability"
-                                ],
-                                "review": scores[item["transaction_id"]][
-                                    "review_recommended"
-                                ],
-                                "model_version": scores[item["transaction_id"]][
-                                    "model_version"
-                                ],
-                            }
-                            for item in payload["transactions"]
-                        ],
-                    }
-                graph.synchronize(payload)
-            except Exception:
-                LOGGER.warning("graph_projection_deferred")
-                break
-            row.synchronized_at = datetime.now(UTC)
-            completed += 1
-    return completed

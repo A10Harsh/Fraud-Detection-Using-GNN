@@ -29,7 +29,13 @@ from fraud_detection.backend.service import (
     ServiceError,
     synchronize_pending,
 )
-from fraud_detection.backend.tables import Base, GraphOutbox, Prediction, ScoringBatch
+from fraud_detection.backend.tables import (
+    Base,
+    GraphOutbox,
+    Prediction,
+    ScoringBatch,
+    Transaction,
+)
 from fraud_detection.models.phase9a_standalone import ENTITIES, FEATURES
 from test_phase14_inference import engine as synthetic_engine
 
@@ -206,20 +212,30 @@ def test_database_failure_rolls_back_history_and_restart_required(
 ) -> None:
     current = service(database)
 
-    def fail(session: Session, context: object, instances: object) -> None:
-        if any(isinstance(row, Prediction) for row in session.new):
+    def fail(
+        connection: object,
+        cursor: object,
+        statement: str,
+        parameters: object,
+        context: object,
+        executemany: bool,
+    ) -> None:
+        # Fail the actual SQL write, including the bulk-insert path.
+        if statement.startswith("INSERT INTO serving_predictions"):
             raise RuntimeError("synthetic persistence failure")
 
-    event.listen(Session, "before_flush", fail)
+    event.listen(database.writer, "before_cursor_execute", fail)
     try:
         with pytest.raises(ServiceError, match="restart_required"):
             current.predict("failed", [record(3, 3), record(4, 4)])
     finally:
-        event.remove(Session, "before_flush", fail)
+        event.remove(database.writer, "before_cursor_execute", fail)
     assert len(current.engine.features) == 2
     assert not current.ready
+    assert not current.projection_requested.is_set()
     with database.read_session() as session:
-        assert session.scalar(select(func.count()).select_from(ScoringBatch)) == 0
+        for table in (ScoringBatch, Transaction, Prediction, GraphOutbox):
+            assert session.scalar(select(func.count()).select_from(table)) == 0
     recovered = service(database)
     assert (
         recovered.predict("recovered", [record(3, 3)])["predictions"][0]["raw_score"]

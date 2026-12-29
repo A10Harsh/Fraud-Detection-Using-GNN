@@ -8,6 +8,19 @@ The [project overview](docs/project_overview.md) owns the architecture, stack an
 
 The [Phase 16 dashboard](docs/phase_16_dashboard.md) provides five API-only Streamlit pages and an interactive heterogeneous graph explorer. It uses the [Phase 15 backend](docs/phase_15_backend.md) and frozen [Phase 14 E4 bundle](docs/phase_14_mlops_inference.md). The later standalone Kaggle checkpoints and evaluation evidence are documented in [Phase 9](docs/phase_9bc_comparative_evaluation.md); they remain separate from the PyG training architecture described above.
 
+## Containerized application (Phase 18)
+
+See the [Phase 18 guide](docs/phase_18_containers.md) for private E4 mounts, isolated volumes, optional MLflow, CI/CD, backup and recovery. Default Compose mode is a clearly labeled synthetic demo with no restricted artifacts:
+
+```bash
+.venv/bin/python scripts/configure_compose.py
+docker compose --env-file .env.compose.example build api dashboard
+docker compose --env-file .env.compose.example up -d --wait --wait-timeout 300
+# Dashboard: http://127.0.0.1:18501
+# Stop without deleting volumes:
+docker compose --env-file .env.compose.example down --timeout 45
+```
+
 ## Local fraud intelligence dashboard
 
 With the existing PostgreSQL database, Neo4j container and frozen bundle available, configure once and launch:

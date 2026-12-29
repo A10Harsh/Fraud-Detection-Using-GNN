@@ -100,6 +100,7 @@ def create_app(
             yield
         finally:
             stop.set()
+            context.service.projection_requested.set()
             await worker
             await asyncio.to_thread(context.close)
 

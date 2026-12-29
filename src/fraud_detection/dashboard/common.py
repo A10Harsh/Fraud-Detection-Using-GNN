@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
 
 import streamlit as st
@@ -17,7 +18,10 @@ def get_api() -> APIClient:
 def page(title: str, content: Callable[[APIClient], None]) -> None:
     st.title(title)
     st.caption(
-        "E4 · Experimental portfolio model · Not approved for financial decisioning"
+        "Synthetic demo · Handwritten rule · No E4 model loaded"
+        if os.getenv("FRAUD_INFERENCE_MODE") == "synthetic"
+        else "E4 · Experimental portfolio model · "
+        "Not approved for financial decisioning"
     )
     try:
         with st.spinner("Loading verified backend data…"):

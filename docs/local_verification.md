@@ -1,8 +1,8 @@
-# Phase 15/16 review and isolated verification
+# Historical pre-Phase-18 review and isolated verification
 
-The current application is Phase 16 dashboard integration plus local startup support. Phase 18 is not implemented: there are no project Dockerfiles, Compose configuration, application images, deployment workflows or container security/deployment gates. `.github/workflows/ci.yml` is CPU regression CI, extended with the dashboard dependency group. It does not establish container or deployment readiness.
+At this historical review, the application was Phase 16 dashboard integration plus local startup support. Phase 18 had not been implemented (see the later [Phase 18 implementation](phase_18_containers.md)): there are no project Dockerfiles, Compose configuration, application images, deployment workflows or container security/deployment gates. `.github/workflows/ci.yml` is CPU regression CI, extended with the dashboard dependency group. It does not establish container or deployment readiness.
 
-`docker compose config --quiet` therefore reports `no configuration file provided: not found`. This is an absent future-phase deliverable, not a malformed existing Compose file. Use [local startup](local_application.md) for the current application. Do not add deployment infrastructure merely to make this command pass.
+At that earlier review, `docker compose config --quiet` reported `no configuration file provided: not found`. That was an absent future-phase deliverable, not a malformed Compose file; current configuration and validation are covered by Phase 18. Use [local startup](local_application.md) for the current application. Do not add deployment infrastructure merely to make this command pass.
 
 ## Dependency and DVC review
 
@@ -43,4 +43,4 @@ A fresh `neo4j:5.26-community` container from the already cached image and a uni
 
 A real frozen E4 loopback HTTP check against those disposable services passed authentication rejection, a two-row complete tied batch, exact retry, SQL history/overview, outbox synchronization, bounded graph exploration and restart replay/idempotency. No historical graph import, training or recalibration ran. The review container/database were removed; existing application services were retained. SHA-256 checks for the frozen bundle and 42 checkpoints matched before/after; existing SQL counts and graph statistics were unchanged. Temporary verification scripts, hashes and logs are ignored under `artifacts/local/`.
 
-The owner's reported full run was **359 passed / 4 skipped**, with Ruff and pre-commit passing; these are supplied results, not a full-suite rerun by this review. Hosted CI has not been observed. Application-container build/startup and Compose E2E checks remain inapplicable until Phase 18 is implemented. Browser canvas/visual verification remains manual.
+The owner's reported full run was **359 passed / 4 skipped**, with Ruff and pre-commit passing; these are supplied results, not a full-suite rerun by this review. Hosted CI has not been observed. Application-container build/startup and Compose E2E checks were inapplicable at that earlier review; consult Phase 18 for the later executed evidence. Browser canvas/visual verification remains manual.

@@ -1,0 +1,167 @@
+name: ${COMPOSE_PROJECT_NAME:-fraud-phase18}
+
+x-application: &application
+  init: true
+  restart: unless-stopped
+  read_only: true
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=128m"]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  stop_grace_period: 45s
+  pids_limit: 256
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: "3"}
+
+x-api-environment: &api-environment
+  FRAUD_API_KEY_FILE: /run/secrets/api_key
+  FRAUD_DATABASE_HOST: postgres
+  FRAUD_DATABASE_USER: fraud
+  FRAUD_DATABASE_NAME: fraud_detection
+  FRAUD_DATABASE_PASSWORD_FILE: /run/secrets/postgres_password
+  FRAUD_NEO4J_URI: bolt://neo4j:7687
+  FRAUD_NEO4J_USER: neo4j
+  FRAUD_NEO4J_DATABASE: neo4j
+  FRAUD_NEO4J_PASSWORD_FILE: /run/secrets/neo4j_password
+  FRAUD_INFERENCE_MODE: synthetic
+  FRAUD_MODEL_VERSION: SyntheticDemo/v1
+  OMP_NUM_THREADS: "1"
+
+services:
+  postgres:
+    image: postgres:16.16-bookworm@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fraud
+      POSTGRES_DB: fraud_detection
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password]
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    networks: [data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U fraud -d fraud_detection"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+    cpus: 1.0
+    shm_size: 128m
+
+  neo4j:
+    image: neo4j:5.26-community@sha256:1d8d184679210c332c1ce719bc6b4d17dbed03ee80c419d0c10296fe6ecf3fd5
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH_FILE: /run/secrets/neo4j_auth
+      NEO4J_server_memory_heap_initial__size: 128m
+      NEO4J_server_memory_heap_max__size: 256m
+      NEO4J_server_memory_pagecache_size: 128m
+      NEO4J_server_bolt_advertised__address: neo4j:7687
+    secrets: [neo4j_auth]
+    volumes: [neo4j_data:/data, neo4j_logs:/logs]
+    networks: [data]
+    healthcheck:
+      # HTTP availability avoids putting passwords in healthcheck process arguments.
+      test: [CMD-SHELL, "wget --quiet --spider http://localhost:7474 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 15s
+    mem_limit: 1g
+    cpus: 1.0
+
+  migrate:
+    <<: *application
+    image: ${FRAUD_API_IMAGE:-fraud-api:phase18-local}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    command: [migrate]
+    restart: "no"
+    environment: *api-environment
+    secrets: [api_key, postgres_password, neo4j_password]
+    networks: [data]
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck: {disable: true}
+    mem_limit: 512m
+
+  api:
+    <<: *application
+    image: ${FRAUD_API_IMAGE:-fraud-api:phase18-local}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    environment: *api-environment
+    secrets: [api_key, postgres_password, neo4j_password]
+    networks: [data, frontend]
+    ports: ["127.0.0.1:${FRAUD_API_PORT:-18000}:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      neo4j: {condition: service_healthy}
+    mem_limit: 2g
+    cpus: 2.0
+
+  dashboard:
+    <<: *application
+    image: ${FRAUD_DASHBOARD_IMAGE:-fraud-dashboard:phase18-local}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.dashboard
+    environment:
+      FRAUD_API_KEY_FILE: /run/secrets/api_key
+      FRAUD_API_URL: http://api:8000
+      FRAUD_INFERENCE_MODE: synthetic
+    secrets: [api_key]
+    networks: [frontend]
+    ports: ["127.0.0.1:${FRAUD_DASHBOARD_PORT:-18501}:8501"]
+    depends_on:
+      api: {condition: service_healthy}
+    mem_limit: 768m
+    cpus: 1.0
+
+  mlflow:
+    <<: *application
+    image: ${FRAUD_MLFLOW_IMAGE:-fraud-mlflow:phase18-local}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.mlflow
+    profiles: [mlflow]
+    user: "10001:10001"
+    environment:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"
+    command: [mlflow, server, --workers, "1", --host, 0.0.0.0, --port, "5000", --backend-store-uri, sqlite:////mlflow/mlflow.db, --default-artifact-root, /mlflow/artifacts, --allowed-hosts, "mlflow:5000,localhost:5000,127.0.0.1:5000"]
+    volumes: [mlflow_data:/mlflow]
+    networks: [data]
+    mem_limit: 2g
+    cpus: 1.0
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+
+networks:
+  data: {internal: true}
+  # Host-published loopback ports need a regular bridge on Docker Desktop.
+  frontend: {}
+
+volumes:
+  postgres_data:
+  neo4j_data:
+  neo4j_logs:
+  mlflow_data:
+
+secrets:
+  api_key:
+    file: ${FRAUD_COMPOSE_SECRETS_DIR:-./docker/secrets}/api_key
+  postgres_password:
+    file: ${FRAUD_COMPOSE_SECRETS_DIR:-./docker/secrets}/postgres_password
+  neo4j_password:
+    file: ${FRAUD_COMPOSE_SECRETS_DIR:-./docker/secrets}/neo4j_password
+  neo4j_auth:
+    file: ${FRAUD_COMPOSE_SECRETS_DIR:-./docker/secrets}/neo4j_auth

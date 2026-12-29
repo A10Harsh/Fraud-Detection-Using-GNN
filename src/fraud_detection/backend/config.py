@@ -24,6 +24,7 @@ class Settings:
     neo4j_user: str = "neo4j"
     neo4j_password: str = field(default="", repr=False)
     neo4j_database: str = "neo4j"
+    inference_mode: str = "e4"
     max_body_bytes: int = 1_048_576
     max_batch_size: int = 256
     sync_interval_seconds: float = 5.0
@@ -31,6 +32,9 @@ class Settings:
     @classmethod
     def from_env(cls) -> Settings:
         """Fail startup on missing credentials or unsupported deployment mode."""
+        mode = os.getenv("FRAUD_INFERENCE_MODE", "e4")
+        if mode not in {"e4", "synthetic"}:
+            raise ValueError("FRAUD_INFERENCE_MODE must be e4 or synthetic")
         database_url = os.environ["FRAUD_DATABASE_URL"]
         key = os.environ["FRAUD_API_KEY"]
         if not database_url.startswith("postgresql+psycopg://") or len(key) < 32:
@@ -42,6 +46,7 @@ class Settings:
             raise ValueError("FRAUD_NEO4J_PASSWORD must be configured")
         return cls(
             database_url=database_url,
+            inference_mode=mode,
             api_key=key,
             bundle=Path(os.getenv("FRAUD_MODEL_BUNDLE", str(cls.bundle))),
             availability=Path(

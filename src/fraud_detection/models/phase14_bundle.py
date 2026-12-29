@@ -11,7 +11,6 @@ from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
-import polars as pl
 import torch
 
 from fraud_detection.models.phase9a_standalone import (
@@ -34,6 +33,9 @@ def _json_bytes(value: object) -> bytes:
 
 
 def _read_source(root: Path) -> dict[str, bytes]:
+    # Parquet packaging is an offline operation, not part of bundle loading.
+    import polars as pl
+
     frozen = root / "models/phase9bc/evaluation/e4_frozen_inference.json"
     config_bytes = frozen.read_bytes()
     if sha256(config_bytes) != FROZEN_E4_SHA256:
