@@ -1,0 +1,839 @@
+{
+  "schema_version": 1,
+  "evidence_date": "2026-12-28",
+  "export_date": "2026-12-29",
+  "sources": {
+    "comparison": {
+      "path": "models/phase9bc/evaluation/summary.json",
+      "sha256": "2c51a16e43ad04d842c6983a47a29b09bc64478df3b56680d0e01e82da57b000",
+      "availability": "local restricted evidence; aggregate export only"
+    },
+    "heldout": {
+      "path": "models/phase9d/heldout/evaluation/metrics.json",
+      "sha256": "24ae91702534ea9e579e17d6cb543271b0613773c1e900a927c26d681374ceda",
+      "availability": "local restricted evidence; aggregate export only"
+    },
+    "before": {
+      "path": "artifacts/phase18/serving-optimization/before/results.json",
+      "sha256": "230bcdcd3d296c26fc873a3d55ec82136a8c2c8499281480941f422c8e7798ac",
+      "availability": "local restricted evidence; aggregate export only"
+    },
+    "after": {
+      "path": "artifacts/phase18/serving-optimization/after-coalesced-matched/results.json",
+      "sha256": "c70720e7cbfdaa368c74e541c9b3ed39605bb5f8e673ceb3fd2a3423f68c90a0",
+      "availability": "local restricted evidence; aggregate export only"
+    },
+    "capacity": {
+      "path": "artifacts/phase18/serving-optimization/after-coalesced-capacity/results.json",
+      "sha256": "1cb6a1b0beba2101e1350dac17670e5c681d4f2a917d5c5713943a177de7a0f3",
+      "availability": "local restricted evidence; aggregate export only"
+    }
+  },
+  "comparison_scope": {
+    "fraud_count": 981,
+    "max_offset": 13151840,
+    "min_offset": 12192900,
+    "rows": 29527
+  },
+  "comparison": [
+    {
+      "model": "XGBoost",
+      "calibration": "uncalibrated",
+      "threshold": 0.26168152689933777,
+      "rows": 29527,
+      "fraud_count": 981,
+      "average_precision": 0.29385585603649744,
+      "roc_auc": 0.8190808933100306,
+      "precision": 0.43349753694581283,
+      "recall": 0.2691131498470948,
+      "false_positive_rate": 0.012085756323127583,
+      "review_rate": 0.02062519050360687,
+      "brier": 0.027559980750083923,
+      "ece": 0.007572188134993634,
+      "f1": 0.3320754716981132
+    },
+    {
+      "model": "E1",
+      "calibration": "platt",
+      "threshold": 0.24310240149497986,
+      "rows": 29527,
+      "fraud_count": 981,
+      "average_precision": 0.23077748758465114,
+      "roc_auc": 0.7923910817834805,
+      "precision": 0.42915811088295686,
+      "recall": 0.2130479102956167,
+      "false_positive_rate": 0.009738667413998458,
+      "review_rate": 0.016493378941307955,
+      "brier": 0.02857411466538906,
+      "ece": 0.004009427877778457,
+      "f1": 0.2847411444141689
+    },
+    {
+      "model": "E3",
+      "calibration": "platt",
+      "threshold": 0.25991109013557434,
+      "rows": 29527,
+      "fraud_count": 981,
+      "average_precision": 0.255713517307139,
+      "roc_auc": 0.7992524432371724,
+      "precision": 0.45358649789029537,
+      "recall": 0.21916411824668705,
+      "false_positive_rate": 0.009073075036782736,
+      "review_rate": 0.016053103938767906,
+      "brier": 0.027984576299786568,
+      "ece": 0.004774375814096296,
+      "f1": 0.29553264604810997
+    },
+    {
+      "model": "E4",
+      "calibration": "platt",
+      "threshold": 0.22193047404289246,
+      "rows": 29527,
+      "fraud_count": 981,
+      "average_precision": 0.2629319159903197,
+      "roc_auc": 0.7943847878842547,
+      "precision": 0.4714285714285714,
+      "recall": 0.23547400611620795,
+      "false_positive_rate": 0.009073075036782736,
+      "review_rate": 0.016594980864971045,
+      "brier": 0.027854885905981064,
+      "ece": 0.0039445388791288765,
+      "f1": 0.3140720598232495
+    }
+  ],
+  "heldout": {
+    "rows": 88581,
+    "fraud_count": 3083,
+    "average_precision": 0.26738711641678825,
+    "roc_auc": 0.7655262787443488,
+    "precision": 0.39938556067588327,
+    "recall": 0.2530003243593902,
+    "false_positive_rate": 0.013719619172378301,
+    "review_rate": 0.0220476174348901,
+    "brier": 0.029160479083657265,
+    "ece": 0.005974579886730926,
+    "f1": 0.30976965845909454,
+    "threshold": 0.22193047404289246
+  },
+  "frozen_operating_limits": {
+    "false_positive_rate": 0.01,
+    "review_rate": 0.02
+  },
+  "performance": {
+    "before": {
+      "startup_seconds": 30.464317458012374,
+      "model_load_ms": 960.8593330000019,
+      "sequential": [
+        {
+          "batch_size": 1,
+          "requests": 50,
+          "successes": 50,
+          "latency_ms": {
+            "count": 50,
+            "mean": 5.433779920000177,
+            "p50": 4.98222899999945,
+            "p90": 6.66809550000096,
+            "p95": 8.670899999993509,
+            "p99": 10.067395240003941,
+            "min": 4.627791999993747,
+            "max": 11.38016600000924
+          },
+          "transactions_per_second": 183.89170049900233
+        },
+        {
+          "batch_size": 2,
+          "requests": 50,
+          "successes": 50,
+          "latency_ms": {
+            "count": 50,
+            "mean": 6.059065040001315,
+            "p50": 5.244791500004453,
+            "p90": 8.610532699989903,
+            "p95": 8.964262350013996,
+            "p99": 12.428908840014675,
+            "min": 4.838167000002613,
+            "max": 15.17662500000938
+          },
+          "transactions_per_second": 329.752994035195
+        },
+        {
+          "batch_size": 8,
+          "requests": 50,
+          "successes": 50,
+          "latency_ms": {
+            "count": 50,
+            "mean": 6.411961680001355,
+            "p50": 6.099374999990914,
+            "p90": 6.808287799998425,
+            "p95": 7.6669296499915145,
+            "p99": 11.442154669992128,
+            "min": 5.727792000016052,
+            "max": 13.281083999999055
+          },
+          "transactions_per_second": 1245.7231792880202
+        },
+        {
+          "batch_size": 32,
+          "requests": 50,
+          "successes": 50,
+          "latency_ms": {
+            "count": 50,
+            "mean": 11.912344119999716,
+            "p50": 9.856666499999278,
+            "p90": 11.033658299993476,
+            "p95": 13.184918750000916,
+            "p99": 57.127467829990195,
+            "min": 9.371791999996049,
+            "max": 92.82854099998872
+          },
+          "transactions_per_second": 2680.2475165697283
+        },
+        {
+          "batch_size": 64,
+          "requests": 50,
+          "successes": 50,
+          "latency_ms": {
+            "count": 50,
+            "mean": 15.990405839999084,
+            "p50": 15.512791999995557,
+            "p90": 18.221087800009172,
+            "p95": 19.074639399985923,
+            "p99": 25.872767000003858,
+            "min": 13.859041999978672,
+            "max": 30.33666700000026
+          },
+          "transactions_per_second": 3989.5826163123916
+        },
+        {
+          "batch_size": 128,
+          "requests": 50,
+          "successes": 50,
+          "latency_ms": {
+            "count": 50,
+            "mean": 26.15706745999887,
+            "p50": 24.007250000011027,
+            "p90": 25.727183700001888,
+            "p95": 26.750518600000813,
+            "p99": 72.32714357999173,
+            "min": 22.979416999987734,
+            "max": 103.41345800000568
+          },
+          "transactions_per_second": 4876.404417520438
+        },
+        {
+          "batch_size": 256,
+          "requests": 50,
+          "successes": 50,
+          "latency_ms": {
+            "count": 50,
+            "mean": 49.81957252000143,
+            "p50": 43.24035449999997,
+            "p90": 56.676037200008984,
+            "p95": 105.95333155001754,
+            "p99": 113.54131892003352,
+            "min": 41.235000000028776,
+            "max": 114.14391700003534
+          },
+          "transactions_per_second": 5121.192893800137
+        }
+      ],
+      "concurrent": [
+        {
+          "clients": 1,
+          "requests": 5,
+          "successes": 5,
+          "expected_temporal_rejections": 0,
+          "infrastructure_or_other_failures": 0,
+          "timeouts": 0,
+          "latency_ms": {
+            "count": 5,
+            "mean": 5.685016799998266,
+            "p50": 5.397874999971464,
+            "p90": 6.545933400013837,
+            "p95": 6.8968832000109614,
+            "p99": 7.177643040008661,
+            "min": 5.0606249999987085,
+            "max": 7.247833000008086
+          }
+        },
+        {
+          "clients": 5,
+          "requests": 25,
+          "successes": 19,
+          "expected_temporal_rejections": 6,
+          "infrastructure_or_other_failures": 0,
+          "timeouts": 0,
+          "latency_ms": {
+            "count": 19,
+            "mean": 19.34706347367709,
+            "p50": 20.264666000002762,
+            "p90": 22.944224999980634,
+            "p95": 23.336504099978583,
+            "p99": 23.875633620003782,
+            "min": 12.619374999985666,
+            "max": 24.010416000010082
+          }
+        },
+        {
+          "clients": 10,
+          "requests": 50,
+          "successes": 45,
+          "expected_temporal_rejections": 5,
+          "infrastructure_or_other_failures": 0,
+          "timeouts": 0,
+          "latency_ms": {
+            "count": 45,
+            "mean": 42.67405368888907,
+            "p50": 45.85308299999724,
+            "p90": 48.1363080000051,
+            "p95": 48.65394219998507,
+            "p99": 49.38122199999725,
+            "min": 16.60645800001248,
+            "max": 49.687791999986075
+          }
+        },
+        {
+          "clients": 20,
+          "requests": 100,
+          "successes": 91,
+          "expected_temporal_rejections": 9,
+          "infrastructure_or_other_failures": 0,
+          "timeouts": 0,
+          "latency_ms": {
+            "count": 91,
+            "mean": 86.54176156043799,
+            "p50": 92.2694169999545,
+            "p90": 101.58279199998788,
+            "p95": 104.65741700002695,
+            "p99": 106.42332890000716,
+            "min": 31.33812499999067,
+            "max": 107.48866699998416
+          }
+        },
+        {
+          "clients": 50,
+          "requests": 250,
+          "successes": 222,
+          "expected_temporal_rejections": 28,
+          "infrastructure_or_other_failures": 0,
+          "timeouts": 0,
+          "latency_ms": {
+            "count": 222,
+            "mean": 212.88159369819888,
+            "p50": 222.20639650001317,
+            "p90": 250.10485389997825,
+            "p95": 254.89205450001862,
+            "p99": 255.87496499999588,
+            "min": 54.10237499995674,
+            "max": 259.18325000003506
+          }
+        }
+      ],
+      "batch256_stage_mean_ms": {
+        "features_ms": 0.8477950600376971,
+        "entities_ms": 1.2368998198803638,
+        "graph_extract_ms": 3.2207300800052963,
+        "forward_ms": 9.244964959997333,
+        "score_ms": 14.810474160002514,
+        "persist_prepare_ms": 16.607716660000733,
+        "persistence_ms": 26.49534005999726,
+        "service_ms": 43.51976175999653
+      },
+      "drain_at_3rps_seconds": 15.649295257000063,
+      "resources": {
+        "api": {
+          "peak_memory_bytes": 923275264,
+          "sampled_cpu_percent": {
+            "count": 2298,
+            "mean": 8.936048738033072,
+            "p50": 3.85,
+            "p90": 31.372000000000025,
+            "p95": 42.35,
+            "p99": 59.32,
+            "min": 0.28,
+            "max": 85.22
+          },
+          "cpu_usage_seconds": 56.2886
+        },
+        "postgres": {
+          "peak_memory_bytes": 235663360,
+          "sampled_cpu_percent": {
+            "count": 2298,
+            "mean": 2.3205395996518714,
+            "p50": 2.27,
+            "p90": 4.919000000000006,
+            "p95": 5.85,
+            "p99": 8.28,
+            "min": 0.05,
+            "max": 14.4
+          },
+          "cpu_usage_seconds": 14.141687
+        },
+        "neo4j": {
+          "peak_memory_bytes": 983801856,
+          "sampled_cpu_percent": {
+            "count": 2298,
+            "mean": 6.186353350739774,
+            "p50": 1.1,
+            "p90": 16.77,
+            "p95": 28.98,
+            "p99": 96.54,
+            "min": 0.28,
+            "max": 102.58
+          },
+          "cpu_usage_seconds": 47.802702
+        },
+        "dashboard": {
+          "peak_memory_bytes": 124260352,
+          "sampled_cpu_percent": {
+            "count": 2298,
+            "mean": 2.2792689295039166,
+            "p50": 0.71,
+            "p90": 8.88,
+            "p95": 16.85,
+            "p99": 17.55,
+            "min": 0.19,
+            "max": 21.07
+          },
+          "cpu_usage_seconds": 14.462515
+        },
+        "client": {
+          "peak_memory_bytes": 44912640,
+          "sampled_cpu_percent": {
+            "count": 2298,
+            "mean": 1.4862053959965185,
+            "p50": 1.49,
+            "p90": 2.14,
+            "p95": 2.46,
+            "p99": 4.78,
+            "min": 0.0,
+            "max": 14.31
+          },
+          "cpu_usage_seconds": 8.865724
+        }
+      }
+    },
+    "after": {
+      "startup_seconds": 30.490067458013073,
+      "model_load_ms": 1024.6581260000767,
+      "sequential": [
+        {
+          "batch_size": 1,
+          "requests": 50,
+          "successes": 50,
+          "latency_ms": {
+            "count": 50,
+            "mean": 6.10912503999316,
+            "p50": 5.367937499954678,
+            "p90": 7.8782542000908515,
+            "p95": 8.518695800023579,
+            "p99": 13.016849589957914,
+            "min": 4.389292000041678,
+            "max": 16.601792000074056
+          },
+          "transactions_per_second": 163.56330323958798
+        },
+        {
+          "batch_size": 2,
+          "requests": 50,
+          "successes": 50,
+          "latency_ms": {
+            "count": 50,
+            "mean": 7.126035020010022,
+            "p50": 5.986562500083892,
+            "p90": 9.566341599975207,
+            "p95": 11.641689550015142,
+            "p99": 17.493320330008824,
+            "min": 4.671292000011817,
+            "max": 18.63604100003613
+          },
+          "transactions_per_second": 280.36312138044883
+        },
+        {
+          "batch_size": 8,
+          "requests": 50,
+          "successes": 50,
+          "latency_ms": {
+            "count": 50,
+            "mean": 7.388093340005071,
+            "p50": 6.760333499983062,
+            "p90": 9.417546200165816,
+            "p95": 10.274016850132739,
+            "p99": 11.083953670079152,
+            "min": 5.5369169999721635,
+            "max": 11.47983300006672
+          },
+          "transactions_per_second": 1081.1860350237982
+        },
+        {
+          "batch_size": 32,
+          "requests": 50,
+          "successes": 50,
+          "latency_ms": {
+            "count": 50,
+            "mean": 10.505619140003546,
+            "p50": 9.18091649998587,
+            "p90": 13.727099999982784,
+            "p95": 15.3905105999911,
+            "p99": 17.95415175005018,
+            "min": 8.066707999887512,
+            "max": 19.52245799998309
+          },
+          "transactions_per_second": 3037.4642780428326
+        },
+        {
+          "batch_size": 64,
+          "requests": 50,
+          "successes": 50,
+          "latency_ms": {
+            "count": 50,
+            "mean": 15.64000080000369,
+            "p50": 14.930999500052167,
+            "p90": 20.109666000166726,
+            "p95": 20.733243750066773,
+            "p99": 24.159705000017755,
+            "min": 11.989584000048126,
+            "max": 27.079125000000204
+          },
+          "transactions_per_second": 4078.1693717574963
+        },
+        {
+          "batch_size": 128,
+          "requests": 50,
+          "successes": 50,
+          "latency_ms": {
+            "count": 50,
+            "mean": 27.52326754002297,
+            "p50": 26.463375000048472,
+            "p90": 31.26756609988206,
+            "p95": 33.07162090013662,
+            "p99": 73.07402891991602,
+            "min": 20.008709000194358,
+            "max": 105.4082919999928
+          },
+          "transactions_per_second": 4633.943920585169
+        },
+        {
+          "batch_size": 256,
+          "requests": 50,
+          "successes": 50,
+          "latency_ms": {
+            "count": 50,
+            "mean": 44.55930836000334,
+            "p50": 43.67062500000429,
+            "p90": 50.089238099917566,
+            "p95": 53.801875000033306,
+            "p99": 59.83942425003304,
+            "min": 34.78008299998692,
+            "max": 65.30433300008553
+          },
+          "transactions_per_second": 5722.043146932818
+        }
+      ],
+      "concurrent": [
+        {
+          "clients": 1,
+          "requests": 5,
+          "successes": 5,
+          "expected_temporal_rejections": 0,
+          "infrastructure_or_other_failures": 0,
+          "timeouts": 0,
+          "latency_ms": {
+            "count": 5,
+            "mean": 7.786991600005422,
+            "p50": 7.670957999835082,
+            "p90": 8.696091400088335,
+            "p95": 8.777566200069487,
+            "p99": 8.842746040054408,
+            "min": 6.636249999928623,
+            "max": 8.859041000050638
+          }
+        },
+        {
+          "clients": 5,
+          "requests": 25,
+          "successes": 23,
+          "expected_temporal_rejections": 2,
+          "infrastructure_or_other_failures": 0,
+          "timeouts": 0,
+          "latency_ms": {
+            "count": 23,
+            "mean": 33.516643086959846,
+            "p50": 34.349083000051905,
+            "p90": 38.393075400063026,
+            "p95": 38.56913340007395,
+            "p99": 42.05751474014961,
+            "min": 18.789167000022644,
+            "max": 43.03708300017206
+          }
+        },
+        {
+          "clients": 10,
+          "requests": 50,
+          "successes": 45,
+          "expected_temporal_rejections": 5,
+          "infrastructure_or_other_failures": 0,
+          "timeouts": 0,
+          "latency_ms": {
+            "count": 45,
+            "mean": 61.06483973332312,
+            "p50": 64.0339579999818,
+            "p90": 80.60284100006356,
+            "p95": 83.67860799999107,
+            "p99": 86.21877999994467,
+            "min": 16.092458000002807,
+            "max": 87.41112500001691
+          }
+        },
+        {
+          "clients": 20,
+          "requests": 100,
+          "successes": 84,
+          "expected_temporal_rejections": 16,
+          "infrastructure_or_other_failures": 0,
+          "timeouts": 0,
+          "latency_ms": {
+            "count": 84,
+            "mean": 151.71411273810182,
+            "p50": 139.00681249992886,
+            "p90": 211.02260000000115,
+            "p95": 214.84941704984521,
+            "p99": 215.9196282498965,
+            "min": 37.27870900002017,
+            "max": 216.27829199996995
+          }
+        },
+        {
+          "clients": 50,
+          "requests": 250,
+          "successes": 196,
+          "expected_temporal_rejections": 54,
+          "infrastructure_or_other_failures": 0,
+          "timeouts": 0,
+          "latency_ms": {
+            "count": 196,
+            "mean": 275.0203102602,
+            "p50": 294.2877294999562,
+            "p90": 351.6783744998975,
+            "p95": 359.1129900000283,
+            "p99": 365.72845834998594,
+            "min": 38.01562500007094,
+            "max": 373.25283299992407
+          }
+        }
+      ],
+      "batch256_stage_mean_ms": {
+        "features_ms": 0.8663595803545832,
+        "entities_ms": 1.316407120139047,
+        "graph_extract_ms": 4.441946779993486,
+        "forward_ms": 12.754787520011632,
+        "score_ms": 19.703181660020164,
+        "persist_prepare_ms": 13.897868299991387,
+        "persistence_ms": 16.07377006000206,
+        "service_ms": 38.300337579998995
+      },
+      "drain_at_3rps_seconds": 0.011647916999891095,
+      "resources": {
+        "api": {
+          "peak_memory_bytes": 771653632,
+          "sampled_cpu_percent": {
+            "count": 672,
+            "mean": 12.076369047619048,
+            "p50": 4.65,
+            "p90": 42.30699999999998,
+            "p95": 58.14,
+            "p99": 88.09,
+            "min": 0.26,
+            "max": 134.46
+          },
+          "cpu_usage_seconds": 25.689221
+        },
+        "postgres": {
+          "peak_memory_bytes": 186613760,
+          "sampled_cpu_percent": {
+            "count": 672,
+            "mean": 1.8209821428571427,
+            "p50": 0.48,
+            "p90": 4.337999999999997,
+            "p95": 7.96,
+            "p99": 19.71,
+            "min": 0.01,
+            "max": 21.19
+          },
+          "cpu_usage_seconds": 4.001801
+        },
+        "neo4j": {
+          "peak_memory_bytes": 715177984,
+          "sampled_cpu_percent": {
+            "count": 672,
+            "mean": 10.579107142857143,
+            "p50": 2.98,
+            "p90": 16.331999999999987,
+            "p95": 87.01,
+            "p99": 100.75,
+            "min": 0.75,
+            "max": 103.03
+          },
+          "cpu_usage_seconds": 30.758622
+        },
+        "dashboard": {
+          "peak_memory_bytes": 97546240,
+          "sampled_cpu_percent": {
+            "count": 672,
+            "mean": 2.2972619047619047,
+            "p50": 0.715,
+            "p90": 6.17,
+            "p95": 16.985999999999994,
+            "p99": 18.24,
+            "min": 0.07,
+            "max": 19.04
+          },
+          "cpu_usage_seconds": 5.287736
+        },
+        "client": {
+          "peak_memory_bytes": 44646400,
+          "sampled_cpu_percent": {
+            "count": 672,
+            "mean": 1.2030654761904762,
+            "p50": 0.62,
+            "p90": 1.6429999999999982,
+            "p95": 5.24,
+            "p99": 12.54,
+            "min": 0.0,
+            "max": 20.71
+          },
+          "cpu_usage_seconds": 2.402158
+        }
+      }
+    }
+  },
+  "capacity": [
+    {
+      "offered_rps": 80.0,
+      "scheduled_duration_seconds": 30.0,
+      "elapsed_seconds": 30.002299056000084,
+      "requests_per_second": 79.99386965380009,
+      "requests": 2400,
+      "successes": 2400,
+      "expected_temporal_rejections": 0,
+      "infrastructure_or_other_failures": 0,
+      "timeouts": 0,
+      "scheduled_latency_ms": {
+        "count": 2400,
+        "mean": 13.290015631255585,
+        "p50": 7.579903499959073,
+        "p90": 11.126932499928444,
+        "p95": 23.684701300066624,
+        "p99": 188.36048200000036,
+        "min": 4.943710999896211,
+        "max": 258.618431000059
+      },
+      "graph_drain": {
+        "drain_seconds": 0.0025981670000874146,
+        "initial_pending": 0
+      },
+      "sustainable_under_target": true
+    },
+    {
+      "offered_rps": 120.0,
+      "scheduled_duration_seconds": 30.0,
+      "elapsed_seconds": 30.00205734600013,
+      "requests_per_second": 119.99177118031713,
+      "requests": 3600,
+      "successes": 3600,
+      "expected_temporal_rejections": 0,
+      "infrastructure_or_other_failures": 0,
+      "timeouts": 0,
+      "scheduled_latency_ms": {
+        "count": 3600,
+        "mean": 9.592064625016532,
+        "p50": 8.15000883335415,
+        "p90": 10.61699419983597,
+        "p95": 14.40521268330027,
+        "p99": 65.36811390342778,
+        "min": 4.6232186664383335,
+        "max": 123.29116766659354
+      },
+      "graph_drain": {
+        "drain_seconds": 0.0029970410000714764,
+        "initial_pending": 0
+      },
+      "sustainable_under_target": true
+    },
+    {
+      "offered_rps": 160.0,
+      "scheduled_duration_seconds": 30.0,
+      "elapsed_seconds": 30.014181304999966,
+      "requests_per_second": 159.92440210922507,
+      "requests": 4800,
+      "successes": 4800,
+      "expected_temporal_rejections": 0,
+      "infrastructure_or_other_failures": 0,
+      "timeouts": 0,
+      "scheduled_latency_ms": {
+        "count": 4800,
+        "mean": 20.106590529917696,
+        "p50": 7.653067500086763,
+        "p90": 46.362882399989864,
+        "p95": 97.33983915002695,
+        "p99": 150.808941330165,
+        "min": 4.605958999945869,
+        "max": 159.08691800041197
+      },
+      "graph_drain": {
+        "drain_seconds": 0.0029649170000993763,
+        "initial_pending": 0
+      },
+      "sustainable_under_target": true
+    },
+    {
+      "offered_rps": 200.0,
+      "scheduled_duration_seconds": 30.0,
+      "elapsed_seconds": 34.46880534799993,
+      "requests_per_second": 174.07043671585075,
+      "requests": 6000,
+      "successes": 6000,
+      "expected_temporal_rejections": 0,
+      "infrastructure_or_other_failures": 0,
+      "timeouts": 0,
+      "scheduled_latency_ms": {
+        "count": 6000,
+        "mean": 2276.6756510732166,
+        "p50": 2284.386673500194,
+        "p90": 4064.1227386999617,
+        "p95": 4237.6390178499605,
+        "p99": 4413.6760138301315,
+        "min": 6.432457999835606,
+        "max": 4473.798098000316
+      },
+      "graph_drain": {
+        "drain_seconds": 0.003238250000322296,
+        "initial_pending": 0
+      },
+      "sustainable_under_target": false
+    }
+  ],
+  "benchmark_method": {
+    "host": "MacBook Air M2; Linux ARM64 Docker",
+    "warmup_requests": 10,
+    "repetitions_per_batch": 50,
+    "requests_per_concurrent_client": 5,
+    "offered_window_seconds": 30,
+    "api_cpu_limit": 2,
+    "api_memory_gib": 2,
+    "neo4j_cpu_limit": 1,
+    "neo4j_memory_gib": 1,
+    "postgres_cpu_limit": 1,
+    "postgres_memory_mib": 512,
+    "transport": "container-to-container HTTP; asynchronous graph completion excluded from response latency",
+    "target_p95_ms": 100,
+    "workload": "deterministic synthetic rows; one known card, many missing associations; tied-offset batches"
+  },
+  "integrity": {
+    "frozen_hashes_checked": 43,
+    "changed_frozen_artifacts": [],
+    "raw_score_parity_tolerance": 1e-06,
+    "max_raw_difference": 2.384185791015625e-07,
+    "max_probability_difference": 1.4901161193847656e-08
+  }
+}
