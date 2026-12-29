@@ -1,0 +1,34 @@
+flowchart TB
+  accTitle: Experimental fraud detection system
+  accDescr: Offline work supplies the verified frozen bundle. Streamlit uses an authenticated API with one ordered E4 writer. PostgreSQL is authoritative; a recoverable outbox projects Neo4j investigation views.
+  subgraph OFFLINE[Offline development and evaluation]
+    direction LR
+    DATA[Data integrity / temporal pipelines]:::offline --> EVAL[XGBoost / graph model experiments
+comparison and frozen evaluation]:::offline
+    EVAL --> BUNDLE[Private frozen E4 bundle
+weights, unlabeled history, calibration]:::data
+  end
+  subgraph APP[Local application · experimental E4]
+    direction LR
+    UI[Streamlit
+five investigation pages]:::serving <-->|Authenticated HTTP| API[FastAPI
+contracts / idempotency]:::serving
+    API --> ENGINE[One ordered E4 writer
+in-memory temporal graph]:::serving
+    ENGINE -->|Atomic request commit| SQL[(PostgreSQL
+events, predictions, outbox)]:::data
+  end
+  subgraph GRAPH[Asynchronous investigation projection]
+    direction LR
+    WORKER[Outbox worker
+bounded, replayable delivery]:::serving -->|UNWIND / MERGE| NEO[(Neo4j
+structural investigation views)]:::data
+  end
+  OFFLINE -->|Bundle mounted read-only / verified on startup| APP
+  APP -->|Committed outbox records| GRAPH
+  GRAPH -. Bounded queries through the API .-> APP
+  classDef serving fill:#e0f2f1,stroke:#0f766e,color:#16324f,stroke-width:2px
+  classDef offline fill:#eef2ff,stroke:#6366f1,color:#16324f,stroke-width:2px
+  classDef data fill:#f1f5f9,stroke:#64748b,color:#16324f,stroke-width:2px
+  classDef risk fill:#fff7ed,stroke:#c2410c,color:#7c2d12,stroke-width:2px
+  classDef future fill:#f8fafc,stroke:#94a3b8,color:#475569,stroke-dasharray:5 4

@@ -1,0 +1,40 @@
+flowchart TB
+  accTitle: Chronological data science and ML pipeline
+  accDescr: Training-only fits and strict-prior features support four model experiments. Calibration and threshold choice precede the final validation comparison; E4 is frozen for later held-out evaluation.
+  subgraph PREP[1 · Data integrity and train-only preparation]
+    direction LR
+    RAW[Immutable inputs
+schema / join validation]:::data --> SPLIT[Chronological split
+complete tied groups]:::offline
+    SPLIT --> FIT[Training-only fits
+transforms and typed vocabularies]:::offline
+    FIT --> FEATURES[Strict-prior features / graph views
+isolated seed components]:::offline
+  end
+  subgraph EXP[2 · Experiments and comparison · natural prevalence]
+    direction LR
+    MODELS[XGBoost / E1 HGNN
+E3 AGAEP BCE / E4 Focal]:::offline --> CAL[First 29,527 validation rows
+fit calibration options]:::offline
+    CAL --> SELECT[Middle 29,527 rows
+select and freeze calibration / threshold]:::offline
+    SELECT --> FINAL[Last 29,527 rows
+compare frozen choices once]:::offline
+  end
+  subgraph CHECK[3 · Frozen E4 evidence and packaging]
+    direction LR
+    FROZEN[Intended E4 candidate
+no final-period retuning]:::data --> HELD[Later held-out · 88,581 rows
+frozen scoring / evaluation]:::offline
+    HELD --> RISK[FPR / review limits breached
+not production-approved]:::risk
+    FROZEN --> PACKAGE[Verified private bundle
+local registry / serving parity]:::serving
+  end
+  PREP --> EXP
+  EXP -->|E4 choices fixed on middle subset| CHECK
+  classDef serving fill:#e0f2f1,stroke:#0f766e,color:#16324f,stroke-width:2px
+  classDef offline fill:#eef2ff,stroke:#6366f1,color:#16324f,stroke-width:2px
+  classDef data fill:#f1f5f9,stroke:#64748b,color:#16324f,stroke-width:2px
+  classDef risk fill:#fff7ed,stroke:#c2410c,color:#7c2d12,stroke-width:2px
+  classDef future fill:#f8fafc,stroke:#94a3b8,color:#475569,stroke-dasharray:5 4

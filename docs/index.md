@@ -13,6 +13,7 @@ Start with the [project README](../README.md). This is an experimental fraud det
 ## Evidence and project boundaries
 
 - [Portfolio evidence inventory](portfolio_evidence.md): sources, populations, measurement definitions and publication boundaries.
+- [Architecture diagrams](architecture.md): system, ML pipeline, actual E4, inference sequence and container/delivery boundaries.
 - [Project overview](project_overview.md): approved roadmap and phase boundaries.
 - [Technical specification](technical_specification.md): implementation contracts; distinguish the standalone E4 checkpoint from the separate PyG architecture.
 - [Technical decisions](technical_decision.md): observed decisions and unresolved choices.
