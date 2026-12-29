@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -44,6 +45,24 @@ def render(renderer: Path, browser: Path) -> None:
                 ],
                 check=True,
             )
+    record_manifest(renderer, browser)
+
+
+def record_manifest(renderer: Path, browser: Path) -> None:
+    """Record local renderer versions and hashes without machine-specific paths."""
+    files = sorted([*DIAGRAMS.glob("*.mmd"), *DIAGRAMS.glob("*.svg")])
+    files.append(DIAGRAMS / "mermaid-config.json")
+    manifest = {
+        "mermaid_cli": subprocess.check_output(
+            [str(renderer), "--version"], text=True
+        ).strip(),
+        "browser": subprocess.check_output(
+            [str(browser), "--version"], text=True
+        ).strip(),
+        "generator_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "files": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
+    }
+    (DIAGRAMS / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 
 if __name__ == "__main__":

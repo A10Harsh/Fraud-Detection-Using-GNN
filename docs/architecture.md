@@ -49,7 +49,7 @@ CI configuration includes Ruff/Pytest, isolated database integration, migrations
 
 ## Edit and regenerate
 
-Sources and [shared renderer configuration](assets/diagrams/mermaid-config.json) are tracked next to SVGs. White backgrounds, navy text and teal/indigo/amber accents keep labels readable on both GitHub themes. Diagram descriptions are embedded for accessibility. No remote renderer receives private data.
+Sources and [shared renderer configuration](assets/diagrams/mermaid-config.json) are tracked next to SVGs. The [render manifest](assets/diagrams/manifest.json) records renderer versions and source/output hashes. White backgrounds, navy text and teal/indigo/amber accents keep labels readable on both GitHub themes. Diagram descriptions are embedded for accessibility. No remote renderer receives private data.
 
 Install Mermaid CLI **11.12.0** in an external temporary tools directory with browser-download scripts disabled; use an existing Chromium executable. This is documentation tooling, not a project/runtime dependency. Then run:
 

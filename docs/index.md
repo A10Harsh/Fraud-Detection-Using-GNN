@@ -16,6 +16,7 @@ Start with the [project README](../README.md). This is an experimental fraud det
 - [Architecture diagrams](architecture.md): system, ML pipeline, actual E4, inference sequence and container/delivery boundaries.
 - [Model and serving results](portfolio_results.md): reproducible public charts, trade-offs and measurement limits.
 - [Application gallery and walkthrough](application_gallery.md): all five real E4 pages and six graph modes, using invented operational data only.
+- [Portfolio verification](portfolio_verification.md): deliverables, local checks, preservation and remaining evidence gates.
 - [Project overview](project_overview.md): approved roadmap and phase boundaries.
 - [Technical specification](technical_specification.md): implementation contracts; distinguish the standalone E4 checkpoint from the separate PyG architecture.
 - [Technical decisions](technical_decision.md): observed decisions and unresolved choices.
