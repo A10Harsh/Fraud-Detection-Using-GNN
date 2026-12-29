@@ -1,0 +1,36 @@
+sequenceDiagram
+  accTitle: Ordered inference and recoverable graph projection
+  accDescr: Authenticated requests are validated and serialized. An exact retry returns the recorded response. New scores and the outbox commit atomically in PostgreSQL before success, Neo4j projection completes asynchronously and can be replayed.
+  participant U as Streamlit
+  participant A as FastAPI
+  participant E as Ordered E4 engine
+  participant P as PostgreSQL
+  participant W as Outbox worker
+  participant N as Neo4j
+  U->>A: Authenticated complete chronological group
+  A->>A: Validate schema / bounds / completeness
+  Note over A,E: One writer lease + process lock, no parallel mutable inference
+  A->>P: Check idempotency key and request hash
+  alt Exact committed retry
+    P-->>A: Recorded response
+    A-->>U: Same predictions, no state update
+  else New valid request
+    A->>E: Reject late / duplicate events, start state journal
+    E->>E: Preprocess + strictly prior graph extraction
+    E->>E: Score all tied rows before history update
+    E-->>A: Logits, Platt probabilities, review flags
+    A->>P: One transaction: batch + events + predictions + outbox
+    P-->>A: Commit acknowledged
+    A-->>W: Wake hint, SQL remains authoritative
+    A-->>U: Persisted predictions
+    Note over A,P: Ambiguous commit failure blocks serving until restart / replay
+  end
+  W->>P: Claim bounded pending rows with row locks
+  W->>N: One graph transaction: UNWIND / MERGE
+  N-->>W: Graph commit
+  W->>P: Acknowledge delivered outbox rows
+  Note over P,N: Lost SQL acknowledgement causes safe MERGE replay
+  U->>A: Inspect transaction or graph
+  A->>N: Bounded investigation query
+  N-->>A: Bounded investigation result
+  A-->>U: Eventual graph visibility

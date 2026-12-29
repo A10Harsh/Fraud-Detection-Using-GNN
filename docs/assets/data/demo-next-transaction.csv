@@ -1,0 +1,2 @@
+TransactionID,TransactionDT,TransactionAmt,identity_available,ProductCD,C1,D1,V13,DeviceType,card1,card2,card3,card4,card5,card6,addr1,addr2,P_emaildomain,R_emaildomain,DeviceInfo,id_30,id_31
+9700000048,13174841,780.0,False,C,9.0,10.0,8.0,desktop,1000,200,150,mastercard,100,debit,800,87,demo-0.example,merchant.example,synthetic-device-0,synthetic-os-0,synthetic-browser-0

@@ -14,6 +14,8 @@ Five Streamlit pages use authenticated FastAPI requests exclusively. The dashboa
 
 The Model Performance page was removed at the owner’s request. The authenticated performance endpoint and frozen evaluation evidence remain available to backend consumers.
 
+**Browser follow-up (2026-12-29):** the [actual E4 gallery](application_gallery.md) covers all five pages and six modes with invented operational records. It also discloses an existing renderer defect: PyVis 0.3.2 drops supplied colors when `group` is set. The displayed color legend is unreliable; use recorded review flags, typed shapes and relationship labels. No application code was changed for the portfolio. Historical AppTest timings below remain distinct from these browser checks.
+
 The dark theme is configured in `.streamlit/config.toml`. HTTPX clients are reused by Streamlit resources; state retains inputs/results/graph selections without loading another model. Loading and validation/service errors are displayed explicitly. All outputs distinguish review recommendations from confirmed fraud. Amounts use dataset units and are never described as prevented losses.
 
 ## API extensions and data boundaries

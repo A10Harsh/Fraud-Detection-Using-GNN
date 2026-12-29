@@ -1,0 +1,45 @@
+{
+  "theme": "base",
+  "fontFamily": "Arial, Helvetica, sans-serif",
+  "fontSize": 18,
+  "securityLevel": "strict",
+  "themeVariables": {
+    "background": "#ffffff",
+    "primaryColor": "#e0f2f1",
+    "primaryTextColor": "#16324f",
+    "primaryBorderColor": "#0f766e",
+    "lineColor": "#475569",
+    "secondaryColor": "#eef2ff",
+    "tertiaryColor": "#f8fafc",
+    "clusterBkg": "#f8fafc",
+    "clusterBorder": "#cbd5e1",
+    "titleColor": "#16324f",
+    "actorBkg": "#e0f2f1",
+    "actorBorder": "#0f766e",
+    "actorTextColor": "#16324f",
+    "signalColor": "#475569",
+    "signalTextColor": "#16324f",
+    "noteBkgColor": "#fff7ed",
+    "noteTextColor": "#16324f",
+    "noteBorderColor": "#d97706"
+  },
+  "flowchart": {
+    "htmlLabels": false,
+    "curve": "basis",
+    "nodeSpacing": 28,
+    "rankSpacing": 42,
+    "padding": 18
+  },
+  "sequence": {
+    "useMaxWidth": false,
+    "actorMargin": 35,
+    "messageMargin": 28,
+    "noteMargin": 15,
+    "wrap": true,
+    "width": 155,
+    "mirrorActors": false
+  },
+  "deterministicIds": true,
+  "deterministicIDSeed": "fraud-portfolio",
+  "htmlLabels": false
+}

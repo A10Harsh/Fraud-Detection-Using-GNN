@@ -117,7 +117,7 @@ Native/container parity across all seven batch sizes: True. Per-batch difference
 
 P99 from a small sequential sample is descriptive and statistically weak. Batch sizes run in fixed ascending order; history grows, and OS/thermal/cache effects are not controlled. Fresh volumes do not flush filesystem caches. Synthetic rows exercise one known card and many missing associations; they do not cover all-cardinality production populations. One host, no TLS, no WAN, no model promotion, no production load or long soak test. Concurrent error behavior is specific to the ordered-writer contract.
 
-Machine-readable samples: [results.json](../artifacts/phase18/benchmark/results.json); component timings: [server-timings.jsonl](../artifacts/phase18/benchmark/server-timings.jsonl). Charts: [latency and throughput](../artifacts/phase18/benchmark/latency-throughput.png), [load and capacity](../artifacts/phase18/benchmark/load-capacity.png), [component breakdown](../artifacts/phase18/benchmark/stage-breakdown.png). Benchmark containers are stopped; isolated volumes are retained.
+Original machine-readable samples, component timings and figures remain local-only under `artifacts/phase18/benchmark/` (ignored, preserved). GitHub readers can use the [reviewed public aggregate export](assets/data/portfolio-metrics.json) and [current matched-workload figures](portfolio_results.md); those later measurements do not replace this original run. Benchmark containers are stopped; isolated volumes are retained.
 
 ## Bottlenecks, verification and repeat command
 

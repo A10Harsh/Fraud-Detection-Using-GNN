@@ -1,0 +1,41 @@
+flowchart TB
+  accTitle: Local containers and gated delivery configuration
+  accDescr: The same source provides isolated local Compose services and data-free CI. Publication and remote rollout require separate owner-controlled protected gates; remote execution is not claimed.
+  SOURCE[Tracked code / Dockerfiles / locked CPU dependencies]:::data
+  subgraph LOCAL[Local Compose · project-scoped persistent volumes]
+    direction TB
+    DASH[Streamlit
+loopback UI]:::serving --> API[FastAPI
+non-root / one writer
+external E4 bundle + file secrets]:::serving
+    API --> PG[(PostgreSQL
+volume)]:::data
+    MIG[Controlled Alembic job]:::serving --> PG
+    API --> NEO[(Neo4j
+volumes)]:::data
+    MLF[Optional private MLflow
+separate image / volume]:::data
+  end
+  subgraph CI[GitHub Actions · no restricted datasets or model weights]
+    direction TB
+    TEST[Ruff / Pytest
+live SQL + Neo4j / migrations]:::offline --> BUILD[ARM64 / AMD64 builds
+Compose + synthetic E2E]:::offline
+    BUILD --> SCAN[Exact-image scans
+block CRITICAL / fixable HIGH]:::risk
+    SCAN --> GATE[Owner-enabled / protected
+main or authorized release]:::risk
+    GATE --> GHCR[GHCR
+SHA / release tags
+immutable deployment digests]:::data
+  end
+  SOURCE --> LOCAL
+  SOURCE -->|PR / push / release events| CI
+  CI -. Separate manual authorization .-> DEPLOY[Prepared protected rollout / image rollback
+verified backups required · not executed
+HTTPS / signed provenance remain future work]:::future
+  classDef serving fill:#e0f2f1,stroke:#0f766e,color:#16324f,stroke-width:2px
+  classDef offline fill:#eef2ff,stroke:#6366f1,color:#16324f,stroke-width:2px
+  classDef data fill:#f1f5f9,stroke:#64748b,color:#16324f,stroke-width:2px
+  classDef risk fill:#fff7ed,stroke:#c2410c,color:#7c2d12,stroke-width:2px
+  classDef future fill:#f8fafc,stroke:#94a3b8,color:#475569,stroke-dasharray:5 4

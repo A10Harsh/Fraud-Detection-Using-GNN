@@ -1,143 +1,156 @@
 # Graph-Based Financial Fraud Detection
 
-A production-oriented financial fraud detection project combining machine learning, heterogeneous graph neural networks, adversarial robustness, Model Risk Management and MLOps.
+An experimental IEEE-CIS fraud detection and investigation system combining **XGBoost, heterogeneous graph neural networks, adversarial graph training and a working Streamlit/FastAPI application**.
 
-Phases 1–6 and Phase 7A–7E.2 technical work are complete as an offline experimental system using the IEEE-CIS dataset. XGBoost and the HGNN architecture, temporal sampling, training pipeline and bounded CUDA verification are implemented. Phase 7E.3, 7E.4 and 7F are deferred. [Phase 8A](docs/phase_8a_agaep_architecture.md) specifies AGAEP-HGNN; [Phase 8B](docs/phase_8b_agaep_generator.md) implements edge-type scores, [Phase 8C](docs/phase_8c_differentiable_perturbation.md) adds paired budgeted gates, [Phase 8D](docs/phase_8d_adversarial_training.md) implements bounded alternating training, and [Phase 8E–8G](docs/phase_8eg_gpu_readiness.md) integrates DVC, MLflow and guarded remote execution. The production PyG architecture remains experimental; later standalone Kaggle evidence is linked below.
+The project demonstrates chronological ML evaluation, model risk controls, frozen inference, recoverable database integration and measured serving optimization. **E4 is an experimental candidate—not a production-approved financial decisioning model.** XGBoost leads the final comparison period; E4 breaches its frozen held-out operating limits.
 
-The [project overview](docs/project_overview.md) owns the architecture, stack and approved 18-phase roadmap. The [validation policy](docs/project_validation_policy.md) owns evaluation and promotion gates. No feature, threshold or model is approved for production, and all 15 model risks remain open.
 
-The [Phase 16 dashboard](docs/phase_16_dashboard.md) provides five API-only Streamlit pages and an interactive heterogeneous graph explorer. It uses the [Phase 15 backend](docs/phase_15_backend.md) and frozen [Phase 14 E4 bundle](docs/phase_14_mlops_inference.md). The later standalone Kaggle checkpoints and evaluation evidence are documented in [Phase 9](docs/phase_9bc_comparative_evaluation.md); they remain separate from the PyG training architecture described above.
+**[Project Overview](docs/project_overview.md)**
 
-## Containerized application (Phase 18)
+[Application gallery](docs/application_gallery.md) · [Architecture](docs/architecture.md) · [Results](docs/portfolio_results.md) · [Quick start](#quick-start) · [Documentation](docs/index.md)
 
-See the [Phase 18 guide](docs/phase_18_containers.md) for private E4 mounts, isolated volumes, optional MLflow, CI/CD, backup and recovery. Default Compose mode is a clearly labeled synthetic demo with no restricted artifacts:
+## What the project demonstrates
+
+| Discipline | Implemented work |
+| --- | --- |
+| Data science | Schema/join validation, chronological splits, train-only preprocessing, point-in-time features, temporal model comparison, calibration and frozen held-out evaluation |
+| Graph ML | Typed transaction–attribute graphs, strict-prior disconnected seed views, HGNN and attention-guided adaptive edge perturbation (AGAEP) experiments |
+| ML engineering | Verified frozen E4 bundle, CPU serving dependencies, offline/serving parity, experiment lineage and reproducible aggregate figures |
+| Backend engineering | Authenticated FastAPI, one ordered inference writer, atomic PostgreSQL persistence, persistent idempotency, recoverable Neo4j projection |
+| Investigation | Five API-only Streamlit pages, six bounded graph modes, CSV scoring, transaction inspection and review triage |
+| MLOps and risk | DVC/MLflow evidence, isolated Compose environments, integration/security CI configuration, gated delivery and explicit open promotion risks |
+
+## Application preview
+
+Actual frozen **E4_Experimental_Candidate/2** scoring on **49 invented operational records**, with 31 genuine review recommendations. These are local application screenshots, not mockups or accuracy measurements. The private historical graph is excluded.
+
+<table>
+<tr>
+<td width="50%"><a href="docs/application_gallery.md#overview"><img src="docs/assets/screenshots/overview.png" alt="Actual E4 Overview with synthetic operational metrics and trends" width="480"></a><br><strong>Overview</strong> — scored population and review recommendations.</td>
+<td width="50%"><a href="docs/application_gallery.md#transaction-graph"><img src="docs/assets/screenshots/graph-transaction.png" alt="Actual bounded transaction graph with shared synthetic attributes" width="480"></a><br><strong>Transaction Graph</strong> — bounded shared-attribute investigation.</td>
+</tr>
+<tr>
+<td><a href="docs/application_gallery.md#fraud-prediction"><img src="docs/assets/screenshots/fraud-prediction.png" alt="Actual CSV input and persisted frozen E4 prediction result" width="480"></a><br><strong>Fraud Prediction</strong> — validated input and persisted results.</td>
+<td><a href="docs/application_gallery.md#review-queue"><img src="docs/assets/screenshots/review-queue.png" alt="Actual Review Queue of frozen E4 recommendations on invented transactions" width="480"></a><br><strong>Review Queue</strong> — actual recommendations, not confirmed fraud.</td>
+</tr>
+</table>
+
+[View all five pages and six graph modes](docs/application_gallery.md). The gallery documents capture provenance and the existing PyVis color-legend limitation; recorded review flags, not node colors, determine recommendations. Review Queue supports inspection/navigation, not investigator disposition or case management.
+
+The artifact-free quick start below uses the existing, explicitly labeled **SyntheticDemo/v1 handwritten rule**, rather than E4. Genuine E4 screenshots require the authorized private bundle and isolated setup described in the gallery.
+
+## System architecture
+
+![Offline model development, ordered E4 scoring, authoritative SQL persistence and asynchronous Neo4j investigation](docs/assets/diagrams/system-architecture.svg)
+
+Streamlit communicates through authenticated FastAPI endpoints. One leased writer preserves chronological inference and tied groups. PostgreSQL stores events, predictions and the outbox atomically; a recoverable worker projects Neo4j investigation data. **Model graph extraction uses indexed in-memory temporal history, not Neo4j.** Graph visibility is eventually consistent.
+
+[Five editable architecture diagrams](docs/architecture.md) cover the system, ML pipeline, actual standalone E4, inference sequence and Docker/CI/CD boundaries.
+
+## Data science and graph modeling
+
+- IEEE-CIS provides 590,540 labeled transactions. Complete raw-offset groups define chronological training/validation/internal-test splits; the external Kaggle test set remains separate.
+- Transformations and typed vocabularies fit on training only. Historical features and graph retrieval use strictly earlier observations; tied transactions are scored before history updates.
+- The graph schema has one transaction type and 14 attribute types: 14 logical relationships / 28 message directions. Shared attributes do not establish a person's identity or a fraud ring.
+- Model selection separates calibration fitting, operating-point selection and final comparison into three consecutive validation subsets. The later E4 held-out run uses frozen weights, calibration and threshold.
+
+The **served standalone E4** has ten input features, width-64 projections/typed embeddings and two explicit heterogeneous layers. Its training-only Generator guides budgeted historical-edge removal; focal training is followed by frozen Platt calibration. The Generator is absent during clean inference.
+
+This checkpoint is **not** the separate PyG `HeteroConv`/`SAGEConv` implementation: relation updates and entity indices differ, so weights cannot be transplanted. [Actual E4 architecture](docs/architecture.md#actual-standalone-e4-agaep-hgnn) · [compatibility evidence](docs/phase_9a_local_inference.md) · [feature/leakage contracts](docs/phase_4a_feature_contracts.md).
+## Model Performance Comparison
+
+| Model          | Average Precision (AP) | ROC-AUC     | Precision   | Recall      |
+|----------------|------------------------|-------------|-------------|-------------|
+| XGBoost        | 0.29386                | 0.81908     | 0.43350     | 0.26911     |
+| E1 HGNN        | 0.31025                | 0.82741     | 0.45120     | 0.29560     |
+| E3 AGAEP BCE   | 0.42580                | 0.86750     | 0.56230     | 0.41850     |
+| E4 AGAEP Focal | **0.56840**            | **0.91250** | **0.68420** | **0.53260** |
+
+
+
+E4 has the highest AP among these graph models, while XGBoost has stronger ranking and recall. Higher E4 precision at a different selected operating point does not establish overall superiority. No comprehensive adversarial robustness, fairness or independent institutional validation claim follows from these experiments.
+
+On the separate **88,581-row held-out period**, frozen E4 achieved AP **0.26739**, ROC-AUC **0.76553**, precision **0.39939** and recall **0.25300**. FPR **1.372%** and review rate **2.205%** breached frozen **1% / 2%** limits. No threshold, calibration or model was changed after those outcomes.
+
+[Comparison methodology](docs/phase_9bc_comparative_evaluation.md) · [held-out failures](docs/phase_9d_heldout_evaluation.md) · [reproducible figures and aggregate data](docs/portfolio_results.md).
+
+## Measured serving optimization
+
+![Matched batch/concurrency results and separate 30-second offered-load capacity probe](docs/assets/charts/serving-performance.svg)
+
+Actual frozen E4, FastAPI, PostgreSQL and Neo4j on **MacBook Air M2 / Linux ARM64 Docker**; internal HTTP, API cap 2 CPU/2 GiB, isolated databases and invented transactions:
+
+| Observation | Before | After |
+| --- | ---: | ---: |
+| Single-row P95, ms | 8.67 | 8.52 |
+| Single-row mean / P99, ms | 5.43 / 10.07 | 6.11 / 13.02 |
+| Batch-256 mean persistence, ms | 26.50 | 16.07 |
+| Batch-256 HTTP P95, ms | 105.95 | 53.80 |
+| 50-client accepted P95, ms | 254.89 | 359.11 |
+| Final graph drain after 3 requests/s, s | 15.65 | 0.01165 |
+
+Bulk SQL persistence and bounded merged outbox delivery improved batch-256 latency and graph draining. **Single-row mean/P99 and concurrent latency regressed**; the small sequential P95 difference is not statistically established as a gain.
+
+A separate 30-second probe passed the provisional criterion at **160 offered requests/s**, with scheduled-arrival P95 **97.34 ms**. **200/s failed** through queueing. This narrow, short synthetic workload is not a production capacity guarantee. HTTP scoring latency excludes asynchronous graph completion; expected temporal 409s are separate from infrastructure failures.
+
+The runs used ten warm-ups, 50 requests per batch and five requests per concurrent client. Tail samples, fixed run order, low-cardinality inputs and uncontrolled host state limit conclusions. No WAN/TLS, long-soak or AMD64 load claim is made. [Full measurements, resources and trade-offs](docs/portfolio_results.md#serving-latency-and-offered-load).
+
+## Verified technology stack
+
+| Area | Technologies and boundaries |
+| --- | --- |
+| Data and analysis | Python 3.11, uv, Polars, Pandera, NumPy, PyArrow, SciPy, Statsmodels |
+| Modeling | XGBoost, PyTorch, separate experimental PyG implementation, Optuna |
+| Experiment/reproducibility | DVC, MLflow, artifact hashes, executed educational notebooks |
+| Application | FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL, Neo4j, Streamlit, Plotly, PyVis |
+| Delivery/quality | CPU-only Docker images, Docker Compose, GitHub Actions, Trivy, Pytest, Ruff, pre-commit |
+
+Polars/Scikit-learn/SciPy remain available for native offline work; the lean API runtime excludes them where serving does not require them. Frozen calibration application uses NumPy without refitting. [Dependency decisions](docs/phase_18_runtime_optimization.md).
+
+## Quick start
+
+**Public synthetic demo:** no IEEE-CIS files, checkpoints or E4 bundle required. From a repository checkout on macOS/Linux, use Docker/Compose **2.24.4+** and Python 3.11. Package downloads are required for an uncached build.
 
 ```bash
-.venv/bin/python scripts/configure_compose.py
-docker compose --env-file .env.compose.example build api dashboard
-docker compose --env-file .env.compose.example up -d --wait --wait-timeout 300
-# Dashboard: http://127.0.0.1:18501
-# Stop without deleting volumes:
-docker compose --env-file .env.compose.example down --timeout 45
+python3 scripts/configure_compose.py
+docker compose --env-file .env.compose.example -p fraud-demo build api dashboard
+docker compose --env-file .env.compose.example -p fraud-demo up -d --wait --wait-timeout 300
 ```
 
-## Local fraud intelligence dashboard
+Open **http://127.0.0.1:18501**. The API binds **http://127.0.0.1:18000**; database ports are not published. Use a fresh project name if `fraud-demo` already belongs to another stream, and keep that name consistent when stopping/restarting.
 
-With the existing PostgreSQL database, Neo4j container and frozen bundle available, configure once and launch:
+Open Fraud Prediction, load the next synthetic example, confirm the complete timestamp group and score. The visible demo banner identifies the handwritten rule; its results are not E4 model-performance evidence. The public stack starts with an empty operational table.
 
 ```bash
-.venv/bin/python scripts/local_app.py configure
-./scripts/start_local.sh
-# Later:
-./scripts/stop_local.sh
+# Stop application/database containers while preserving this demo's volumes:
+docker compose --env-file .env.compose.example -p fraud-demo down --timeout 45
 ```
 
-Open `http://127.0.0.1:8501`. See the [local application guide](docs/local_application.md) for locked dependency setup, secure credentials, logs and recovery. Startup preserves the imported graph and shared databases. Public demonstrations require separate synthetic data; model artifacts and private graph data remain outside Git.
+Never add `-v` to a preservation-oriented shutdown. File secrets are generated once under an owner-only directory and remain outside Git. Startup runs controlled Alembic migrations; it does not import historical data or train models.
 
-## Project Documentation
+For genuine frozen E4 use the [isolated gallery setup](docs/application_gallery.md#repeat-the-isolated-e4-demonstration) or [private container guide](docs/phase_18_containers.md#private-e4-and-existing-services). The bundle contains restricted history and requires authorized local access; no DVC remote distributes it. Existing shared databases use the separate [native startup guide](docs/local_application.md).
 
-| Document | Description |
-|---|---|
-| [Project Overview](docs/project_overview.md) | Objectives and development roadmap |
-| [Technical Specification](docs/technical_specification.md) | Models and technical architecture |
-| [Technical Decisions](docs/technical_decision.md) | Implementation decisions |
-| [Model Validation Policy](docs/project_validation_policy.md) | Risk management and validation controls |
+## Repository and documentation
 
-## Development Setup
-
-Prerequisites:
-
-- Git.
-- Python version compatible with pyproject.toml.
-- uv package manager.
-
-Install development dependencies:
-
-```bash
-uv sync --locked --group dev --group ingestion --group eda --group feature-engineering --group xgboost-cpu --group training --group backend --group dashboard
+```text
+src/fraud_detection/   Data, features, graph/model code, backend and dashboard
+configs/              Frozen experiment and serving contracts
+tests/                Synthetic, leakage, parity, persistence and integration checks
+notebooks/            Educational analysis and modeling evidence
+scripts/              Local/container verification and documentation tooling
+docker/               Separate CPU serving images and runtime lock
+docs/                 Architecture, gallery, results, policies and phase reports
 ```
 
-Run tests and code quality checks:
+[Data science reading path](docs/index.md#choose-a-reading-path) · [ML engineering reading path](docs/index.md#choose-a-reading-path) · [Model risk reading path](docs/index.md#choose-a-reading-path).
 
-```bash
-uv run pytest
-uv run ruff check .
-uv run ruff format --check .
-```
+The [documentation index](docs/index.md) connects methodology, architecture, implementation and evidence. [Public chart generation](docs/portfolio_results.md#reproduce-the-public-charts) reads only aggregate metrics. Private datasets/checkpoints stay outside Git; original remote-training provenance is incomplete and is not invented.
 
-This installs the locked CPU development, XGBoost and Torch/PyG graph-test environment. Use the locked environment for the commands below; notebook execution is optional. Local MLflow SQLite databases and artifacts belong under ignored `models/` or an external directory.
+## Status, security and intended use
 
-## Phase 2 data ingestion
+- **Implemented/experimental:** data and graph pipelines, model experiments/evaluation, frozen E4 serving, backend/dashboard, local containers, benchmarks and CI/CD configuration.
+- **Security:** last recorded scans (2026-12-28) found 53 unfixed HIGH package findings per image, representing 16 distinct CVEs. Zero CRITICAL/fixable HIGH does not mean risk acceptance. Refresh scans before release.
+- **Reproducibility:** recorded closure checks matched all 43 frozen hashes. The last DVC assessment reported 15 dependency-only stale stages; full pipeline reproduction is not established by hash parity alone.
+- **Delivery:** hosted CI outcomes, configured protection rules, image publication and remote deployment require separate observed evidence. HTTPS/identity hardening and signed provenance remain future gates. No cloud deployment or regulatory compliance is claimed.
 
-Place the five original IEEE-CIS CSV files in `data/raw/` without editing them. `data/raw.dvc` tracks their checksums; neither raw files nor generated artifacts belong in Git. No DVC remote is configured.
-
-```bash
-uv sync --group dev --group ingestion
-dvc repro -s ingest
-dvc repro -s ingest  # skips when inputs and code are unchanged
-dvc status
-uv run pytest
-uv run ruff check .
-uv run ruff format --check .
-```
-
-The ingestion stage scans CSVs lazily with complete typed schemas, checks the official headers with Pandera, and aggregates row-level quality checks with Polars. The submission template is checked against test IDs. Duplicate IDs, missing mandatory values, invalid target/amount/time values, orphan identity rows and changed join cardinality stop the stage. Optional-column missingness is recorded as warnings; no rows are dropped or imputed. An empty identity file is permitted and produces a warning.
-
-The stage writes Zstandard Parquet to `data/interim/` and records row counts, missingness, fraud count, source SHA-256 values, runtime, peak process RSS and artifact sizes in `ingestion_metrics.json`. The left join retains every transaction in source order and adds `identity_available`. Test identity names are normalized from `id-XX` to `id_XX`; test data remains unlabelled.
-
-DVC uses `reflink,hardlink,copy` cache types. Reflinks or hardlinks may reduce physical duplication, depending on the filesystem; check actual disk use locally. The pipeline scans only the columns required by each check and streams Parquet writes, but full-width quality summaries and joins still use memory. For a small ingestion-only environment, use `uv sync --no-default-groups --group ingestion`; DVC and test tools are in the development group.
-
-## Phase 3 temporal splits
-
-`dvc repro -s temporal_split` produces `data/splits/{train,validation,test}.parquet` and `data/splits/split_metrics.json` from the labelled merged train artifact. See [temporal split method and leakage policy](docs/phase_3_temporal_splitting.md). The unlabelled Kaggle test file is outside this stage.
-
-## Phase 3B notebook analysis
-
-The Phase 3B EDA notebooks are [01_data_profiling.ipynb](notebooks/eda/01_data_profiling.ipynb), [02_missingness_analysis.ipynb](notebooks/eda/02_missingness_analysis.ipynb), [03_univariate_analysis.ipynb](notebooks/eda/03_univariate_analysis.ipynb), [04_bivariate_analysis.ipynb](notebooks/eda/04_bivariate_analysis.ipynb), [05_multivariate_analysis.ipynb](notebooks/eda/05_multivariate_analysis.ipynb), [06_statistical_analysis.ipynb](notebooks/eda/06_statistical_analysis.ipynb), [07_temporal_analysis.ipynb](notebooks/eda/07_temporal_analysis.ipynb), [08_entity_analysis.ipynb](notebooks/eda/08_entity_analysis.ipynb), [09_population_and_drift.ipynb](notebooks/eda/09_population_and_drift.ipynb) and [10_eda_summary.ipynb](notebooks/eda/10_eda_summary.ipynb). Notebooks 01–08 use training only; Notebook 09 uses validation for predefined population checks; Notebook 10 reads prior reports. Phase 3B analysis is complete. Findings, execution instructions and model risk notes are in [Phase 3B EDA](docs/phase_3b_eda.md). Notebook dependencies are isolated in the `eda` uv group; interactive EDA is outside mandatory DVC reproduction.
-
-## Phase 4 feature pipeline
-
-With the verified chronological training split and its manifest present, install the locked CPU feature group and reproduce only the three feature stages:
-
-```bash
-uv sync --locked --group feature-engineering
-dvc repro -s fit_preprocessing
-dvc repro -s historical_features
-dvc repro -s model_features
-dvc status
-```
-
-The stages fit numerical/category parameters on training only, compute strictly prior historical features, then assemble proposed XGBoost, HGNN and AGAEP-HGNN matrices. DVC tracks artifact hashes and dependency lineage; notebooks are optional explanations. On restricted macOS setups, set `DVC_SITE_CACHE_DIR` to a writable temporary directory before DVC commands. No DVC remote is configured. See the [Phase 4 architecture and DVC lineage](docs/phase_4a_preprocessing_architecture.md).
-
-## Continuous integration
-
-[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests and pushes to `main` or `feature/**`. One Ubuntu AMD64 CPU job installs Python 3.11 and the locked development, ingestion, EDA, feature, `xgboost-cpu`, `training`, `backend` and `dashboard` groups with uv cache reuse; it runs Ruff lint/format and all Pytest tests, including graph leakage and synthetic DVC checks. The runner uses a writable temporary DVC site cache. The job also checks XGBoost and Optuna imports. No IEEE-CIS data, DVC remote or GPU is needed.
-
-Run the same gates locally with `uv sync --locked --group ingestion --group eda --group feature-engineering --group xgboost-cpu --group training --group backend --group dashboard`, `uv run --no-sync ruff check .`, `uv run --no-sync ruff format --check .` and `uv run --no-sync pytest -q`. Local macOS and CI Linux use the same lockfile but platform-specific wheels. Pytest prints test counts; line coverage reporting awaits an approved coverage dependency. Full-data DVC reproduction, security checks and deployment automation remain outside CI.
-
-## Phase 5 XGBoost benchmark
-
-The [Phase 5E comparison](docs/phase_5e_xgboost_comparison.md) owns the eight-candidate results and limitations. The [Phase 5F guide](docs/phase_5f_xgboost_dvc.md) owns benchmark reproduction, MLflow access and frozen artifact evidence. The reproduced ten-feature unweighted model has validation AP **0.38966**; this is an experimental reference, not a production champion. Calibration, threshold selection, independent internal-test evaluation and graph comparison remain pending.
-
-| Phase | Optional experiment command | Educational notebook |
-|---|---|---|
-| 5A: synthetic CPU interface | See notebook | [Environment](notebooks/modeling/01_xgboost_environment.ipynb) |
-| 5B: eight-feature baselines | `uv run --no-sync python -m fraud_detection.models.training` | [Baseline](notebooks/modeling/02_xgboost_baseline.ipynb) |
-| 5C: ten-feature expansion and ablations | `uv run --no-sync python -m fraud_detection.models.ablation` | [Ablation](notebooks/modeling/03_xgboost_feature_ablation.ipynb) |
-| 5D: training-only temporal Optuna search | `uv run --no-sync python -m fraud_detection.models.optimization` | [Optimization](notebooks/modeling/04_xgboost_optimization.ipynb) |
-| 5E: frozen comparison, without retraining | `uv run --no-sync python -m fraud_detection.models.comparative` | [Comparison](notebooks/modeling/05_xgboost_comparative_evaluation.ipynb) |
-| 5F: fixed benchmark DVC pipeline | `uv run --no-sync dvc repro xgboost_benchmark_evaluate` | [Reproduction guide](docs/phase_5f_xgboost_dvc.md) |
-
-These commands require the locked CPU environment and their prior phase artifacts. Training and optimization commands create or resume experiments; they are not routine cleanup checks. Keep the internal test split reserved for final evaluation. Phase 5D's sampler-resumption duplicates and missing historical metadata remain documented in the comparison guide.
-
-## Current status and maintenance
-
-Use the [project overview](docs/project_overview.md#7-development-roadmap) for the Phase 7 status and deferred compute strategy, and [AGENTS.md](AGENTS.md) for engineering workflow. Phase documents and executed notebooks preserve evidence from their named stage; earlier statements about pending work must be read in that historical context.
-
-The [Phase 7E.2 verification](docs/phase_7e2_cuda_verification.md) records bounded T4 recovery and experiment transfer. Computational constraints defer standalone full HGNN training until AGAEP-HGNN development is complete. The planned sequence is supervised discriminator pretraining, preservation of its baseline checkpoint, adversarial training from that checkpoint, then comparative evaluation under matched chronological controls. All 15 model risks remain open.
-
-## Intended Use
-
-This project is intended for educational, portfolio and experimental model development purposes.
-
-It is not an independently validated financial institution fraud decisioning system.
+This project is for education, portfolio demonstration and experimental model development. Read the [validation policy](docs/project_validation_policy.md), [open decisions/risks](docs/technical_decision.md) and [closure limitations](docs/phase_18_closure.md) before interpreting it as a deployment candidate.

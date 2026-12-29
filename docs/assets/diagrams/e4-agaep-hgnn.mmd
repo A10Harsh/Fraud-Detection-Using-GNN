@@ -1,0 +1,37 @@
+flowchart TB
+  accTitle: Actual standalone E4 AGAEP-HGNN
+  accDescr: Training-only attention-guided historical-edge removal optimizes a focal-loss standalone discriminator. Clean inference uses ten features, 14 typed embedding tables and two explicit heterogeneous layers, without the Generator.
+  subgraph TRAIN[Recorded standalone training · focal alpha 0.75 / gamma 2 · seed 42]
+    direction LR
+    STATES[Detached states
+seed / entity embeddings]:::offline --> GEN[Generator
+relation attention + endpoint MLP]:::offline
+    GEN --> GATES[Shared message gates
+20% historical-edge removal cap
+keep current-seed edges]:::offline
+    GATES --> LOSS[Alternating optimization
+Generator: negative perturbed focal + penalty
+Discriminator: clean + perturbed focal]:::offline
+  end
+  subgraph CLEAN[Frozen clean discriminator · no Generator / no perturbation]
+    direction LR
+    INPUT[10 transaction features → Linear 64
+14 typed embeddings → width 64
+strict-prior views / fanout 5]:::serving
+    LAYERS[Heterogeneous layer 1 → layer 2
+relation means / linear transforms
+residual + LayerNorm + ELU]:::serving
+    HEAD[Seed representation
+Linear 64 → 1
+raw logit]:::serving
+    CAL[Fixed Platt calibration
+review threshold
+0.22193047404289246]:::serving
+    INPUT --> LAYERS --> HEAD --> CAL
+  end
+  TRAIN -->|Frozen E4 weights; adversarial weight 1| CLEAN
+  classDef serving fill:#e0f2f1,stroke:#0f766e,color:#16324f,stroke-width:2px
+  classDef offline fill:#eef2ff,stroke:#6366f1,color:#16324f,stroke-width:2px
+  classDef data fill:#f1f5f9,stroke:#64748b,color:#16324f,stroke-width:2px
+  classDef risk fill:#fff7ed,stroke:#c2410c,color:#7c2d12,stroke-width:2px
+  classDef future fill:#f8fafc,stroke:#94a3b8,color:#475569,stroke-dasharray:5 4

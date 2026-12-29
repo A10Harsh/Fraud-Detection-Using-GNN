@@ -4,7 +4,7 @@
 
 Develop a production-oriented financial fraud detection system using machine learning, heterogeneous graph neural networks and adversarial robustness.
 
-The project extends a previous academic HGNN fraud detection project into a scalable, reproducible, explainable and deployment-ready system.
+The project extends an earlier academic HGNN project toward those engineering goals. The implemented application remains experimental: E4 is not production approved, its held-out operating limits failed, and all 15 model risks remain open. [Current portfolio and reading paths](index.md) distinguish delivered work from deferred validation, explainability and monitoring.
 
 ## 2. Objectives
 
@@ -45,45 +45,15 @@ AGAEP stands for Attention-Guided Adaptive Edge Perturbation.
 
 HGNN and AGAEP-HGNN share a comparable discriminator architecture to isolate the contribution of adversarial training.
 
-The champion model is selected using validation evidence, not architectural preference.
+No champion is approved. Any future promotion must use validation evidence and the stated risk gates, not architectural preference. The standalone E1/E3/E4 checkpoints evaluated in Phase 9 are separate from the PyG training implementation.
 
 ## 5. System Architecture
 
-```text
-Raw Transaction and Identity Data
-              |
-      Ingestion and Validation
-              |
-        Temporal Splitting
-              |
-      EDA and Feature Engineering
-              |
-       +------+------+
-       |             |
- Tabular Features   Graph Construction
-       |             |
-    XGBoost         HGNN
-                     |
-                 AGAEP-HGNN
-       |             |
-       +------+------+
-              |
-    Optimization and Calibration
-              |
-      Model Risk and Validation
-              |
-       Model Selection/Approval
-              |
-         Model Registry
-              |
-          FastAPI Service
-              |
-       Investigation Dashboard
-              |
-      Monitoring and Revalidation
-```
+![Implemented offline development, ordered E4 serving and recoverable investigation projection](assets/diagrams/system-architecture.svg)
 
-DVC manages data and pipeline lineage. MLflow tracks experiments, artifacts and model versions.
+See [five architecture diagrams](architecture.md) for the ML pipeline, actual standalone E4, inference sequence and Docker/CI/CD. PostgreSQL is authoritative; Neo4j is a separate investigation projection, never the inference graph store. Formal approval and monitoring are deferred, not hidden implementation stages.
+
+DVC records pipeline lineage and MLflow tracks experiment/version evidence. Private prerequisites and stale DVC fingerprints are disclosed in the [evidence inventory](portfolio_evidence.md).
 
 ## 6. Technology Stack
 
@@ -97,10 +67,10 @@ DVC manages data and pipeline lineage. MLflow tracks experiments, artifacts and 
 | Visualization | Seaborn, Matplotlib, Plotly |
 | Machine learning | Scikit-learn, XGBoost |
 | Deep learning | PyTorch |
-| Graph learning | PyTorch Geometric |
+| Graph learning | Separate experimental PyG implementation; standalone E4 uses explicit PyTorch layers |
 | Graph analytics | NetworkX |
 | Hyperparameter optimization | Optuna |
-| Explainability | SHAP, compatible PyG explainers |
+| Explainability — deferred Phase 12 | Planned SHAP / compatible graph explainers; not implemented portfolio features |
 | Data and pipeline versioning | DVC |
 | Experiment tracking | MLflow |
 | Relational database | PostgreSQL |
@@ -108,7 +78,7 @@ DVC manages data and pipeline lineage. MLflow tracks experiments, artifacts and 
 | API | FastAPI, Pydantic |
 | Database integration | SQLAlchemy |
 | Dashboard | Streamlit, Plotly, Pyvis |
-| Monitoring | Evidently, custom graph metrics |
+| Monitoring — deferred Phase 17 | Planned Evidently / graph drift controls; no completed monitoring service |
 | Testing | Pytest |
 | Code quality | Ruff, pre-commit |
 | Containerization | Docker, Docker Compose |
@@ -129,15 +99,15 @@ The approved 18 phases remain the project structure. Phase 3A delivered chronolo
 | 4 | Feature Engineering and Preprocessing | Implement leakage-controlled numerical and categorical transformations; Develop point-in-time velocity and historical entity features; Handle missing values, high cardinality and unknown categories; Version preprocessing artifacts and feature contracts. |
 | 5 | XGBoost Benchmark | Train the tabular benchmark and run Optuna optimization on local Mac M2 CPU; compare class weighting and feature variants with chronological validation; track experiments using MLflow. The completed Phase 5D search attempted 30 trials; future search budgets require separate justification. |
 | 6 | Heterogeneous Graph Construction | Build typed transaction and entity nodes; Construct forward and reverse relationships; Validate graph integrity and temporal availability; Perform graph statistics and connectivity analysis. |
-| 7 | HGNN Development | Phase 7A–7E.2 technical work is complete: [bounded temporal sampling](phase_7a_temporal_sampling.md), [experimental architecture](phase_7b_hgnn_architecture.md), [disconnected mini-batches and leakage checks](phase_7c_minibatch_and_leakage.md), [training pipeline](phase_7d_hgnn_training.md), [Kaggle preparation](phase_7e1_kaggle_preparation.md) and [bounded T4 CUDA/transfer verification](phase_7e2_cuda_verification.md). Phase 7E.3, 7E.4 and 7F are deferred, not complete. Full HGNN training, tuning and model selection remain pending. |
-| 8 | AGAEP-HGNN Development | [Phase 8A](phase_8a_agaep_architecture.md) specifies the proposed architecture and math. Later subphases must implement the Generator, differentiable weighted message path and gradient checks before compute-intensive runs. Then pretrain the shared discriminator, preserve its baseline checkpoint, perform controlled adversarial training and compare matched chronological periods. |
-| 9 | Comparative Evaluation and Candidate Selection | Compare tuned models on consistent periods; evaluate sensitivity and repeated-seed stability; calibrate probabilities, optimize thresholds and select candidate configurations before final testing. |
+| 7 | HGNN Development | Phase 7A–7E.2 technical work is complete: [bounded temporal sampling](phase_7a_temporal_sampling.md), [experimental architecture](phase_7b_hgnn_architecture.md), [disconnected mini-batches and leakage checks](phase_7c_minibatch_and_leakage.md), [training pipeline](phase_7d_hgnn_training.md), [Kaggle preparation](phase_7e1_kaggle_preparation.md) and [bounded T4 CUDA/transfer verification](phase_7e2_cuda_verification.md). Phase 7E.3, 7E.4 and 7F are deferred, not complete. Full training/tuning of this separate PyG implementation remain deferred; the evaluated E1 checkpoint is standalone. |
+| 8 | AGAEP-HGNN Development | [Phase 8A–8G](phase_8eg_gpu_readiness.md) implements the separate PyG Generator, bounded differentiable perturbation, gradient/update checks, alternating training and guarded remote handoff. Later standalone Kaggle E1/E3/E4 checkpoints are verified/evaluated in Phase 9; their architecture is not weight-compatible with PyG. |
+| 9 | Comparative Evaluation and Candidate Selection | [Phase 9B/C](phase_9bc_comparative_evaluation.md) compares four verified models using separate calibration/selection/final-validation periods. [Phase 9D](phase_9d_heldout_evaluation.md) executes frozen E4 held-out scoring; operating limits fail. E4 remains intended only; repeated-seed/stress evidence and promotion remain open. |
 | 10 | Model Risk Assessment | Assess conceptual soundness and model assumptions; Identify data, methodological and implementation risks; Maintain a model risk register and mitigation controls. |
 | 11 | Model Validation and Stress Testing | Evaluate discrimination, classification and calibration; Conduct temporal backtesting and robustness tests; Assess missing data, unseen entities and distribution shifts; Document limitations and uncertainty. |
 | 12 | Explainability and Fairness Assessment | Apply SHAP to XGBoost; Apply compatible graph explainers and relation ablation; Assess explanation fidelity and stability; Evaluate performance across available transaction segments. |
 | 13 | Model Governance | Apply predefined validation and acceptance gates; Select the champion and challenger models; Prepare model cards and validation reports; Require project-owner approval before promotion. |
 | 14 | End-to-End MLOps Pipeline | [Phase 14A–14D](phase_14_mlops_inference.md) packages the frozen E4 candidate, verifies DVC lineage and validation parity, registers an experimental MLflow version, and provides stateful single/batch scoring. Production promotion remains blocked by governance and held-out operating-constraint failures. |
-| 15 | Database and API Development | [Phase 15A–15E](phase_15_backend.md) implements the experimental FastAPI service, PostgreSQL authoritative events/predictions and recoverable Neo4j projection. One leased writer preserves chronological inference, tied groups, idempotency and restart replay. Production serving approval, distributed writers and deployment automation remain pending. |
+| 15 | Database and API Development | [Phase 15A–15E](phase_15_backend.md) implements the experimental FastAPI service, PostgreSQL authoritative events/predictions and recoverable Neo4j projection. One leased writer preserves chronological inference, tied groups, idempotency and restart replay. Production serving approval and distributed writers remain pending; Phase 18 adds gated delivery configuration, without remote execution evidence. |
 | 16 | Investigation Dashboard | [Phase 16A–16F](phase_16_dashboard.md) adds five API-only Streamlit pages, bounded heterogeneous graph modes and an explicit resumable training-graph importer. Full historical import remains a manual operation; public demonstrations must use synthetic data. E4 remains experimental and unapproved. |
 | 17 | Model Monitoring | Monitor data, prediction and graph drift; Track delayed-label performance and calibration; Monitor unseen entities, latency and resource consumption; Define investigation, retraining and revalidation workflows. |
 | 18 | Containerization and CI/CD | [Phase 18](phase_18_containers.md) adds separate locked CPU serving images, isolated Compose services, synthetic/private modes, integration/build/security CI and gated GHCR/manual deployment configuration. Hosted publishing/deployment and production approval require owner-controlled evidence; training/GPU containers remain outside this serving increment. |
@@ -152,9 +122,9 @@ The approved 18 phases remain the project structure. Phase 3A delivered chronolo
 
 Computational constraints motivate postponing standalone full HGNN training until AGAEP-HGNN development is complete. The shared supervised discriminator pretraining run will be checkpointed as the HGNN baseline **before** adversarial updates. Adversarial training then starts from that preserved checkpoint; Phase 9 compares both under consistent feature, temporal, sampling and evaluation controls. This scheduling decision does not approve a model or close any of the 15 open model risks.
 
-Phase 8A has a validated proposal and executed synthetic notebook. [Phase 8B](phase_8b_agaep_generator.md) adds attention and candidate edge scores; [Phase 8C](phase_8c_differentiable_perturbation.md) adds paired budgeted gates and weighted HGNN aggregation; [Phase 8D](phase_8d_adversarial_training.md) adds bounded alternating optimization; [Phase 8E–8G](phase_8eg_gpu_readiness.md) verifies local E1/E3/E4 handoff, DVC lineage, MLflow transfer and guarded Kaggle readiness. E2/E5 are retired as standalone runs. CUDA AGAEP verification, full-data experiments and final setting selection remain pending.
+Phase 8A has a validated proposal and executed synthetic notebook. [Phase 8B](phase_8b_agaep_generator.md) adds attention and candidate edge scores; [Phase 8C](phase_8c_differentiable_perturbation.md) adds paired budgeted gates and weighted HGNN aggregation; [Phase 8D](phase_8d_adversarial_training.md) adds bounded alternating optimization; [Phase 8E–8G](phase_8eg_gpu_readiness.md) verifies local E1/E3/E4 handoff, DVC lineage, MLflow transfer and guarded Kaggle readiness. E2/E5 are retired as standalone runs. Full training/setting selection for that PyG path remains deferred; later standalone checkpoint evidence is a separate contract, not its completion.
 
-[Phase 9A](phase_9a_local_inference.md) verifies downloaded E1/E3/E4 checkpoints and implements standalone-compatible, bounded local validation inference; full 88,581-row inference is prepared for manual execution. All 15 model risks remain open.
+[Phase 9A](phase_9a_local_inference.md) records initial bounded standalone integration. Phase 9B/C subsequently verified the full 88,581-row validation replay before comparison; Phase 9D records the separately authorized held-out run. All 15 model risks remain open.
 
 [Phase 9B/9C](phase_9bc_comparative_evaluation.md) compares four verified models on separate chronological calibration, selection and final-validation subsets. E4 is the intended candidate with frozen Platt calibration and threshold, but XGBoost leads final-period AP; model promotion remains gated by later evidence and approval.
 
@@ -191,6 +161,8 @@ Separate training, serving, database, dashboard and monitoring components. Exclu
 Detailed acceptance criteria are in [project_validation_policy.md](project_validation_policy.md).
 
 ## 11. Documentation
+
+Start at the [documentation index](index.md), [application gallery](application_gallery.md) and [public results](portfolio_results.md). Phase reports retain their historical experiment scope.
 
 - [technical_specification.md](technical_specification.md): Model architecture and technical requirements.
 - [technical_decision.md](technical_decision.md): Open and approved implementation decisions.

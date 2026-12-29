@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "capture_date": "2026-12-29",
+  "method": "Direct unedited viewport PNG captures of the running Streamlit application; headless Chrome fallback explicitly authorized by the owner. Native UI controls and scrolling only; no injected content, styles, model results or relationships.",
+  "browser": "Chrome/159.0.8154.113",
+  "puppeteer": "23.11.1",
+  "viewport": {
+    "width": 1600,
+    "height": 1000,
+    "device_scale_factor": 1.5
+  },
+  "theme": "existing Streamlit dark theme",
+  "model": {
+    "mode": "e4",
+    "version": "E4_Experimental_Candidate/2",
+    "threshold": 0.22193047404289246,
+    "bundle_sha256": "abb87d650bb4d144e45158baa27b3c51014b6b43d393cfde0059ac0f47224bc5",
+    "generator_used_for_scoring": false
+  },
+  "containers": {
+    "api": {
+      "image_id": "sha256:5ef7547e6b9411e4fea6c0140842eaf069c2f7c431952cde7c3a32c111a754c3",
+      "source_files_match_checkout": 19
+    },
+    "dashboard": {
+      "image_id": "sha256:5e0aa426cd14cc916f6452886c85dc2a923cb23de5edaa2527f9a34a246a6ab6",
+      "source_files_match_checkout": 10
+    }
+  },
+  "synthetic_inputs": {
+    "demo-transactions.csv": "753e89d3fd2bf2bbc42d75c71854f4cde7e51ad4b27f53000a28caebf8d79218",
+    "demo-next-transaction.csv": "34d10d768b2ed1090579c8216c088c7c18b9e84b247e8f41a3605182d84a9928"
+  },
+  "verification": {
+    "scored_transactions": 49,
+    "review_recommendations": 31,
+    "graph_nodes": 83,
+    "graph_relationships": 686,
+    "payloads_match_published_synthetic_inputs": true,
+    "graph_contains_only_published_synthetic_associations": true,
+    "historical_import_executed": false,
+    "pending_graph_batches": 0,
+    "full_recreation_retained_49_rows": true
+  },
+  "graph_bounds": {
+    "node_limit": 40,
+    "edge_limit": 100,
+    "neighbors_per_entity": 4,
+    "hops": 2,
+    "include_unscored": false,
+    "temporal_raw_offset_range": [
+      13168840,
+      13174841
+    ]
+  },
+  "known_display_limitations": [
+    "PyVis group styling overrides supplied node colors; the in-app color legend is unreliable. Read recorded review flags and graph-mode semantics instead.",
+    "Long opaque entity labels can overlap. Physics layouts may vary across sessions."
+  ],
+  "privacy_review": "All 49 transaction payloads and all 83 graph nodes/686 associations were checked against the published invented inputs; all ten images visually reviewed. No historical graph import.",
+  "captures": [
+    {
+      "file": "fraud-prediction.png",
+      "sha256": "1d8060470b9e97be96c45ebe9aa0b225279ba5613a6e458120c3e4936ebf5182",
+      "pixel_width": 2400,
+      "pixel_height": 1500
+    },
+    {
+      "file": "graph-community.png",
+      "sha256": "74d0536fffd8df2b7ff661ac1e42f5fe46e126b47fa6b2b9ca1eae236b11b81d",
+      "pixel_width": 2400,
+      "pixel_height": 1500,
+      "mode": "community",
+      "nodes": 13,
+      "edges": 15,
+      "entity_degree": null,
+      "entity_types": [
+        "card1",
+        "device",
+        "p_email"
+      ]
+    },
+    {
+      "file": "graph-entity.png",
+      "sha256": "4d8bb8018ac5b6fd0233570a5e5fdf67f26327e72aca2951f725a4686b5b6c8b",
+      "pixel_width": 2400,
+      "pixel_height": 1500,
+      "mode": "entity",
+      "nodes": 5,
+      "edges": 4,
+      "entity_degree": 17,
+      "entity_types": [
+        "card1"
+      ]
+    },
+    {
+      "file": "graph-fraud-network.png",
+      "sha256": "4438721a6ddce2c7093713dfbe3a9551689e34a43ed9675e5cdb909a23a55db7",
+      "pixel_width": 2400,
+      "pixel_height": 1500,
+      "mode": "fraud",
+      "nodes": 25,
+      "edges": 43,
+      "entity_degree": null,
+      "entity_types": [
+        "card1",
+        "device",
+        "p_email"
+      ]
+    },
+    {
+      "file": "graph-global.png",
+      "sha256": "e5a486c370f4b34964ddd94d17323d5c16557cd6fc7e50829a4141c5b0ab947c",
+      "pixel_width": 2400,
+      "pixel_height": 1500,
+      "mode": "global",
+      "nodes": 29,
+      "edges": 47,
+      "entity_degree": null,
+      "entity_types": [
+        "card1",
+        "device",
+        "p_email"
+      ]
+    },
+    {
+      "file": "graph-temporal.png",
+      "sha256": "662afcc1af23f9de77cd7ef2a94a26c4aa730061d8acb545df0261f8369866ba",
+      "pixel_width": 2400,
+      "pixel_height": 1500,
+      "mode": "temporal",
+      "nodes": 26,
+      "edges": 42,
+      "entity_degree": null,
+      "entity_types": [
+        "card1",
+        "device",
+        "p_email"
+      ]
+    },
+    {
+      "file": "graph-transaction.png",
+      "sha256": "e2530da5234441e0284326f61e9d78fff5a78788312ba3900d277a492ba643d5",
+      "pixel_width": 2400,
+      "pixel_height": 1500,
+      "mode": "transaction",
+      "nodes": 13,
+      "edges": 15,
+      "entity_degree": null,
+      "entity_types": [
+        "card1",
+        "device",
+        "p_email"
+      ]
+    },
+    {
+      "file": "overview.png",
+      "sha256": "cd4fd1478c3a3048bab485309b91dcd7f4f40a355db3094cdb361d87652036c2",
+      "pixel_width": 2400,
+      "pixel_height": 1500
+    },
+    {
+      "file": "review-queue.png",
+      "sha256": "bad7743a838ac460a5ca8834264c236271bac2a7c0047afd4fdfcabdf15acb69",
+      "pixel_width": 2400,
+      "pixel_height": 1500
+    },
+    {
+      "file": "transactions.png",
+      "sha256": "0cd22afdf869de67ef0642e1eafc64134f7f7cd0747230264daefc422032f22e",
+      "pixel_width": 2400,
+      "pixel_height": 1500
+    }
+  ],
+  "capture_csv_byte_sha256": {
+    "demo-transactions.csv": "7f059a78637a3bc07c2db1fe11fb9864ac81d5e6e46c1eda8aac54d311f8a8a9",
+    "demo-next-transaction.csv": "c3f179a04d0ae64ff5d45b3a5de977007de334107dddb389707c857d28788217"
+  },
+  "csv_normalization": "Published CSVs use LF for clean Git diffs; captures used equivalent CRLF files. Parsed field values are identical; original capture-byte hashes are retained."
+}

@@ -1,5 +1,7 @@
 # Phase 18 closure assessment
 
+This is the historical Phase 18 closure record from 2026-12-28. Later owner Git operations and the [portfolio documentation](index.md) do not rewrite that verification history or close its open risks. The [gallery](application_gallery.md) adds subsequent actual-browser checks and a disclosed renderer limitation.
+
 ## Decision and scope
 
 Reviewed on 2026-12-28 on `feature/phase-18-docker-cicd`, against base commit `f44d1a8` (Phase 16). Phase 18 is implemented locally and suitable for an owner-reviewed PR after the pending checks below. This is **conditional implementation closure**, not production approval or security-risk acceptance. No commit, push, registry publication, deployment, retraining or DVC refresh was performed.
