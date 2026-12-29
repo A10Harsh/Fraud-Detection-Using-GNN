@@ -1,5 +1,7 @@
 # Phase 9A — Local checkpoint integration and validation inference
 
+This report preserves the initial bounded integration scope. [Phase 9B/C](phase_9bc_comparative_evaluation.md) subsequently verified full-validation replay and performed comparison/calibration; [Phase 9D](phase_9d_heldout_evaluation.md) executed separately authorized frozen held-out evaluation. See [current public results](portfolio_results.md) rather than interpreting the earlier pending-work statements as current status.
+
 ## Evidence and compatibility
 
 The downloaded `fraud_preprocessed.zip`, `full_training.zip` and `e4_training.zip` passed ZIP CRC checks. The preprocessing ZIP has five members; its four payload SHA-256 values match `manifest.json`, whose hash is `44214fa963b61f81409144c5a6f0ae216ee530fdff1172c960fc31c1e7eb3483`. Their 413,378 training and 88,581 validation IDs, raw offsets and labels match the repository's chronological split exactly. The standalone ten-feature matrices match both frozen repository HGNN matrices in the stated order after converting the repository's Float64 values to the checkpoint's Float32 input type. The typed entity cardinalities also match; all 14 value-to-index mappings were recomputed against training and validation source columns with zero mismatches. Each vocabulary is train-only; absent or unseen associations use `-1` with no shared node.

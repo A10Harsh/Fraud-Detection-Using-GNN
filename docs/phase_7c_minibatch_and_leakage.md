@@ -10,7 +10,7 @@ Synthetic tests cover disconnected components, duplicate global IDs, missing rel
 
 ## Measured training-only CPU diagnostics
 
-The ignored deterministic [summary](../artifacts/hgnn/minibatch/summary.json) uses chronologically dispersed training seeds, six-feature inputs, the **unselected** fanout-5 profile and two hops. It is 9,534 bytes with SHA-256 `2a410d62ee91544df9c1cc2751313996ce46ed17770885c87c6d1c3b2cd0d440`; a fresh notebook run reproduced the same hash. Volatile timing, maximum logit difference and cumulative process peak RSS are separate in `artifacts/hgnn/minibatch/run.json`.
+The local-only ignored deterministic summary (`artifacts/hgnn/minibatch/summary.json`, not distributed) uses chronologically dispersed training seeds, six-feature inputs, the **unselected** fanout-5 profile and two hops. It is 9,534 bytes with SHA-256 `2a410d62ee91544df9c1cc2751313996ce46ed17770885c87c6d1c3b2cd0d440`; a fresh notebook run reproduced the same hash. Volatile timing, maximum logit difference and cumulative process peak RSS are separate in `artifacts/hgnn/minibatch/run.json`.
 
 | Seeds | Transaction nodes | Entity nodes | Directed edges | Batch forward + backward | Independent forward + backward | Process peak after batch |
 |---:|---:|---:|---:|---:|---:|---:|
