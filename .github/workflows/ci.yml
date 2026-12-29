@@ -32,6 +32,9 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.14.0"
+          # SHA-256 of the uv 0.14.0 x86_64 Linux archive from the upstream release.
+          # https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz.sha256
+          checksum: "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
           require-checksums: true
           enable-cache: true
           cache-dependency-glob: uv.lock
@@ -92,8 +95,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: {persist-credentials: false}
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
-        with: {version: "0.14.0", python-version: "3.11"}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          # Same upstream x86_64 Linux archive checksum as the checks job.
+          checksum: "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
+          require-checksums: true
+          python-version: "3.11"
       - run: uv sync --locked --group backend --group dashboard --group ingestion
       - name: Live synthetic integration and isolated Alembic migration checks
         run: uv run --no-sync pytest -q -rs tests/test_backend.py tests/test_backend_neo4j.py tests/test_dashboard_backend.py tests/test_historical_import.py tests/test_containers.py tests/test_serving_optimization.py
