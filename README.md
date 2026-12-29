@@ -57,13 +57,6 @@ Streamlit communicates through authenticated FastAPI endpoints. One leased write
 The **served standalone E4** has ten input features, width-64 projections/typed embeddings and two explicit heterogeneous layers. Its training-only Generator guides budgeted historical-edge removal; focal training is followed by frozen Platt calibration. The Generator is absent during clean inference.
 
 This checkpoint is **not** the separate PyG `HeteroConv`/`SAGEConv` implementation: relation updates and entity indices differ, so weights cannot be transplanted. [Actual E4 architecture](docs/architecture.md#actual-standalone-e4-agaep-hgnn) · [compatibility evidence](docs/phase_9a_local_inference.md) · [feature/leakage contracts](docs/phase_4a_feature_contracts.md).
-
-## Model results and limitations
-
-![Four-model final-validation comparison showing XGBoost's AP advantage and E4's precision/recall trade-off](docs/assets/charts/model-comparison.svg)
-
-Same final **29,527 validation rows / 981 frauds**; each model uses its earlier selected calibration and threshold:
-
 ## Model Performance Comparison
 
 | Model          | Average Precision (AP) | ROC-AUC     | Precision   | Recall      |
