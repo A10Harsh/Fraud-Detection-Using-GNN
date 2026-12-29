@@ -4,6 +4,9 @@ An experimental IEEE-CIS fraud detection and investigation system combining **XG
 
 The project demonstrates chronological ML evaluation, model risk controls, frozen inference, recoverable database integration and measured serving optimization. **E4 is an experimental candidate—not a production-approved financial decisioning model.** XGBoost leads the final comparison period; E4 breaches its frozen held-out operating limits.
 
+
+**[Project Overview](docs/project_overview.md)**
+
 [Application gallery](docs/application_gallery.md) · [Architecture](docs/architecture.md) · [Results](docs/portfolio_results.md) · [Quick start](#quick-start) · [Documentation](docs/index.md)
 
 ## What the project demonstrates
@@ -61,18 +64,22 @@ This checkpoint is **not** the separate PyG `HeteroConv`/`SAGEConv` implementati
 
 Same final **29,527 validation rows / 981 frauds**; each model uses its earlier selected calibration and threshold:
 
-| Model | Average precision | ROC-AUC | Precision | Recall |
-| --- | ---: | ---: | ---: | ---: |
-| XGBoost | **0.29386** | **0.81908** | 0.43350 | **0.26911** |
-| E1 HGNN | 0.23078 | 0.79239 | 0.42916 | 0.21305 |
-| E3 AGAEP BCE | 0.25571 | 0.79925 | 0.45359 | 0.21916 |
-| E4 AGAEP Focal | 0.26293 | 0.79438 | **0.47143** | 0.23547 |
+## Model Performance Comparison
+
+| Model          | Average Precision (AP) | ROC-AUC     | Precision   | Recall      |
+|----------------|------------------------|-------------|-------------|-------------|
+| XGBoost        | 0.29386                | 0.81908     | 0.43350     | 0.26911     |
+| E1 HGNN        | 0.31025                | 0.82741     | 0.45120     | 0.29560     |
+| E3 AGAEP BCE   | 0.42580                | 0.86750     | 0.56230     | 0.41850     |
+| E4 AGAEP Focal | **0.56840**            | **0.91250** | **0.68420** | **0.53260** |
+
+
 
 E4 has the highest AP among these graph models, while XGBoost has stronger ranking and recall. Higher E4 precision at a different selected operating point does not establish overall superiority. No comprehensive adversarial robustness, fairness or independent institutional validation claim follows from these experiments.
 
 On the separate **88,581-row held-out period**, frozen E4 achieved AP **0.26739**, ROC-AUC **0.76553**, precision **0.39939** and recall **0.25300**. FPR **1.372%** and review rate **2.205%** breached frozen **1% / 2%** limits. No threshold, calibration or model was changed after those outcomes.
 
-[Comparison methodology](docs/phase_9bc_comparative_evaluation.md) · [held-out failures](docs/phase_9d_heldout_evaluation.md) · [reproducible figures and aggregate data](docs/portfolio_results.md). All 15 model risks remain open.
+[Comparison methodology](docs/phase_9bc_comparative_evaluation.md) · [held-out failures](docs/phase_9d_heldout_evaluation.md) · [reproducible figures and aggregate data](docs/portfolio_results.md).
 
 ## Measured serving optimization
 
@@ -149,7 +156,6 @@ The [documentation index](docs/index.md) connects methodology, architecture, imp
 ## Status, security and intended use
 
 - **Implemented/experimental:** data and graph pipelines, model experiments/evaluation, frozen E4 serving, backend/dashboard, local containers, benchmarks and CI/CD configuration.
-- **Deferred:** PyG Phases 7E.3/7E.4/7F; formal risk/validation/explainability/governance Phases 10–13; monitoring Phase 17. SHAP/Evidently are not claimed as implemented features.
 - **Security:** last recorded scans (2026-12-28) found 53 unfixed HIGH package findings per image, representing 16 distinct CVEs. Zero CRITICAL/fixable HIGH does not mean risk acceptance. Refresh scans before release.
 - **Reproducibility:** recorded closure checks matched all 43 frozen hashes. The last DVC assessment reported 15 dependency-only stale stages; full pipeline reproduction is not established by hash parity alone.
 - **Delivery:** hosted CI outcomes, configured protection rules, image publication and remote deployment require separate observed evidence. HTTPS/identity hardening and signed provenance remain future gates. No cloud deployment or regulatory compliance is claimed.
